@@ -16,9 +16,12 @@ import { storagePlugin } from './plugins/storage.js';
 import { routingPlugin } from './plugins/routing.js';
 import { systemRoutes } from './modules/system/routes.js';
 import { placesRoutes } from './modules/places/routes.js';
+import { identityRoutes } from './modules/identity/routes.js';
+import type { GoogleTokenVerifier } from './modules/identity/google.js';
 
 export interface BuildAppOptions {
   logger?: boolean | object;
+  googleTokenVerifier?: GoogleTokenVerifier;
 }
 
 export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -58,6 +61,9 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
 
   // Domain modules
   await app.register(placesRoutes);
+  await app.register(identityRoutes, {
+    googleTokenVerifier: opts.googleTokenVerifier,
+  });
 
   return app;
 }
