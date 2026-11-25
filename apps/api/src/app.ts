@@ -20,6 +20,8 @@ import { identityRoutes } from './modules/identity/routes.js';
 import type { GoogleTokenVerifier } from './modules/identity/google.js';
 import { reviewsRoutes } from './modules/reviews/routes.js';
 import { internalRoutes } from './modules/internal/routes.js';
+import { itinerariesRoutes } from './modules/itineraries/routes.js';
+import { routesApiRoutes } from './modules/routes-api/routes.js';
 
 export interface BuildAppOptions {
   logger?: boolean | object;
@@ -69,6 +71,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   // Feature modules
   await app.register(reviewsRoutes);
   await app.register(internalRoutes);
+  await app.register(itinerariesRoutes);
+  await app.register(routesApiRoutes);
 
   return app;
 }
