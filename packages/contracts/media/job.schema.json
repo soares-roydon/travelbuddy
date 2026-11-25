@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.travelbuddy.example/schemas/media-job.schema.json",
+  "title": "TravelBuddy Media Processing Job",
+  "description": "Payload stored in the Redis Stream `media:jobs` field `payload`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "uploadId",
+    "purpose",
+    "bucket",
+    "rawKey",
+    "declaredContentType",
+    "declaredSizeBytes",
+    "attempt"
+  ],
+  "properties": {
+    "uploadId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "purpose": {
+      "type": "string",
+      "enum": ["review_photo", "profile_image"]
+    },
+    "bucket": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rawKey": {
+      "type": "string",
+      "pattern": "^uploads/raw/[0-9a-fA-F-]+$"
+    },
+    "declaredContentType": {
+      "type": "string",
+      "enum": ["image/jpeg", "image/png", "image/webp"]
+    },
+    "declaredSizeBytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8388608
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    }
+  }
+}
