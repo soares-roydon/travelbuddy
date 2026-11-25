@@ -1,0 +1,59 @@
+import Fastify from 'fastify';
+import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
+import type { FastifyInstance } from 'fastify';
+
+import helmet from '@fastify/helmet';
+import cors from '@fastify/cors';
+import cookie from '@fastify/cookie';
+import rateLimit from '@fastify/rate-limit';
+import websocket from '@fastify/websocket';
+
+import { errorHandler } from './plugins/error-handler.js';
+import { dbPlugin } from './plugins/db.js';
+import { redisPlugin } from './plugins/redis.js';
+import { authPlugin } from './plugins/auth.js';
+import { storagePlugin } from './plugins/storage.js';
+import { routingPlugin } from './plugins/routing.js';
+import { systemRoutes } from './modules/system/routes.js';
+
+export interface BuildAppOptions {
+  logger?: boolean | object;
+}
+
+export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: opts.logger ?? false,
+    genReqId: () => `req_${crypto.randomUUID().replace(/-/g, '').slice(0, 20)}`,
+    ajv: { customOptions: { removeAdditional: false, allErrors: true } },
+  }).withTypeProvider<TypeBoxTypeProvider>();
+
+  // §10: Registration order —
+  // helmet, cors, cookie, rate-limit, websocket, error handler,
+  // db, redis, auth, storage, routing, then modules.
+
+  await app.register(helmet, { global: true });
+  await app.register(cors, {
+    origin: (process.env.CORS_ORIGINS ?? '').split(',').map(s => s.trim()).filter(Boolean),
+    credentials: true,
+    allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'If-Match'],
+    exposedHeaders: ['x-request-id', 'ETag', 'RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset'],
+  });
+  await app.register(cookie, { secret: process.env.COOKIE_SECRET });
+  await app.register(rateLimit, { global: false }); // applied per-route
+  await app.register(websocket);
+
+  // Error handler (RFC 9457)
+  await app.register(errorHandler);
+
+  // Infrastructure plugins
+  await app.register(dbPlugin);
+  await app.register(redisPlugin);
+  await app.register(authPlugin);
+  await app.register(storagePlugin);
+  await app.register(routingPlugin);
+
+  // System routes (healthz, readyz)
+  await app.register(systemRoutes);
+
+  return app;
+}

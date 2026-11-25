@@ -1,12 +1,14 @@
 {
   "name": "travelbuddy",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@9.12.0",
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "db:migrate": "pnpm --filter @travelbuddy/api exec tsx ../../db/migrate.ts"
   },
   "devDependencies": {
     "turbo": "^2.3.0",
