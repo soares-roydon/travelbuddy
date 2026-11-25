@@ -22,6 +22,10 @@ import { reviewsRoutes } from './modules/reviews/routes.js';
 import { internalRoutes } from './modules/internal/routes.js';
 import { itinerariesRoutes } from './modules/itineraries/routes.js';
 import { routesApiRoutes } from './modules/routes-api/routes.js';
+import { TripEventsHub } from './modules/live-trips/events.js';
+import { liveTripsRoutes } from './modules/live-trips/routes.js';
+import type { WsAlternativesHandler } from './modules/live-trips/ws.js';
+import { alternativesRoutes } from './modules/alternatives/routes.js';
 
 export interface BuildAppOptions {
   logger?: boolean | object;
@@ -73,6 +77,23 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   await app.register(internalRoutes);
   await app.register(itinerariesRoutes);
   await app.register(routesApiRoutes);
+
+  const tripEventsHub = new TripEventsHub(app.redis);
+  app.addHook('onClose', async () => {
+    await tripEventsHub.close();
+  });
+
+  let alternativesHandler: WsAlternativesHandler | null = null;
+  await app.register(alternativesRoutes, {
+    eventsHub: tripEventsHub,
+    onServiceReady: (service) => {
+      alternativesHandler = service;
+    },
+  });
+  await app.register(liveTripsRoutes, {
+    eventsHub: tripEventsHub,
+    getAlternativesHandler: () => alternativesHandler,
+  });
 
   return app;
 }
