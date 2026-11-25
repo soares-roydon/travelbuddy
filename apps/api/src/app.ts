@@ -15,6 +15,8 @@ import { authPlugin } from './plugins/auth.js';
 import { storagePlugin } from './plugins/storage.js';
 import { routingPlugin } from './plugins/routing.js';
 import { systemRoutes } from './modules/system/routes.js';
+import { reviewsRoutes } from './modules/reviews/routes.js';
+import { internalRoutes } from './modules/internal/routes.js';
 
 export interface BuildAppOptions {
   logger?: boolean | object;
@@ -54,6 +56,10 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
 
   // System routes (healthz, readyz)
   await app.register(systemRoutes);
+
+  // Feature modules
+  await app.register(reviewsRoutes);
+  await app.register(internalRoutes);
 
   return app;
 }
