@@ -76,6 +76,7 @@ travelbuddy/
 - Property names are `camelCase`. Database columns are `snake_case`. Map in the repo layer.
 - Unknown request properties are rejected (`additionalProperties: false`).
 - `null` means "known to be empty". An absent optional field means "not provided".
+- All live-trip and alternatives responses set `Cache-Control: no-store` to prevent any client or proxy caching of trip state.
 
 ### 2.3 Identifiers and types
 - IDs are UUID strings (UUIDv7 preferred).
@@ -417,7 +418,7 @@ Server to client (`WsServerMessage`):
 | `pong` | optional | `{ ts: ISODateTime }` | Reply to `ping`. |
 | `trip.state` | none | `LiveTrip` | On auth success, and after every state change (auto arrival, manual mark, REST call, alternative applied). |
 | `arrival.detected` | none | `{ stopId, visitedAt }` | When detector marks a stop visited (sent before matching `trip.state`). |
-| `alternatives.response` | echoed | `{ ok: true, items } \| { ok: false, code }` | Reply to `alternatives.request`. |
+| `alternatives.response` | echoed | `{ ok: true, items } \| { ok: false, code }` | Reply to `alternatives.request`. Failure `code` values: `no_position` (no GPS fix or fix older than 2 min), `service_unavailable` (alternatives service not yet registered on this instance). |
 | `stop.mark.ack` | echoed | `{ ok: true, trip } \| { ok: false, code, latest? }` | Reply to `stop.mark`. |
 | `session.closed` | none | `{ reason: "trip_ended" \| "superseded" \| "idle_timeout" }` | Sent just before server closes socket. |
 | `error` | optional | `{ code, message }` | Non-fatal validation or protocol error (e.g., `invalid_position`, `invalid_message`). |

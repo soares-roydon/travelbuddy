@@ -20,6 +20,10 @@ import { identityRoutes } from './modules/identity/routes.js';
 import type { GoogleTokenVerifier } from './modules/identity/google.js';
 import { reviewsRoutes } from './modules/reviews/routes.js';
 import { internalRoutes } from './modules/internal/routes.js';
+import { TripEventsHub } from './modules/live-trips/events.js';
+import { liveTripsRoutes } from './modules/live-trips/routes.js';
+import type { WsAlternativesHandler } from './modules/live-trips/ws.js';
+import { alternativesRoutes } from './modules/alternatives/routes.js';
 
 export interface BuildAppOptions {
   logger?: boolean | object;
@@ -69,6 +73,23 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   // Feature modules
   await app.register(reviewsRoutes);
   await app.register(internalRoutes);
+
+  const tripEventsHub = new TripEventsHub(app.redis);
+  app.addHook('onClose', async () => {
+    await tripEventsHub.close();
+  });
+
+  let alternativesHandler: WsAlternativesHandler | null = null;
+  await app.register(alternativesRoutes, {
+    eventsHub: tripEventsHub,
+    onServiceReady: (service) => {
+      alternativesHandler = service;
+    },
+  });
+  await app.register(liveTripsRoutes, {
+    eventsHub: tripEventsHub,
+    getAlternativesHandler: () => alternativesHandler,
+  });
 
   return app;
 }
