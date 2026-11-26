@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+@theme {
+  --color-azul: #1B3A8C;
+  --color-azul-d: #102766;
+  --color-azul-t: #E7EDFB;
+  --color-azul-m: #C5D3F3;
+  --color-salt: #F5F8FC;
+  --color-paper: #FFFFFF;
+  --color-ink: #14213D;
+  --color-ink2: #4B5976;
+  --color-ink3: #8391AC;
+  --color-line: #DDE4F0;
+  --color-mango: #F6B93B;
+  --color-mango-t: #FFF3D6;
+  --color-mango-d: #7A4F00;
+  --color-star: #EFA81B;
+  --color-palm: #1E7A5A;
+  --color-palm-t: #E0F3EA;
+  --color-lat: #B8432B;
+  --color-lat-t: #FBE8E2;
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: var(--font-figtree), "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Design tokens ported verbatim from docs/designs/tokens.css */
+:root {
+  --azul: #1B3A8C;
+  --azul-d: #102766;
+  --azul-t: #E7EDFB;
+  --azul-m: #C5D3F3;
+  --salt: #F5F8FC;
+  --paper: #FFFFFF;
+  --ink: #14213D;
+  --ink2: #4B5976;
+  --ink3: #8391AC;
+  --line: #DDE4F0;
+  --mango: #F6B93B;
+  --mango-t: #FFF3D6;
+  --mango-d: #7A4F00;
+  --star: #EFA81B;
+  --palm: #1E7A5A;
+  --palm-t: #E0F3EA;
+  --lat: #B8432B;
+  --lat-t: #FBE8E2;
+  --f-d: var(--font-bricolage), "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-b: var(--font-figtree), "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font: 400 14px/1.4 var(--f-b);
+    color: var(--ink);
+    background: #E2E8F2;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--f-d);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+.tn {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tb-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tb-pulse 2.4s ease-out infinite;
+  }
+
+  .tb-dot::after {
+    animation: tb-pulse 2.4s ease-out infinite;
+  }
+
+  .tb-spin {
+    animation: tb-spin 1.1s linear infinite;
+  }
+}
+
+@keyframes tb-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes tb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Azulejo double-bordered stop tile marker */
+.tb-tile {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 9px;
+  font-family: var(--f-d);
+  font-weight: 700;
+  background: #fff;
+  color: var(--azul);
+  box-shadow: inset 0 0 0 2px var(--azul);
+}
+
+.tb-tile::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--azul-m);
+  pointer-events: none;
+}
+
+.tb-tile.cur {
+  background: var(--mango);
+  color: #2B1D00;
+}
+
+.tb-tile.cur::after {
+  box-shadow: inset 0 0 0 1px rgba(27, 58, 140, 0.35);
+}
+
+.tb-tile.done {
+  background: var(--palm);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--palm);
+}
+
+.tb-tile.done::after {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.tb-tile.skip {
+  background: #fff;
+  color: var(--lat);
+  box-shadow: none;
+  border: 2px dashed var(--lat);
+}
+
+.tb-tile.skip::after {
+  display: none;
+}
+
+.tb-tile.lg {
+  border-radius: 12px;
+}
+
+.tb-tile.lg::after {
+  inset: 5px;
+  border-radius: 7px;
+}
+
+/* Pulsing live-location indicator dot */
+.tb-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--palm);
+  flex: none;
+}
+
+.tb-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--palm);
+  opacity: 0;
+}
+
+.tb-dot.off {
+  background: var(--ink3);
+}
+
+.tb-dot.off::after {
+  display: none;
+}
