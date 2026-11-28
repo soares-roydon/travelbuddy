@@ -1,4 +1,5 @@
 // §2.9, NFR-030, NFR-031 — Custom pino req serializer strips location query params
+import './load-env.js';
 import { buildApp } from './app.js';
 
 const STRIP_PARAMS = new Set(['near', 'lat', 'lng', 'bbox']);
