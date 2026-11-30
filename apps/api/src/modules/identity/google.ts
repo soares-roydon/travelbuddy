@@ -1,4 +1,5 @@
 import * as crypto from 'node:crypto';
+import * as https from 'node:https';
 import { AppError } from '../../shared/app-error.js';
 
 export interface GoogleTokenClaims {
@@ -34,6 +35,44 @@ interface GoogleJwtPayload {
 
 interface GoogleJwksResponse {
   keys?: Array<crypto.JsonWebKey & { kid?: string }>;
+}
+
+function fetchGoogleJwks(): Promise<{ body: GoogleJwksResponse; cacheControl: string }> {
+  return new Promise((resolve, reject) => {
+    const req = https.get(GOOGLE_JWKS_URL, { timeout: 10_000 }, (res) => {
+      const status = res.statusCode ?? 0;
+      if (status < 200 || status >= 300) {
+        res.resume();
+        reject(new Error(`Failed to fetch Google JWKS: ${status}`));
+        return;
+      }
+
+      const rawHeader = res.headers['cache-control'];
+      const cacheControl = Array.isArray(rawHeader) ? rawHeader.join(', ') : (rawHeader ?? '');
+
+      const chunks: Buffer[] = [];
+      res.on('data', (chunk: Buffer | string) => {
+        chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+      });
+      res.on('end', () => {
+        try {
+          const text = Buffer.concat(chunks).toString('utf8');
+          resolve({
+            body: JSON.parse(text) as GoogleJwksResponse,
+            cacheControl,
+          });
+        } catch (err) {
+          reject(err);
+        }
+      });
+      res.on('error', reject);
+    });
+
+    req.on('timeout', () => {
+      req.destroy(new Error('Timed out fetching Google JWKS'));
+    });
+    req.on('error', reject);
+  });
 }
 
 function decodeBase64UrlJson<T>(segment: string): T | null {
@@ -151,16 +190,10 @@ export function createGoogleTokenVerifier(clientId = process.env.GOOGLE_CLIENT_I
   let cacheExpiresAtMs = 0;
 
   async function refreshJwks(): Promise<void> {
-    const res = await fetch(GOOGLE_JWKS_URL);
-    if (!res.ok) {
-      throw new Error(`Failed to fetch Google JWKS: ${res.status}`);
-    }
-
-    const cacheControl = res.headers.get('cache-control') ?? '';
+    const { body, cacheControl } = await fetchGoogleJwks();
     const maxAgeMatch = /max-age=(\d+)/i.exec(cacheControl);
     const ttlMs = maxAgeMatch ? Number(maxAgeMatch[1]) * 1000 : DEFAULT_JWKS_TTL_MS;
 
-    const body = (await res.json()) as GoogleJwksResponse;
     const nextKeys = new Map<string, crypto.JsonWebKey>();
     for (const key of body.keys ?? []) {
       if (typeof key.kid === 'string' && key.kid.length > 0) {
