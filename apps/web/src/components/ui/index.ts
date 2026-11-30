@@ -1,6 +1,11 @@
 export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
 export { AzulejoTile, type AzulejoTileProps, type AzulejoTileSize, type AzulejoTileState } from './AzulejoTile';
-export { BottomSheet, type BottomSheetProps } from './BottomSheet';
+export {
+  BottomSheet,
+  type BottomSheetProps,
+  type SheetSnap,
+  type SheetSnapHeights,
+} from './BottomSheet';
 export {
   Button,
   IconButton,
@@ -13,6 +18,7 @@ export {
 } from './Button';
 export { Chip, SelectChip, type ChipProps, type SelectChipProps } from './Chip';
 export { Note, type NoteProps, type NoteVariant } from './Note';
+export { PlaceImage, type PlaceImageProps } from './PlaceImage';
 export {
   RatingBadge,
   RatingComparison,

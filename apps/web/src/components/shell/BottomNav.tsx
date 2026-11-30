@@ -13,8 +13,8 @@ export interface NavTab {
 
 export const APP_TABS: readonly NavTab[] = [
   { href: '/explore', label: 'Explore', icon: 'compass' },
-  { href: '/plan', label: 'Plan', icon: 'route' },
-  { href: '/trips', label: 'Trips', icon: 'bookmark' },
+  { href: '/plan', label: 'Plan', icon: 'map' },
+  { href: '/trips', label: 'Trips', icon: 'nav' },
   { href: '/profile', label: 'Profile', icon: 'user' },
 ] as const;
 
@@ -28,8 +28,8 @@ export interface BottomNavProps {
 }
 
 /**
- * 4-tab bottom navigation bar matching docs/designs/tokens.css (.tabbar).
- * Only renders on the 4 strict top-level tab routes (/explore, /plan, /trips, /profile).
+ * Minimal 4-tab bottom navigation bar matching docs/designs/new/travelbuddy.html (<nav>).
+ * Only renders on the 4 top-level tab routes (/explore, /plan, /trips, /profile).
  */
 export function BottomNav({ className = '' }: BottomNavProps) {
   const pathname = normalizePathname(usePathname() ?? '');
@@ -42,7 +42,7 @@ export function BottomNav({ className = '' }: BottomNavProps) {
   return (
     <nav
       aria-label="Primary"
-      className={`flex-none h-[74px] bg-white border-t border-[var(--line)] flex px-[6px] pt-[8px] pb-[max(12px,env(safe-area-inset-bottom))] relative z-[8] ${className}`.trim()}
+      className={`flex-none bg-[var(--bg)] border-t border-[var(--line)] flex px-2 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] relative z-[8] ${className}`.trim()}
     >
       {APP_TABS.map((tab) => {
         const isActive = pathname === tab.href;
@@ -52,17 +52,13 @@ export function BottomNav({ className = '' }: BottomNavProps) {
             key={tab.href}
             href={tab.href}
             aria-current={isActive ? 'page' : undefined}
-            className={`flex-1 flex flex-col items-center gap-[3px] text-[11.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--mango)] rounded-xl ${
-              isActive ? 'text-[var(--azul)]' : 'text-[var(--ink3)] hover:text-[var(--ink2)]'
+            className={`relative flex-1 h-[44px] flex flex-col items-center justify-center gap-[2px] text-[10px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--tx)] rounded-lg ${
+              isActive
+                ? 'text-[var(--tx)] font-medium'
+                : 'text-[var(--mu)] hover:text-[var(--tx)]'
             }`}
           >
-            <span
-              className={`w-[58px] h-[28px] rounded-[14px] grid place-items-center transition-colors ${
-                isActive ? 'bg-[var(--azul-t)]' : ''
-              }`}
-            >
-              <Icon name={tab.icon} size="md" />
-            </span>
+            <Icon name={tab.icon} className="!w-[20px] !h-[20px]" />
             <span>{tab.label}</span>
           </Link>
         );

@@ -15,10 +15,10 @@ export interface ToastItem {
 }
 
 const ICON_COLOR: Record<NonNullable<ToastItem['tone']>, string> = {
-  ok: 'text-[#7FD9B3]',
-  info: 'text-[var(--azul-m)]',
-  warn: 'text-[var(--mango)]',
-  err: 'text-[#F69D8B]',
+  ok: 'text-[#4ade80]',
+  info: 'text-[var(--prt)]',
+  warn: 'text-[#fbbf24]',
+  err: 'text-[#f87171]',
 };
 
 export interface ToastProps {
@@ -27,7 +27,7 @@ export interface ToastProps {
 }
 
 /**
- * Floating dark pill toast matching docs/designs/tokens.css (.toast).
+ * Floating pill toast matching docs/designs/new/travelbuddy.html (#toast).
  */
 export function Toast({ toast, onDismiss }: ToastProps) {
   const tone = toast.tone ?? 'info';
@@ -35,14 +35,14 @@ export function Toast({ toast, onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center gap-[10px] py-[10px] pr-[10px] pl-[14px] rounded-[14px] bg-[var(--ink)] text-white text-[13.5px] leading-[1.3] font-medium shadow-[0_8px_20px_rgba(16,32,80,0.35)]"
+      className="flex items-center gap-2.5 py-2.5 px-3.5 rounded-[10px] bg-[var(--pri)] text-[var(--prt)] text-[13px] leading-[1.3] font-medium shadow-[0_6px_18px_#00000024]"
     >
       {toast.icon ? <Icon name={toast.icon} size="sm" className={ICON_COLOR[tone]} /> : null}
       <div className="flex-1 min-w-0">{toast.message}</div>
       {toast.actionLabel && toast.onAction ? (
         <TextButton
           tone="mango"
-          className="px-2 py-1.5 text-[14px]"
+          className="px-2 py-1 text-[13px] font-semibold"
           onClick={() => {
             toast.onAction?.();
             onDismiss(toast.id);
@@ -55,7 +55,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
           type="button"
           aria-label="Dismiss notification"
           onClick={() => onDismiss(toast.id)}
-          className="p-1 text-[var(--ink3)] hover:text-white rounded"
+          className="p-1 opacity-70 hover:opacity-100 rounded"
         >
           <Icon name="x" size="xs" />
         </button>

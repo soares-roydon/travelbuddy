@@ -11,21 +11,21 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-[var(--azul)] text-white hover:bg-[var(--azul-d)]',
-  alt: 'bg-[var(--paper)] text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)] hover:bg-[var(--azul-t)]/40',
-  mango: 'bg-[var(--mango)] text-[#2B1D00] hover:brightness-95',
-  google: 'bg-white text-[var(--ink)] shadow-[inset_0_0_0_1.5px_var(--line)] hover:bg-[var(--salt)]',
-  danger: 'bg-[var(--paper)] text-[var(--lat)] shadow-[inset_0_0_0_1.5px_var(--lat)] hover:bg-[var(--lat-t)]',
-  ghost: 'bg-transparent text-[var(--azul)] hover:bg-[var(--azul-t)]/50',
+  primary: 'bg-[var(--pri)] text-[var(--prt)] border border-[var(--pri)] hover:opacity-90',
+  alt: 'bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] hover:bg-[var(--bg2)]',
+  mango: 'bg-[var(--pri)] text-[var(--prt)] border border-[var(--pri)] hover:opacity-90',
+  google: 'bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] hover:bg-[var(--bg2)]',
+  danger: 'bg-[var(--bg)] text-[var(--bad)] border border-[var(--line)] hover:bg-[var(--bad-t)]',
+  ghost: 'bg-transparent text-[var(--tx)] border border-transparent hover:bg-[var(--bg2)]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: 'h-[50px] rounded-[14px] px-4 text-[15.5px]',
-  sm: 'h-[40px] rounded-[12px] px-3 text-[13.5px] whitespace-nowrap',
+  md: 'h-[40px] rounded-[8px] px-[14px] text-[13px]',
+  sm: 'h-[32px] rounded-[8px] px-3 text-[13px] whitespace-nowrap',
 };
 
 /**
- * Primary action button aligned with docs/designs/tokens.css (.btn).
+ * Minimal action button matching docs/designs/new/travelbuddy.html (.btn / .btn.pri / .btn.sm).
  */
 export function Button({
   variant = 'primary',
@@ -43,9 +43,9 @@ export function Button({
     <button
       type={type}
       disabled={isDisabled}
-      className={`inline-flex items-center justify-center gap-2 font-bold transition-[filter,background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)] disabled:cursor-not-allowed disabled:bg-[var(--line)] disabled:text-[var(--ink3)] disabled:shadow-none ${
+      className={`inline-flex items-center justify-center gap-[6px] font-medium transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)] disabled:cursor-not-allowed disabled:opacity-40 ${
         fullWidth ? 'w-full' : 'w-auto'
-      } ${SIZE_CLASSES[size]} ${isDisabled ? '' : VARIANT_CLASSES[variant]} ${className}`.trim()}
+      } ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`.trim()}
       {...rest}
     >
       {children}
@@ -59,7 +59,7 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 }
 
 /**
- * 44x44px touch-target icon button (.iconbtn / .iconbtn.fab).
+ * Compact square icon button matching docs/designs/new/travelbuddy.html (.btn.ic / .fab / .hb).
  */
 export function IconButton({
   variant = 'default',
@@ -73,10 +73,10 @@ export function IconButton({
     <button
       type={type}
       aria-label={label}
-      className={`w-[44px] h-[44px] rounded-[14px] grid place-items-center flex-none text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)] ${
+      className={`rounded-[10px] grid place-items-center flex-none text-[var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)] ${
         variant === 'fab'
-          ? 'bg-[var(--paper)] shadow-[0_2px_10px_rgba(16,32,80,0.2)]'
-          : 'hover:bg-[var(--azul-t)]/50'
+          ? 'w-[40px] h-[40px] bg-[var(--bg)] border border-[var(--line)] shadow-[0_2px_8px_#0000000d]'
+          : 'w-[36px] h-[36px] hover:bg-[var(--bg2)]'
       } ${className}`.trim()}
       {...rest}
     >
@@ -87,13 +87,15 @@ export function IconButton({
 
 export interface TextButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: 'default' | 'danger' | 'mango';
+  size?: 'md' | 'sm';
 }
 
 /**
- * Inline text action button (.textbtn).
+ * Inline text action button (.link).
  */
 export function TextButton({
   tone = 'default',
+  size = 'md',
   type = 'button',
   className = '',
   children,
@@ -101,14 +103,15 @@ export function TextButton({
 }: TextButtonProps) {
   const toneClass =
     tone === 'danger'
-      ? 'text-[var(--lat)]'
+      ? 'text-[var(--bad)]'
       : tone === 'mango'
-        ? 'text-[var(--mango)]'
-        : 'text-[var(--azul)]';
+        ? 'text-[var(--prt)] underline'
+        : 'text-[var(--tx)]';
+  const sizeClass = size === 'sm' ? 'text-[12px] px-2 py-1' : 'text-[13px] px-2 py-1.5';
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center font-bold text-[15px] px-2 py-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)] disabled:opacity-50 ${toneClass} ${className}`.trim()}
+      className={`inline-flex items-center justify-center font-medium rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)] disabled:opacity-40 ${sizeClass} ${toneClass} ${className}`.trim()}
       {...rest}
     >
       {children}

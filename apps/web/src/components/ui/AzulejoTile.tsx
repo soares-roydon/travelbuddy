@@ -5,9 +5,9 @@ export type AzulejoTileState = 'upcoming' | 'current' | 'visited' | 'skipped';
 export type AzulejoTileSize = 'sm' | 'md' | 'lg';
 
 const SIZE_CLASSES: Record<AzulejoTileSize, string> = {
-  sm: 'w-[28px] h-[28px] text-[13px]',
-  md: 'w-[32px] h-[32px] text-[14px]',
-  lg: 'w-[44px] h-[44px] text-[19px] lg',
+  sm: 'w-[28px] h-[28px] text-[12px]',
+  md: 'w-[28px] h-[28px] text-[12px]',
+  lg: 'w-[36px] h-[36px] text-[14px]',
 };
 
 const STATE_CLASSES: Record<AzulejoTileState, string> = {
@@ -25,7 +25,7 @@ export interface AzulejoTileProps {
 }
 
 /**
- * Portuguese-Goan azulejo-inspired stop number / status marker (.tile).
+ * Circular stop rail number/status marker matching docs/designs/new/travelbuddy.html (.rail b).
  */
 export function AzulejoTile({
   position,
@@ -39,9 +39,9 @@ export function AzulejoTile({
       aria-label={`Stop ${position}: ${state}`}
     >
       {state === 'visited' ? (
-        <Icon name="check" size={size === 'lg' ? 'md' : 'xs'} className="[stroke-width:2.6]" />
+        <Icon name="check" size="xs" className="!w-[14px] !h-[14px] [stroke-width:2.4]" />
       ) : state === 'skipped' ? (
-        <Icon name="x" size={size === 'lg' ? 'sm' : 'xs'} className="[stroke-width:2.4]" />
+        <Icon name="x" size="xs" className="!w-[13px] !h-[13px] [stroke-width:2.2]" />
       ) : (
         position
       )}

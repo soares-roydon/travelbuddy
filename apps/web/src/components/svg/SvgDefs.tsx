@@ -175,6 +175,45 @@ export function SvgDefs() {
           <path d="M12 5h.01M12 12h.01M12 19h.01" strokeWidth="3" />
         </symbol>
 
+        {/* Category group icons from travelbuddy.html */}
+        <symbol id="i-g-historical" viewBox="0 0 24 24">
+          <path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 3 7h18z" />
+        </symbol>
+        <symbol id="i-g-heritage" viewBox="0 0 24 24">
+          <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" />
+        </symbol>
+        <symbol id="i-g-food" viewBox="0 0 24 24">
+          <path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2zm0 0v7" />
+        </symbol>
+        <symbol id="i-g-drink" viewBox="0 0 24 24">
+          <path d="M8 22h8M12 15v7M5 3h14l-1 7a6 6 0 0 1-12 0z" />
+        </symbol>
+        <symbol id="i-g-entertainment" viewBox="0 0 24 24">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </symbol>
+        <symbol id="i-g-nature" viewBox="0 0 24 24">
+          <path d="m12 3 6 8h-3l4 6H5l4-6H6zM12 17v5" />
+        </symbol>
+        <symbol id="i-g-religious" viewBox="0 0 24 24">
+          <path d="M12 2v4M10 4h4M6 22V12l6-6 6 6v10zM10 22v-5h4v5" />
+        </symbol>
+        <symbol id="i-g-adventure" viewBox="0 0 24 24">
+          <path d="m3 20 6-11 4 6 3-4 5 9z" />
+        </symbol>
+        <symbol id="i-g-water_sports" viewBox="0 0 24 24">
+          <path d="M2 6c1 1 2 1 3 1 3 0 3-2 6-2s3 2 6 2c1 0 2 0 3-1M2 12c1 1 2 1 3 1 3 0 3-2 6-2s3 2 6 2c1 0 2 0 3-1M2 18c1 1 2 1 3 1 3 0 3-2 6-2s3 2 6 2c1 0 2 0 3-1" />
+        </symbol>
+        <symbol id="i-g-shopping" viewBox="0 0 24 24">
+          <path d="M6 7h12l1 13H5z" />
+          <path d="M9 7a3 3 0 0 1 6 0" />
+        </symbol>
+        <symbol id="i-g-wellness" viewBox="0 0 24 24">
+          <path d="M12 21c4.5-3 7-7 7-11a7 7 0 0 0-14 0c0 4 2.5 8 7 11z" />
+          <path d="M12 11v6" />
+        </symbol>
+
         {/* Illustrations */}
         <symbol id="sc-fort" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice">
           <rect width="360" height="220" fill="url(#gSky)" />

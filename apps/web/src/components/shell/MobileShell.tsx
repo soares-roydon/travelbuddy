@@ -6,14 +6,14 @@ export interface MobileShellProps {
 }
 
 /**
- * Mobile-first application shell: full-bleed on mobile screens,
- * centered 430px phone column on desktop viewports.
+ * Mobile-first application shell matching docs/designs/new/travelbuddy.html (#app):
+ * full-bleed on mobile screens, centered 430px column with hairline borders on desktop.
  */
 export function MobileShell({ children, className = '' }: MobileShellProps) {
   return (
-    <div className="min-h-dvh w-full bg-[#E2E8F2] md:flex md:justify-center">
+    <div className="h-dvh overflow-hidden w-full bg-[var(--bg2)] md:flex md:justify-center">
       <div
-        className={`relative w-full max-w-[430px] mx-auto min-h-dvh bg-[var(--salt)] text-[var(--ink)] flex flex-col isolate md:shadow-[0_0_0_1px_var(--line),0_20px_50px_-20px_rgba(16,32,80,0.25)] ${className}`.trim()}
+        className={`relative w-full max-w-[430px] mx-auto h-dvh overflow-hidden bg-[var(--bg)] text-[var(--tx)] flex flex-col isolate md:border-x md:border-[var(--line)] ${className}`.trim()}
       >
         {children}
       </div>

@@ -1,18 +1,22 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { isUnresolvablePlaceholderUrl } from './PlaceImage';
 
 export type AvatarSize = 'sm' | 'md' | 'lg';
 
 const SIZE_CLASSES: Record<AvatarSize, string> = {
-  sm: 'w-[32px] h-[32px] text-[12.5px]',
-  md: 'w-[40px] h-[40px] text-[15px]',
-  lg: 'w-[92px] h-[92px] text-[34px]',
+  sm: 'w-[32px] h-[32px] text-[13px]',
+  md: 'w-[34px] h-[34px] text-[14px]',
+  lg: 'w-[64px] h-[64px] text-[26px]',
 };
 
 const TONE_CLASSES = [
-  'bg-[var(--azul)] text-white',
-  'bg-[var(--palm)] text-white',
-  'bg-[var(--lat)] text-white',
-  'bg-[var(--mango)] text-[#2B1D00]',
+  'bg-[#2563eb] text-white',
+  'bg-[#9333ea] text-white',
+  'bg-[#ea580c] text-white',
+  'bg-[#16a34a] text-white',
+  'bg-[#0891b2] text-white',
 ];
 
 function pickTone(seed: string): string {
@@ -34,18 +38,34 @@ export interface AvatarProps {
  * Circular user avatar with image or deterministic color + initial fallback (.av).
  */
 export function Avatar({ src, name, size = 'md', className = '' }: AvatarProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    setFailedSrc(null);
+  }, [src]);
+
   const initial = (name.trim().charAt(0) || '?').toUpperCase();
   const tone = pickTone(name);
+  const trimmedSrc = src?.trim();
+  const showImage =
+    Boolean(trimmedSrc) &&
+    !isUnresolvablePlaceholderUrl(trimmedSrc!) &&
+    failedSrc !== trimmedSrc;
 
   return (
     <div
-      className={`rounded-full grid place-items-center font-[family-name:var(--f-d)] font-bold flex-none overflow-hidden ${
+      className={`rounded-full grid place-items-center font-semibold flex-none overflow-hidden ${
         SIZE_CLASSES[size]
-      } ${src ? 'bg-[var(--azul-t)]' : tone} ${className}`.trim()}
+      } ${showImage ? 'bg-[var(--bg2)]' : tone} ${className}`.trim()}
     >
-      {src ? (
+      {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={name} className="w-full h-full object-cover" />
+        <img
+          src={trimmedSrc}
+          alt={name}
+          onError={() => setFailedSrc(trimmedSrc ?? null)}
+          className="w-full h-full object-cover"
+        />
       ) : (
         <span aria-hidden="true">{initial}</span>
       )}
