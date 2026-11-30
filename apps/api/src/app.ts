@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import Fastify from 'fastify';
 import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
+import { createApiLoggerOptions } from './shared/logger.js';
 
 import helmet from '@fastify/helmet';
 import cors from '@fastify/cors';
@@ -104,7 +105,7 @@ let serverlessAppPromise: Promise<FastifyInstance> | null = null;
 
 async function getServerlessApp(): Promise<FastifyInstance> {
   if (!serverlessAppPromise) {
-    serverlessAppPromise = buildApp()
+    serverlessAppPromise = buildApp({ logger: createApiLoggerOptions() })
       .then(async (app) => {
         await app.ready();
         return app;
