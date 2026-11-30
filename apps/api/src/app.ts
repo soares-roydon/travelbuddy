@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import Fastify from 'fastify';
 import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { FastifyInstance } from 'fastify';
@@ -97,4 +98,42 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   });
 
   return app;
+}
+
+let serverlessAppPromise: Promise<FastifyInstance> | null = null;
+
+async function getServerlessApp(): Promise<FastifyInstance> {
+  if (!serverlessAppPromise) {
+    serverlessAppPromise = buildApp()
+      .then(async (app) => {
+        await app.ready();
+        return app;
+      })
+      .catch((err) => {
+        serverlessAppPromise = null;
+        throw err;
+      });
+  }
+  return serverlessAppPromise;
+}
+
+/**
+ * Serverless HTTP entrypoint for Vercel Node runtime (`@vercel/node`).
+ * Reuses a warm Fastify instance across invocations without binding a port.
+ */
+export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const app = await getServerlessApp();
+  await new Promise<void>((resolve) => {
+    const onDone = () => {
+      res.removeListener('finish', onDone);
+      res.removeListener('close', onDone);
+      resolve();
+    };
+    res.once('finish', onDone);
+    res.once('close', onDone);
+    app.server.emit('request', req, res);
+    if (res.writableEnded) {
+      onDone();
+    }
+  });
 }
