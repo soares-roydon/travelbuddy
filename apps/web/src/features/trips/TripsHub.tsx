@@ -230,21 +230,30 @@ export function TripsHub() {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
       {/* Top Bar */}
-      <header className="flex items-center justify-between gap-2 px-5 pt-2 pb-1 min-h-[54px] flex-none">
-        <h1 className="text-[26px] font-bold leading-[1.1]">Trips</h1>
+      <header className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 min-h-[52px] flex-none border-b border-[var(--line)]">
+        <div className="flex items-center gap-2 min-w-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/favicon.svg"
+            alt=""
+            aria-hidden="true"
+            className="w-[34px] h-[34px] rounded-[9px] border border-[var(--line)] flex-none bg-white"
+          />
+          <h1 className="text-[20px] font-semibold tracking-[-0.02em] leading-tight">Trips</h1>
+        </div>
         <Link
           href="/plan"
           aria-label="Plan a new trip"
-          className="w-[44px] h-[44px] rounded-[14px] bg-[var(--azul)] text-white grid place-items-center hover:bg-[var(--azul-d)] transition-colors"
+          className="w-[34px] h-[34px] rounded-[9px] bg-[var(--pri)] text-[var(--prt)] grid place-items-center hover:opacity-90 transition-opacity"
         >
-          <Icon name="plus" />
+          <Icon name="plus" size="sm" />
         </Link>
       </header>
 
       {/* Segmented Control */}
-      <div className="px-5 my-2 flex-none">
+      <div className="px-4 mt-3 mb-2.5 flex-none">
         <SegmentedControl
           ariaLabel="Trips filter"
           value={tab}
@@ -257,16 +266,16 @@ export function TripsHub() {
       </div>
 
       {/* Scrollable Body */}
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pb-4 space-y-3.5">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-5 space-y-3">
         {authStatus === 'loading' ? (
           <div className="space-y-3 pt-2" aria-label="Checking session">
-            <div className="h-32 rounded-[20px] bg-[var(--line)] animate-pulse" />
-            <div className="h-28 rounded-[20px] bg-[var(--line)] animate-pulse" />
+            <div className="h-32 rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
+            <div className="h-28 rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
           </div>
         ) : authStatus === 'unauthenticated' ? (
-          <div className="bg-white rounded-[20px] p-5 shadow-[0_0_0_1px_var(--line)] space-y-3 text-center mt-2">
-            <h2 className="text-[18px] font-bold">Sign in to see your trips</h2>
-            <p className="text-[13.5px] text-[var(--ink2)]">
+          <div className="bg-[var(--bg)] rounded-[var(--r)] p-5 border border-[var(--line)] space-y-3 text-center mt-2">
+            <h2 className="text-[17px] font-semibold">Sign in to see your trips</h2>
+            <p className="text-[13.5px] text-[var(--mu)]">
               Save personalized Goa itineraries, track live progress, and view past trips.
             </p>
             <Button onClick={() => router.push('/login?next=/trips')}>Sign in</Button>
@@ -278,7 +287,7 @@ export function TripsHub() {
                 <Note variant="warn">{startError.message}</Note>
                 {startError.activeTripId ? (
                   <Button
-                    variant="mango"
+                    variant="primary"
                     size="sm"
                     fullWidth={false}
                     onClick={() => router.push(`/trips/${startError.activeTripId}/live`)}
@@ -292,34 +301,35 @@ export function TripsHub() {
 
             {/* Active Live Trip Card */}
             {activeTrip && activeTripStats ? (
-              <div className="bg-white rounded-[20px] p-4 shadow-[0_0_0_2px_var(--mango)]">
+              <div className="bg-[var(--bg)] rounded-[var(--r)] p-4 border-[1.5px] border-[var(--tx)]">
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
-                    <div className="font-[family-name:var(--f-d)] text-[18px] font-bold leading-[1.2] truncate">
+                    <div className="text-[16px] font-semibold leading-[1.25] truncate text-[var(--tx)]">
                       {titleByItineraryId[activeTrip.itineraryId] || 'Active Goa trip'}
                     </div>
-                    <div className="text-[13px] text-[var(--ink2)] tn mt-0.5">
+                    <div className="text-[12.5px] text-[var(--mu)] tn mt-0.5">
                       {formatDateTimeShort(activeTrip.startedAt)} · {activeTripStats.total} stops
                     </div>
                   </div>
-                  <span className="text-[11.5px] font-bold px-[9px] py-[3px] rounded-[9px] bg-[var(--mango-t)] text-[var(--mango-d)] whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-[9px] py-[3px] rounded-full bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)] whitespace-nowrap">
+                    <span className="w-[6px] h-[6px] rounded-full bg-[var(--ok)]" />
                     Live now
                   </span>
                 </div>
 
-                <div className="h-[6px] rounded-[3px] bg-[var(--line)] overflow-hidden mt-3">
+                <div className="h-[4px] rounded-[2px] bg-[var(--line)] overflow-hidden mt-3">
                   <div
-                    className="h-full bg-[var(--palm)] rounded-[3px] transition-all"
+                    className="h-full bg-[var(--tx)] rounded-[2px] transition-all"
                     style={{ width: `${activeTripStats.pct}%` }}
                   />
                 </div>
-                <div className="text-[12px] text-[var(--ink2)] mt-1.5 mb-3 tn">
+                <div className="text-[12px] text-[var(--mu)] mt-1.5 mb-3 tn">
                   Day {activeTrip.dayNo} · {activeTripStats.done} of {activeTripStats.total} stops
                   done
                 </div>
 
                 <Button
-                  variant="mango"
+                  variant="primary"
                   onClick={() => router.push(`/trips/${activeTrip.id}/live`)}
                 >
                   <Icon name="nav" size="sm" />
@@ -331,7 +341,7 @@ export function TripsHub() {
             {loadingPlanned ? (
               <div className="space-y-3" aria-label="Loading saved itineraries">
                 {[1, 2].map((n) => (
-                  <div key={n} className="h-32 rounded-[20px] bg-[var(--line)] animate-pulse" />
+                  <div key={n} className="h-32 rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
                 ))}
               </div>
             ) : plannedError ? (
@@ -342,9 +352,9 @@ export function TripsHub() {
                 </Button>
               </div>
             ) : itineraries.length === 0 ? (
-              <div className="bg-white rounded-[20px] p-5 shadow-[0_0_0_1px_var(--line)] text-center space-y-3">
-                <h2 className="text-[17px] font-bold">No saved itineraries yet</h2>
-                <p className="text-[13.5px] text-[var(--ink2)]">
+              <div className="bg-[var(--bg)] rounded-[var(--r)] p-5 border border-[var(--line)] text-center space-y-3">
+                <h2 className="text-[16px] font-semibold">No saved itineraries yet</h2>
+                <p className="text-[13px] text-[var(--mu)]">
                   Pick your start point and interests to build your first Goa trip.
                 </p>
                 <Button onClick={() => router.push('/plan')}>Plan a trip</Button>
@@ -356,25 +366,25 @@ export function TripsHub() {
                   return (
                     <article
                       key={summary.id}
-                      className="bg-white rounded-[20px] p-4 shadow-[0_0_0_1px_var(--line)]"
+                      className="bg-[var(--bg)] rounded-[var(--r)] p-3.5 border border-[var(--line)]"
                     >
                       <div className="flex items-start gap-3">
                         <div className="flex-1 min-w-0">
-                          <h2 className="font-[family-name:var(--f-d)] text-[18px] font-bold leading-[1.2] truncate">
+                          <h2 className="text-[15.5px] font-semibold leading-[1.25] truncate text-[var(--tx)]">
                             {displayTitle}
                           </h2>
-                          <div className="text-[13px] text-[var(--ink2)] tn mt-0.5">
+                          <div className="text-[12.5px] text-[var(--mu)] tn mt-0.5">
                             {formatDateRange(summary.startDate, summary.dayCount)} ·{' '}
                             {summary.dayCount} {summary.dayCount === 1 ? 'day' : 'days'} ·{' '}
                             {summary.stopCount} {summary.stopCount === 1 ? 'stop' : 'stops'}
                           </div>
                         </div>
-                        <span className="text-[11.5px] font-bold px-[9px] py-[3px] rounded-[9px] bg-[var(--azul-t)] text-[var(--azul-d)] whitespace-nowrap">
+                        <span className="text-[11px] font-medium px-[8px] py-[2px] rounded-full bg-[var(--bg2)] text-[var(--mu)] border border-[var(--line)] whitespace-nowrap">
                           Planned
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 mt-3.5">
+                      <div className="flex items-center gap-2 mt-3">
                         <Button
                           variant="alt"
                           size="sm"
@@ -400,9 +410,9 @@ export function TripsHub() {
                         <IconButton
                           label={`More options for ${displayTitle}`}
                           onClick={() => setActionTarget(summary)}
-                          className="w-[40px] h-[40px] text-[var(--ink3)]"
+                          className="w-[34px] h-[34px] text-[var(--mu)]"
                         >
-                          <Icon name="more" />
+                          <Icon name="more" size="sm" />
                         </IconButton>
                       </div>
                     </article>
@@ -428,7 +438,7 @@ export function TripsHub() {
             {loadingCompleted ? (
               <div className="space-y-3" aria-label="Loading completed trips">
                 {[1, 2].map((n) => (
-                  <div key={n} className="h-28 rounded-[20px] bg-[var(--line)] animate-pulse" />
+                  <div key={n} className="h-28 rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
                 ))}
               </div>
             ) : completedError ? (
@@ -444,9 +454,9 @@ export function TripsHub() {
                 </Button>
               </div>
             ) : completedTrips.length === 0 ? (
-              <div className="bg-white rounded-[20px] p-5 shadow-[0_0_0_1px_var(--line)] text-center space-y-2">
-                <h2 className="text-[17px] font-bold">No completed trips yet</h2>
-                <p className="text-[13.5px] text-[var(--ink2)]">
+              <div className="bg-[var(--bg)] rounded-[var(--r)] p-5 border border-[var(--line)] text-center space-y-2">
+                <h2 className="text-[16px] font-semibold">No completed trips yet</h2>
+                <p className="text-[13px] text-[var(--mu)]">
                   Trips you finish will appear here with stop statuses and visit times.
                 </p>
               </div>
@@ -458,28 +468,28 @@ export function TripsHub() {
                   return (
                     <article
                       key={trip.id}
-                      className="bg-white rounded-[20px] p-4 shadow-[0_0_0_1px_var(--line)]"
+                      className="bg-[var(--bg)] rounded-[var(--r)] p-3.5 border border-[var(--line)]"
                     >
                       <div className="flex items-start gap-3">
                         <div className="flex-1 min-w-0">
-                          <h2 className="font-[family-name:var(--f-d)] text-[18px] font-bold leading-[1.2] truncate">
+                          <h2 className="text-[15.5px] font-semibold leading-[1.25] truncate text-[var(--tx)]">
                             {title}
                           </h2>
-                          <div className="text-[13px] text-[var(--ink2)] tn mt-0.5">
+                          <div className="text-[12.5px] text-[var(--mu)] tn mt-0.5">
                             {formatDateTimeShort(trip.endedAt ?? trip.startedAt)} · Day {trip.dayNo}
                           </div>
                         </div>
-                        <span className="text-[11.5px] font-bold px-[9px] py-[3px] rounded-[9px] bg-[var(--palm-t)] text-[var(--palm)] whitespace-nowrap">
+                        <span className="text-[11px] font-medium px-[8px] py-[2px] rounded-full bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)] whitespace-nowrap">
                           Completed
                         </span>
                       </div>
 
-                      <div className="text-[12.5px] text-[var(--ink2)] mt-2.5 tn">
+                      <div className="text-[12.5px] text-[var(--mu)] mt-2 tn">
                         {trip.visitedCount} visited · {trip.skippedCount} skipped · {trip.stopCount}{' '}
                         stops
                       </div>
 
-                      <div className="flex items-center gap-2 mt-3.5">
+                      <div className="flex items-center gap-2 mt-3">
                         <Button
                           variant="alt"
                           size="sm"
@@ -491,7 +501,7 @@ export function TripsHub() {
                         <IconButton
                           label={`Delete completed trip ${title}`}
                           onClick={() => setConfirmDeleteTrip(trip)}
-                          className="w-[40px] h-[40px] text-[var(--lat)]"
+                          className="w-[34px] h-[34px] text-[var(--bad)]"
                         >
                           <Icon name="trash" size="sm" />
                         </IconButton>
@@ -524,7 +534,9 @@ export function TripsHub() {
         ariaLabel="Choose day to start trip"
         header={
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[20px] font-bold">Which day are you starting?</h2>
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em]">
+              Which day are you starting?
+            </h2>
             <IconButton label="Close day picker" onClick={() => setDayPickerTarget(null)}>
               <Icon name="x" size="sm" />
             </IconButton>
@@ -539,10 +551,10 @@ export function TripsHub() {
                 type="button"
                 disabled={startingItineraryId !== null}
                 onClick={() => void handleStartTrip(dayPickerTarget.id, dayNo)}
-                className="w-full flex items-center justify-between px-4 py-3 rounded-[14px] bg-white shadow-[inset_0_0_0_1.5px_var(--line)] text-left"
+                className="w-full flex items-center justify-between px-4 py-3 rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)] hover:bg-[var(--bg2)] text-left"
               >
-                <span className="text-[15.5px] font-bold">Day {dayNo}</span>
-                <span className="font-bold text-[15px] text-[var(--azul)] px-2 py-1">Start</span>
+                <span className="text-[15px] font-semibold">Day {dayNo}</span>
+                <span className="font-semibold text-[14px] text-[var(--tx)] px-2 py-1">Start</span>
               </button>
             ))}
           </div>
@@ -556,7 +568,7 @@ export function TripsHub() {
         mode="modal"
         ariaLabel="Itinerary actions"
         header={
-          <h2 className="text-[18px] font-bold truncate">
+          <h2 className="text-[17px] font-semibold truncate">
             {actionTarget?.title || 'Untitled itinerary'}
           </h2>
         }
@@ -570,9 +582,9 @@ export function TripsHub() {
                 setActionTarget(null);
                 router.push(`/itineraries/${target.id}/edit`);
               }}
-              className="w-full py-3.5 flex items-center gap-3 text-[15px] font-semibold text-left"
+              className="w-full py-3.5 flex items-center gap-3 text-[14.5px] font-medium text-left text-[var(--tx)]"
             >
-              <Icon name="pencil" size="sm" className="text-[var(--azul)]" />
+              <Icon name="pencil" size="sm" className="text-[var(--tx)]" />
               Edit itinerary
             </button>
             <button
@@ -583,7 +595,7 @@ export function TripsHub() {
                 setDeleteItineraryError(null);
                 setConfirmDeleteItinerary(target);
               }}
-              className="w-full py-3.5 flex items-center gap-3 text-[15px] font-semibold text-[var(--lat)] text-left"
+              className="w-full py-3.5 flex items-center gap-3 text-[14.5px] font-medium text-[var(--bad)] text-left"
             >
               <Icon name="trash" size="sm" />
               Delete itinerary
@@ -598,11 +610,11 @@ export function TripsHub() {
         onClose={() => setConfirmDeleteItinerary(null)}
         mode="modal"
         ariaLabel="Confirm delete itinerary"
-        header={<h2 className="text-[20px] font-bold">Delete itinerary?</h2>}
+        header={<h2 className="text-[18px] font-semibold">Delete itinerary?</h2>}
       >
         <div className="space-y-3 pb-2">
-          <p className="text-[14.5px] text-[var(--ink2)]">
-            Delete <b>{confirmDeleteItinerary?.title || 'this itinerary'}</b> permanently?
+          <p className="text-[14px] text-[var(--mu)]">
+            Delete <b className="text-[var(--tx)]">{confirmDeleteItinerary?.title || 'this itinerary'}</b> permanently?
           </p>
           {deleteItineraryError ? <Note variant="err">{deleteItineraryError}</Note> : null}
           <div className="flex gap-2.5">
@@ -626,10 +638,10 @@ export function TripsHub() {
         onClose={() => setConfirmDeleteTrip(null)}
         mode="modal"
         ariaLabel="Confirm delete trip history"
-        header={<h2 className="text-[20px] font-bold">Delete trip history?</h2>}
+        header={<h2 className="text-[18px] font-semibold">Delete trip history?</h2>}
       >
         <div className="space-y-4 pb-2">
-          <p className="text-[14.5px] text-[var(--ink2)]">
+          <p className="text-[14px] text-[var(--mu)]">
             Remove this completed trip record? Your saved itinerary will remain intact.
           </p>
           <div className="flex gap-2.5">

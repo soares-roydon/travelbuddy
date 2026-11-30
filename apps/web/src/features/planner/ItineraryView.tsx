@@ -268,12 +268,12 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
 
   if (mode === 'draft' && !storeDraft) {
     return (
-      <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
-        <header className="flex items-center gap-1 px-[10px] pl-[6px] min-h-[54px]">
+      <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
+        <header className="flex items-center gap-1 px-3 min-h-[52px] border-b border-[var(--line)]">
           <IconButton label="Back to planner" onClick={() => router.push('/plan')}>
             <Icon name="back" />
           </IconButton>
-          <h1 className="text-[20px] font-bold">Itinerary draft</h1>
+          <h1 className="text-[18px] font-semibold">Itinerary draft</h1>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-4">
           <Note variant="info">
@@ -290,23 +290,23 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
 
   if (loading) {
     return (
-      <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)] p-5 space-y-4" aria-label="Loading itinerary">
-        <div className="h-[200px] rounded-[20px] bg-[var(--line)] animate-pulse" />
-        <div className="h-8 w-2/3 rounded bg-[var(--line)] animate-pulse" />
-        <div className="h-24 rounded-[16px] bg-[var(--line)] animate-pulse" />
-        <div className="h-24 rounded-[16px] bg-[var(--line)] animate-pulse" />
+      <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] p-5 space-y-4" aria-label="Loading itinerary">
+        <div className="h-[200px] rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
+        <div className="h-8 w-2/3 rounded bg-[var(--bg2)] animate-pulse" />
+        <div className="h-24 rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
+        <div className="h-24 rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
       </div>
     );
   }
 
   if (loadError || !itinerary) {
     return (
-      <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
-        <header className="flex items-center gap-1 px-[10px] pl-[6px] min-h-[54px]">
+      <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
+        <header className="flex items-center gap-1 px-3 min-h-[52px] border-b border-[var(--line)]">
           <IconButton label="Back to trips" onClick={() => router.push('/trips')}>
             <Icon name="back" />
           </IconButton>
-          <h1 className="text-[20px] font-bold">Itinerary</h1>
+          <h1 className="text-[18px] font-semibold">Itinerary</h1>
         </header>
         <div className="p-5 space-y-4">
           <Note variant="err">{loadError?.message ?? 'Itinerary unavailable.'}</Note>
@@ -429,10 +429,10 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)]">
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
         {/* Top Map Header */}
-        <div className="relative h-[232px]">
+        <div className="relative h-[220px]">
           <MapView
             center={{
               lat: activeDay?.stops[0]?.place.location.lat ?? itinerary.start.lat,
@@ -446,14 +446,14 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
             variant="fab"
             label={mode === 'draft' ? 'Back to planner' : 'Back to trips'}
             onClick={() => router.push(mode === 'draft' ? '/plan' : '/trips')}
-            className="absolute top-3 left-3 z-10"
+            className="absolute top-3 left-3 z-10 !w-[36px] !h-[36px]"
           >
-            <Icon name="back" />
+            <Icon name="back" size="sm" />
           </IconButton>
         </div>
 
         {/* Rounded Sheet Body */}
-        <div className="relative z-[3] -mt-[22px] bg-[var(--salt)] rounded-t-[26px] pt-5 pb-6">
+        <div className="relative z-[3] -mt-[20px] bg-[var(--bg)] border-t border-[var(--line)] rounded-t-[20px] pt-5 pb-6">
           <div className="px-5">
             {titleEditing ? (
               <div className="flex items-center gap-2 mb-1">
@@ -464,7 +464,7 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                   onChange={(e) => setTitleValue(e.target.value)}
                   placeholder="Name your itinerary"
                   aria-label="Itinerary title"
-                  className="flex-1 min-w-0 h-[44px] rounded-[12px] border-[1.5px] border-[var(--azul)] bg-white px-3 text-[17px] font-bold focus:outline-none"
+                  className="flex-1 min-w-0 h-[38px] rounded-[8px] border border-[var(--line)] bg-[var(--bg)] px-3 text-[15px] font-medium text-[var(--tx)] focus:outline-none focus:border-[var(--tx)]"
                 />
                 <Button
                   size="sm"
@@ -480,27 +480,27 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
               </div>
             ) : (
               <div className="flex items-start justify-between gap-2">
-                <h1 className="text-[27px] font-bold leading-[1.08] tracking-[-0.028em]">
+                <h1 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--tx)]">
                   {titleValue.trim() || itinerary.title || 'Your Goa itinerary'}
                 </h1>
                 <IconButton
                   label="Edit itinerary title"
                   onClick={() => setTitleEditing(true)}
-                  className="w-9 h-9 -mt-1 text-[var(--ink2)]"
+                  className="w-8 h-8 -mt-0.5 text-[var(--mu)]"
                 >
                   <Icon name="pencil" size="sm" />
                 </IconButton>
               </div>
             )}
 
-            <p className="text-[13px] text-[var(--ink2)] tn mt-1 mb-3">
+            <p className="text-[12px] text-[var(--mu)] tn mt-1 mb-3">
               {formatDateRange(itinerary.startDate, itinerary.days.length)} · from{' '}
               {itinerary.start.label || 'Selected start'} · within{' '}
               {Math.round(itinerary.radiusM / 1000)} km
             </p>
 
             {pickChips.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {pickChips.map((chip) => (
                   <ReasonBadge
                     key={chip.key}
@@ -533,7 +533,7 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                 {saveError.limitReached ? (
                   <Link
                     href="/trips"
-                    className="inline-flex items-center justify-center h-[36px] px-3 rounded-[10px] bg-[var(--azul)] text-white text-[13px] font-bold"
+                    className="inline-flex items-center justify-center h-[32px] px-3 rounded-[8px] bg-[var(--pri)] text-[var(--prt)] text-[13px] font-medium"
                   >
                     Manage saved trips
                   </Link>
@@ -546,7 +546,7 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                 <Note variant="warn">{startTripError}</Note>
                 {activeTripConflictId ? (
                   <Button
-                    variant="mango"
+                    variant="primary"
                     size="sm"
                     fullWidth={false}
                     onClick={() => router.push(`/trips/${activeTripConflictId}/live`)}
@@ -561,7 +561,7 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
 
           {/* Day Selector Pills */}
           <div
-            className="flex gap-2 px-5 mt-3 mb-1 overflow-x-auto no-scrollbar"
+            className="flex gap-2 px-5 mt-4 mb-2 overflow-x-auto no-scrollbar"
             role="tablist"
             aria-label="Itinerary days"
           >
@@ -576,18 +576,16 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                   role="tab"
                   aria-selected={on}
                   onClick={() => setActiveDayNo(day.dayNo)}
-                  className={`flex-1 min-w-[116px] py-[9px] px-3 rounded-[14px] text-left transition-colors ${
+                  className={`flex-1 min-w-[110px] py-2 px-3 rounded-[10px] text-left border transition-colors ${
                     on
-                      ? 'bg-[var(--azul)] text-white'
-                      : 'bg-white text-[var(--ink)] shadow-[inset_0_0_0_1.5px_var(--line)]'
+                      ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)]'
+                      : 'bg-[var(--bg)] text-[var(--tx)] border-[var(--line)]'
                   }`}
                 >
-                  <div className="font-[family-name:var(--f-d)] text-[14px] font-bold">
-                    Day {day.dayNo}
-                  </div>
+                  <div className="text-[13px] font-semibold">Day {day.dayNo}</div>
                   <small
-                    className={`block text-[12px] font-medium mt-[1px] tn ${
-                      on ? 'text-[var(--azul-m)]' : 'text-[var(--ink2)]'
+                    className={`block text-[11px] mt-[1px] tn ${
+                      on ? 'opacity-80' : 'text-[var(--mu)]'
                     }`}
                   >
                     {day.stops.length} {day.stops.length === 1 ? 'stop' : 'stops'}
@@ -598,12 +596,12 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
             })}
           </div>
 
-          {/* Stops Timeline */}
+          {/* Stops Timeline (.stop / .rail) */}
           {activeDay ? (
-            <div className="relative mt-1.5">
+            <div className="relative mt-2">
               <div
                 aria-hidden="true"
-                className="absolute left-[35px] top-[34px] bottom-[34px] border-l-2 border-dashed border-[var(--azul-m)]"
+                className="absolute left-[33.5px] top-[32px] bottom-[48px] border-l border-[var(--line)]"
               />
               {activeDay.stops.map((stop, idx) => {
                 const nextStop = activeDay.stops[idx + 1];
@@ -618,16 +616,16 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
 
                 return (
                   <React.Fragment key={`${stop.place.id}-${stop.position}`}>
-                    <div className="grid grid-cols-[32px_1fr_auto] gap-3 px-5 py-3 items-start relative">
+                    <div className="grid grid-cols-[28px_1fr_auto] gap-3 px-5 py-3 items-start relative">
                       <AzulejoTile position={stop.position} />
                       <div className="min-w-0">
                         <Link
                           href={`/places/${stop.place.id}`}
-                          className="font-[family-name:var(--f-d)] text-[16px] font-bold leading-[1.2] tracking-[-0.015em] hover:underline block"
+                          className="text-[14.5px] font-medium leading-[1.3] text-[var(--tx)] hover:underline block"
                         >
                           {stop.place.name}
                         </Link>
-                        <div className="text-[13px] text-[var(--ink2)] mt-[2px] mb-[6px]">
+                        <div className="text-[12px] text-[var(--mu)] mt-[2px] mb-1.5">
                           {formatPlaceSubtitle(stop.place)}
                         </div>
                         {stop.reason ? (
@@ -635,7 +633,7 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                         ) : null}
                       </div>
                       {stop.plannedMinutes ? (
-                        <span className="text-[12.5px] font-semibold text-[var(--ink2)] flex items-center gap-1 tn">
+                        <span className="text-[12px] text-[var(--mu)] flex items-center gap-1 tn">
                           <Icon name="clock" size="xs" />
                           {stop.plannedMinutes} min
                         </span>
@@ -643,13 +641,13 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                     </div>
 
                     {idx < activeDay.stops.length - 1 && leg ? (
-                      <div className="pl-[64px] pr-5 h-[30px] flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink2)] relative z-[1] tn">
+                      <div className="pl-[60px] pr-5 h-[28px] flex items-center gap-1.5 text-[12px] text-[var(--mu)] relative z-[1] tn">
                         <Icon name="route" size="xs" />
                         {isEstimated ? (
                           <span>
                             ~{formatLegDurationMin(leg.durationS)} min · ~
                             {formatDistanceKm(leg.distanceM)}{' '}
-                            <em className="italic text-[var(--ink3)] font-medium">estimated</em>
+                            <em className="italic">estimated</em>
                           </span>
                         ) : (
                           <span>
@@ -667,8 +665,8 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
         </div>
       </div>
 
-      {/* Sticky Footer Actions */}
-      <div className="flex-none px-5 pt-3 pb-6 bg-white border-t border-[var(--line)] flex gap-2.5">
+      {/* Sticky Footer Actions (.bar) */}
+      <div className="flex-none px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[var(--bg)] border-t border-[var(--line)] flex gap-2">
         {mode === 'draft' ? (
           <>
             <Button variant="alt" onClick={() => setEditingDraft(true)}>
@@ -714,29 +712,29 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
         ariaLabel="Choose day to start live trip"
         header={
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[20px] font-bold">Which day are you starting?</h2>
+            <h2 className="text-[17px] font-semibold text-[var(--tx)]">Which day are you starting?</h2>
             <IconButton label="Close day picker" onClick={() => setDayPickerOpen(false)}>
               <Icon name="x" size="sm" />
             </IconButton>
           </div>
         }
       >
-        <div className="space-y-2.5 pb-2">
+        <div className="space-y-2 pb-2">
           {itinerary.days.map((day) => (
             <button
               key={day.dayNo}
               type="button"
               disabled={startingTrip}
               onClick={() => void handleStartLiveTrip(day.dayNo)}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-[14px] bg-white shadow-[inset_0_0_0_1.5px_var(--line)] hover:border-[var(--azul)] text-left"
+              className="w-full flex items-center justify-between px-4 py-3 rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)] hover:bg-[var(--bg2)] text-left"
             >
               <div>
-                <div className="text-[15.5px] font-bold">Day {day.dayNo}</div>
-                <div className="text-[12.5px] text-[var(--ink2)]">
+                <div className="text-[14px] font-medium text-[var(--tx)]">Day {day.dayNo}</div>
+                <div className="text-[12px] text-[var(--mu)]">
                   {day.stops.length} stops · {day.stops[0]?.place.name ?? ''}
                 </div>
               </div>
-              <span className="font-bold text-[15px] text-[var(--azul)] px-2 py-1">Start</span>
+              <span className="font-medium text-[13px] text-[var(--tx)] px-2 py-1">Start</span>
             </button>
           ))}
         </div>

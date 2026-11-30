@@ -13,22 +13,51 @@ export const GOA_DEFAULT_BBOX = '73.650000,14.890000,74.350000,15.800000';
  */
 export function pickPlaceScene(place: {
   id: string;
-  categories?: Array<{ slug: string; name: string }>;
+  categories?: Array<{ slug: string; name: string; groupName?: string }>;
 }): SceneName {
-  const slugs = (place.categories ?? []).map((c) => `${c.slug} ${c.name}`.toLowerCase()).join(' ');
-  if (slugs.includes('fort') || slugs.includes('citadel')) return 'fort';
-  if (slugs.includes('church') || slugs.includes('temple') || slugs.includes('religious')) {
+  const slugs = (place.categories ?? [])
+    .map((c) => `${c.slug} ${c.name} ${c.groupName ?? ''}`.toLowerCase())
+    .join(' ');
+  if (slugs.includes('fort') || slugs.includes('citadel') || slugs.includes('monument')) {
+    return 'fort';
+  }
+  if (
+    slugs.includes('church') ||
+    slugs.includes('temple') ||
+    slugs.includes('mosque') ||
+    slugs.includes('shrine') ||
+    slugs.includes('chapel') ||
+    slugs.includes('religious')
+  ) {
     return 'church';
   }
   if (
     slugs.includes('beach') ||
     slugs.includes('nature') ||
     slugs.includes('waterfall') ||
-    slugs.includes('coast')
+    slugs.includes('sanctuary') ||
+    slugs.includes('garden') ||
+    slugs.includes('viewpoint') ||
+    slugs.includes('island') ||
+    slugs.includes('coast') ||
+    slugs.includes('bay')
   ) {
     return 'beach';
   }
-  if (slugs.includes('museum') || slugs.includes('heritage') || slugs.includes('cafe') || slugs.includes('food')) {
+  if (
+    slugs.includes('museum') ||
+    slugs.includes('heritage') ||
+    slugs.includes('gallery') ||
+    slugs.includes('market') ||
+    slugs.includes('cafe') ||
+    slugs.includes('bakery') ||
+    slugs.includes('restaurant') ||
+    slugs.includes('bar') ||
+    slugs.includes('food') ||
+    slugs.includes('shopping') ||
+    slugs.includes('spa') ||
+    slugs.includes('house')
+  ) {
     return 'house';
   }
 

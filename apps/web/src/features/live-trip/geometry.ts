@@ -1,6 +1,7 @@
 import type { Coordinates, LiveTrip, PlaceSummary } from '@travelbuddy/contracts';
 import type { MapRouteLine } from '@/components/map/MapView';
 import type { SceneName } from '@/components/svg/Icon';
+import { pickPlaceScene } from '@/features/discover/utils';
 import type { RouteLeg } from '@/lib/api';
 
 const EARTH_RADIUS_M = 6_371_000;
@@ -186,17 +187,7 @@ export function formatVisitTime(iso: string | null): string {
 }
 
 export function deriveSceneName(place: PlaceSummary): SceneName {
-  const joined = place.categories
-    .map((c) => `${c.slug} ${c.name} ${c.groupName}`.toLowerCase())
-    .join(' ');
-  if (joined.includes('fort') || joined.includes('citadel')) return 'fort';
-  if (joined.includes('church') || joined.includes('temple') || joined.includes('chapel')) {
-    return 'church';
-  }
-  if (joined.includes('beach') || joined.includes('coast') || joined.includes('bay')) {
-    return 'beach';
-  }
-  return 'house';
+  return pickPlaceScene(place);
 }
 
 /**

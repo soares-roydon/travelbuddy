@@ -4,12 +4,14 @@ import type { Photo, Place, Review } from '@travelbuddy/contracts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Icon, SceneIllustration } from '@/components/svg/Icon';
+import { Icon } from '@/components/svg/Icon';
 import { Avatar } from '@/components/ui/Avatar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Note } from '@/components/ui/Note';
+import { PlaceImage } from '@/components/ui/PlaceImage';
 import { RatingComparison, StarRating } from '@/components/ui/RatingBadge';
+import { ReasonBadge } from '@/components/ui/ReasonBadge';
 import { useToast } from '@/components/ui/Toast';
 import { api, isApiError } from '@/lib/api';
 import { ReportReviewSheet } from '@/features/reviews/ReportReviewSheet';
@@ -191,6 +193,27 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
     return groups;
   }, [place]);
 
+  const placeTags = useMemo(() => {
+    if (!place) return [];
+    const seen = new Set<string>();
+    const tags: Array<{ key: string; label: string }> = [];
+    for (const cat of place.categories) {
+      const norm = cat.name.trim().toLowerCase();
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        tags.push({ key: `cat-${cat.id}`, label: cat.name });
+      }
+    }
+    for (const interest of place.interests) {
+      const norm = interest.name.trim().toLowerCase();
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        tags.push({ key: `int-${interest.id}`, label: interest.name });
+      }
+    }
+    return tags;
+  }, [place]);
+
   const hours = useMemo(
     () => formatOpeningHours(place?.openingHours ?? null),
     [place?.openingHours],
@@ -198,14 +221,14 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
 
   if (loadingPlace) {
     return (
-      <div className="flex-1 flex flex-col bg-[var(--salt)]" aria-label="Loading place details">
-        <div className="h-[250px] bg-[var(--azul-t)] animate-pulse" />
+      <div className="flex-1 flex flex-col bg-[var(--bg)]" aria-label="Loading place details">
+        <div className="h-[230px] bg-[var(--bg2)] animate-pulse" />
         <div className="p-5 space-y-4">
-          <div className="h-8 w-2/3 rounded-xl bg-white animate-pulse" />
-          <div className="h-4 w-1/3 rounded-lg bg-white animate-pulse" />
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="h-28 rounded-2xl bg-white animate-pulse" />
-            <div className="h-28 rounded-2xl bg-white animate-pulse" />
+          <div className="h-7 w-2/3 rounded-lg bg-[var(--bg2)] animate-pulse" />
+          <div className="h-4 w-1/3 rounded bg-[var(--bg2)] animate-pulse" />
+          <div className="grid grid-cols-2 gap-2">
+            <div className="h-24 rounded-[var(--r)] bg-[var(--bg2)] animate-pulse" />
+            <div className="h-24 rounded-[var(--r)] bg-[var(--bg2)] animate-pulse" />
           </div>
         </div>
       </div>
@@ -214,13 +237,13 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
 
   if (placeNotFound) {
     return (
-      <div className="flex-1 flex flex-col justify-center items-center p-6 text-center space-y-4">
+      <div className="flex-1 flex flex-col justify-center items-center p-6 text-center space-y-4 bg-[var(--bg)]">
         <Note variant="warn">
           This place could not be found or is no longer active in TravelBuddy.
         </Note>
         <Link
           href="/explore"
-          className="h-[50px] px-6 rounded-[14px] bg-[var(--azul)] text-white font-bold inline-flex items-center justify-center"
+          className="h-[40px] px-5 rounded-[8px] bg-[var(--pri)] text-[var(--prt)] font-medium text-[13px] inline-flex items-center justify-center"
         >
           Back to Explore
         </Link>
@@ -230,9 +253,9 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
 
   if (placeError || !place) {
     return (
-      <div className="flex-1 flex flex-col justify-center p-6 space-y-4">
+      <div className="flex-1 flex flex-col justify-center p-6 space-y-4 bg-[var(--bg)]">
         <Note variant="err">{placeError ?? 'Could not load place details.'}</Note>
-        <div className="flex gap-2.5">
+        <div className="flex gap-2">
           <Button variant="alt" onClick={() => router.push('/explore')}>
             Back to Explore
           </Button>
@@ -248,22 +271,20 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
     : `/places/${encodeURIComponent(place.id)}/review`;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
-      <div className="flex-1 min-h-0 overflow-y-auto pb-4">
-        {/* Hero image with back & bookmark FABs */}
-        <div className="relative h-[250px] bg-[var(--azul-t)] overflow-hidden">
-          {heroImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={heroImageUrl}
-              alt={place.name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <SceneIllustration name={pickPlaceScene(place)} />
-          )}
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)]">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-4">
+        {/* Hero image with back & bookmark buttons matching travelbuddy.html (.hero / .hb) */}
+        <div className="relative h-[230px] bg-[var(--bg2)] overflow-hidden">
+          <PlaceImage
+            src={heroImageUrl}
+            alt={place.name}
+            scene={pickPlaceScene(place)}
+          />
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[120px] bg-gradient-to-b from-transparent to-[var(--salt)]"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: 'linear-gradient(#0005, transparent 40%, #0004)',
+            }}
             aria-hidden="true"
           />
           <IconButton
@@ -276,98 +297,78 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                 router.push('/explore');
               }
             }}
-            className="absolute top-3 left-3 z-10"
+            className="absolute top-3 left-3 z-10 !w-[36px] !h-[36px]"
           >
-            <Icon name="back" size="md" />
+            <Icon name="back" size="sm" />
           </IconButton>
           <IconButton
             variant="fab"
             label={`Add ${place.name} to trip`}
             onClick={() => setAddToTripOpen(true)}
-            className="absolute top-3 right-3 z-10"
+            className="absolute top-3 right-3 z-10 !w-[36px] !h-[36px]"
           >
-            <Icon name="bookmark" size="md" />
+            <Icon name="bookmark" size="sm" />
           </IconButton>
         </div>
 
-        {/* Place Header, Tags & Ratings */}
-        <div className="px-5 -mt-2 relative z-[3]">
-          <h1 className="font-[family-name:var(--f-d)] text-[27px] leading-[1.08] font-bold tracking-[-0.028em] text-[var(--ink)]">
-            {place.name}
-          </h1>
-          <p className="text-[13px] text-[var(--ink2)] mt-1 mb-2.5">
-            {place.locality ? `${place.locality}, Goa` : 'Goa'}
-          </p>
-
-          <div className="flex flex-wrap gap-2 mb-4">
-            {place.categories.map((cat) => (
+        {/* Overlapping Rounded Sheet Body (.sheetb) */}
+        <div className="px-5 pt-5 -mt-[22px] relative z-[3] bg-[var(--bg)] rounded-t-[20px]">
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {placeTags.map((tag) => (
               <span
-                key={`cat-${cat.id}`}
-                className="inline-flex items-center gap-1.5 text-[12px] font-semibold px-2.5 py-1 rounded-lg bg-[var(--azul-t)] text-[var(--azul-d)] leading-[1.2]"
+                key={tag.key}
+                className="inline-flex items-center gap-1 text-[11px] px-2 py-[2px] rounded-full border border-[var(--line)] text-[var(--mu)] whitespace-nowrap"
               >
-                <span className="w-2 h-2 rounded-[2.5px] bg-[var(--azul)]" aria-hidden="true" />
-                {cat.name}
-              </span>
-            ))}
-            {place.interests.map((interest) => (
-              <span
-                key={`int-${interest.id}`}
-                className="inline-flex items-center gap-1.5 text-[12px] font-semibold px-2.5 py-1 rounded-lg bg-[var(--azul-t)] text-[var(--azul-d)] leading-[1.2]"
-              >
-                <span className="w-2 h-2 rounded-[2.5px] bg-[var(--azul)]" aria-hidden="true" />
-                {interest.name}
+                {tag.label}
               </span>
             ))}
             {uniqueGroups.map((group) => (
-              <span
+              <ReasonBadge
                 key={`grp-${group.id}`}
-                className="inline-flex items-center gap-1.5 text-[12px] font-semibold px-2.5 py-1 rounded-lg text-[var(--ink2)] shadow-[inset_0_0_0_1px_var(--line)] leading-[1.2]"
-              >
-                <span
-                  className="w-2 h-2 rounded-[2.5px] shadow-[inset_0_0_0_1.5px_var(--ink3)]"
-                  aria-hidden="true"
-                />
-                Group: {group.name}
-              </span>
+                label={`Group: ${group.name}`}
+                kind="group_only"
+              />
             ))}
           </div>
 
-          <RatingComparison
-            travelbuddy={place.rating.travelbuddy}
-            external={place.rating.external}
-          />
+          <h1 className="text-[22px] leading-[1.2] font-semibold tracking-[-0.02em] text-[var(--tx)]">
+            {place.name}
+          </h1>
+          <p className="text-[13px] text-[var(--mu)] mt-0.5">
+            {place.locality ? `${place.locality}, Goa` : 'Goa'}
+          </p>
 
           {place.description ? (
-            <p className="mt-4 text-[14.5px] leading-[1.5] text-[var(--ink)]">
+            <p className="mt-2.5 text-[14px] leading-[1.5] text-[var(--mu)]">
               {place.description}
             </p>
           ) : null}
 
-          {/* Hours & Address */}
-          <div className="mt-3 divide-y divide-[var(--line)]">
-            <div className="py-3.5">
-              <div className="flex items-center justify-between gap-2 text-[14.5px]">
-                <span className="inline-flex items-center gap-2.5 text-[var(--ink)]">
-                  <Icon name="clock" size="sm" className="text-[var(--ink3)]" />
+          {/* Hours & Address Card (.card .field) */}
+          <div className="mt-3.5 border border-[var(--line)] rounded-[var(--r)] bg-[var(--bg)] divide-y divide-[var(--line)]">
+            <div className="px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2 text-[13.5px]">
+                <span className="inline-flex items-center gap-2.5 text-[var(--tx)]">
+                  <Icon name="clock" size="sm" className="text-[var(--mu)]" />
                   <span>{hours.todayText}</span>
                 </span>
                 {hours.weekLines.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => setShowFullHours((prev) => !prev)}
-                    className="text-[12.5px] font-bold text-[var(--azul)]"
+                    className="text-[12px] font-medium text-[var(--mu)] underline"
                   >
                     {showFullHours ? 'Hide week' : 'All hours'}
                   </button>
                 ) : null}
               </div>
               {showFullHours && hours.weekLines.length > 0 ? (
-                <div className="mt-2.5 pl-7 space-y-1 text-[12.5px]">
+                <div className="mt-2.5 pl-7 space-y-1 text-[12px]">
                   {hours.weekLines.map((line) => (
                     <div
                       key={line.dayLabel}
                       className={`flex justify-between gap-4 ${
-                        line.isToday ? 'font-bold text-[var(--azul-d)]' : 'text-[var(--ink2)]'
+                        line.isToday ? 'font-semibold text-[var(--tx)]' : 'text-[var(--mu)]'
                       }`}
                     >
                       <span>{line.dayLabel}</span>
@@ -379,20 +380,24 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
             </div>
 
             {place.address ? (
-              <div className="py-3.5 flex items-center gap-2.5 text-[14.5px] text-[var(--ink)]">
-                <Icon name="pin" size="sm" className="text-[var(--ink3)]" />
+              <div className="px-3.5 py-2.5 flex items-center gap-2.5 text-[13.5px] text-[var(--tx)]">
+                <Icon name="pin" size="sm" className="text-[var(--mu)]" />
                 <span>{place.address}</span>
               </div>
             ) : null}
           </div>
 
-          {/* Traveller & Place Photos */}
-          <div className="flex items-baseline justify-between mt-5 mb-2.5">
-            <h2 className="font-[family-name:var(--f-d)] text-[16px] font-bold tracking-[-0.015em]">
-              Traveller photos
-              <span className="font-[family-name:var(--f-b)] font-medium text-[13px] text-[var(--ink3)] ml-1.5 tn">
-                {photos.length}
-              </span>
+          <div className="mt-4">
+            <RatingComparison
+              travelbuddy={place.rating.travelbuddy}
+              external={place.rating.external}
+            />
+          </div>
+
+          {/* Photos (.gal) */}
+          <div className="flex items-baseline justify-between mt-6 mb-2.5">
+            <h2 className="text-[12px] font-medium text-[var(--mu)]">
+              Photos · <span className="tn">{photos.length}</span>
             </h2>
             {photos.length > 0 ? (
               <button
@@ -401,7 +406,7 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                   setLightboxIndex(0);
                   setLightboxOpen(true);
                 }}
-                className="text-[13px] font-bold text-[var(--azul)]"
+                className="text-[12px] text-[var(--mu)] underline"
               >
                 See all
               </button>
@@ -409,11 +414,11 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
           </div>
 
           {photos.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--line)] bg-white/60 p-4 text-[13px] text-[var(--ink2)]">
+            <div className="rounded-[var(--r)] border border-dashed border-[var(--line)] bg-[var(--bg2)] p-4 text-[13px] text-[var(--mu)]">
               No photos uploaded yet. Add yours when you write a review.
             </div>
           ) : (
-            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 pb-1">
               {photos.map((photo, idx) => (
                 <button
                   key={photo.id}
@@ -423,13 +428,12 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                     setLightboxOpen(true);
                   }}
                   aria-label={`Open photo ${idx + 1}`}
-                  className="w-[104px] h-[84px] rounded-xl overflow-hidden flex-none bg-white shadow-[0_0_0_1px_var(--line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)]"
+                  className="w-[132px] h-[88px] rounded-[10px] overflow-hidden flex-none bg-[var(--bg2)] border border-[var(--line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)]"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <PlaceImage
                     src={photo.urls.thumb}
                     alt={photo.credit ? `Photo by ${photo.credit}` : `${place.name} photo ${idx + 1}`}
-                    className="w-full h-full object-cover"
+                    scene={pickPlaceScene(place)}
                   />
                 </button>
               ))}
@@ -438,7 +442,7 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                   type="button"
                   onClick={() => void loadPhotosPage(photosCursor)}
                   disabled={loadingPhotosMore}
-                  className="w-[104px] h-[84px] rounded-xl border-[1.5px] border-dashed border-[var(--azul-m)] text-[var(--azul)] text-[12px] font-bold flex-none grid place-items-center px-2"
+                  className="w-[132px] h-[88px] rounded-[10px] border border-dashed border-[var(--line)] text-[var(--mu)] text-[12px] font-medium flex-none grid place-items-center px-2"
                 >
                   {loadingPhotosMore ? 'Loading…' : 'More photos'}
                 </button>
@@ -447,9 +451,9 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
           )}
 
           {/* Reviews Section */}
-          <div className="flex items-center justify-between gap-2 mt-6 mb-2">
-            <h2 className="font-[family-name:var(--f-d)] text-[16px] font-bold tracking-[-0.015em]">
-              Reviews
+          <div className="flex items-center justify-between gap-2 mt-6 mb-2.5">
+            <h2 className="text-[12px] font-medium text-[var(--mu)]">
+              Reviews · <span className="tn">{reviews.length}</span>
             </h2>
             <div className="flex items-center gap-1" role="group" aria-label="Sort reviews">
               {SORT_LABELS.map((option) => (
@@ -458,10 +462,10 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                   type="button"
                   aria-pressed={sort === option.value}
                   onClick={() => setSort(option.value)}
-                  className={`px-2.5 py-1 rounded-lg text-[12px] font-semibold transition-colors ${
+                  className={`px-2.5 py-1 rounded-[8px] text-[12px] border transition-colors ${
                     sort === option.value
-                      ? 'bg-[var(--azul)] text-white'
-                      : 'bg-white text-[var(--ink2)] shadow-[inset_0_0_0_1px_var(--line)]'
+                      ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)] font-medium'
+                      : 'bg-[var(--bg)] text-[var(--mu)] border-[var(--line)]'
                   }`}
                 >
                   {option.label}
@@ -477,7 +481,7 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                 <button
                   type="button"
                   onClick={() => void loadReviews(sort)}
-                  className="font-bold underline shrink-0"
+                  className="font-medium underline shrink-0"
                 >
                   Retry
                 </button>
@@ -488,25 +492,30 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
           {loadingReviews ? (
             <div className="space-y-3 py-2" aria-label="Loading reviews">
               {[1, 2].map((idx) => (
-                <div key={idx} className="py-3 space-y-2 border-b border-[var(--line)]">
+                <div key={idx} className="py-3 space-y-2 border-t border-[var(--line)]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-full bg-white animate-pulse" />
-                    <div className="h-4 w-32 rounded bg-white animate-pulse" />
+                    <div className="w-8 h-8 rounded-full bg-[var(--bg2)] animate-pulse" />
+                    <div className="h-4 w-32 rounded bg-[var(--bg2)] animate-pulse" />
                   </div>
-                  <div className="h-12 w-full rounded bg-white animate-pulse" />
+                  <div className="h-10 w-full rounded bg-[var(--bg2)] animate-pulse" />
                 </div>
               ))}
             </div>
           ) : reviews.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[var(--line)] p-4 text-center space-y-2 my-2">
-              <p className="text-[14px] text-[var(--ink2)]">
-                No TravelBuddy reviews yet. Be the first to share tips for fellow travellers.
+            <div className="rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)] p-5 text-center space-y-1 my-2">
+              <p className="font-medium text-[14px] text-[var(--tx)]">No reviews yet</p>
+              <p className="text-[12px] text-[var(--mu)]">
+                Visited {place.name}? Be the first to share.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[var(--line)]">
+            <div>
               {reviews.map((review) => (
-                <article key={review.id} data-testid={`review-card-${review.id}`} className="py-3.5">
+                <article
+                  key={review.id}
+                  data-testid={`review-card-${review.id}`}
+                  className="py-3.5 border-t border-[var(--line)]"
+                >
                   <div className="flex items-center gap-2.5">
                     <Avatar
                       src={review.author.avatarUrl}
@@ -514,15 +523,15 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                       size="md"
                     />
                     <div className="flex-1 min-w-0">
-                      <div className="font-bold text-[14.5px] text-[var(--ink)] flex items-center gap-1.5 flex-wrap">
+                      <div className="font-medium text-[14px] text-[var(--tx)] flex items-center gap-1.5 flex-wrap">
                         <span>{review.author.displayName}</span>
                         {review.isMine ? (
-                          <span className="text-[11.5px] font-bold px-2 py-0.5 rounded-[9px] bg-[var(--azul-t)] text-[var(--azul-d)]">
+                          <span className="text-[11px] px-2 py-0.5 rounded-full border border-[var(--line)] text-[var(--mu)]">
                             You
                           </span>
                         ) : null}
                       </div>
-                      <div className="text-[12.5px] text-[var(--ink2)] truncate">
+                      <div className="text-[12px] text-[var(--mu)] truncate">
                         @{review.author.username} · {formatRelativeDate(review.createdAt)}
                       </div>
                     </div>
@@ -531,7 +540,7 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                       <IconButton
                         label={`Report review by ${review.author.displayName}`}
                         onClick={() => setReportTarget(review)}
-                        className="text-[var(--ink3)] hover:text-[var(--lat)]"
+                        className="text-[var(--mu)] hover:text-[var(--bad)]"
                       >
                         <Icon name="flag" size="sm" />
                       </IconButton>
@@ -543,13 +552,13 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                   </div>
 
                   {review.body ? (
-                    <p className="mt-2 text-[14.5px] leading-[1.45] text-[var(--ink)] whitespace-pre-line">
+                    <p className="mt-1.5 text-[14px] leading-[1.45] text-[var(--tx)] whitespace-pre-line">
                       {review.body}
                     </p>
                   ) : null}
 
                   {review.photos.length > 0 ? (
-                    <div className="flex gap-2 mt-2.5 overflow-x-auto no-scrollbar">
+                    <div className="flex gap-1.5 mt-2.5 flex-wrap">
                       {review.photos.map((p) => (
                         <button
                           key={p.id}
@@ -565,13 +574,12 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                             setLightboxOpen(true);
                           }}
                           aria-label="Open review photo"
-                          className="w-16 h-16 rounded-xl overflow-hidden flex-none bg-white border border-[var(--line)]"
+                          className="w-[72px] h-[72px] rounded-[8px] overflow-hidden flex-none bg-[var(--bg2)] border border-[var(--line)]"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
+                          <PlaceImage
                             src={p.urls.thumb}
                             alt="Review photo"
-                            className="w-full h-full object-cover"
+                            scene={pickPlaceScene(place)}
                           />
                         </button>
                       ))}
@@ -579,10 +587,10 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                   ) : null}
 
                   {review.isMine ? (
-                    <div className="flex gap-2.5 mt-2.5">
+                    <div className="flex gap-2 mt-2.5">
                       <Link
                         href={`/places/${encodeURIComponent(place.id)}/review?reviewId=${encodeURIComponent(review.id)}`}
-                        className="h-[40px] rounded-[12px] px-3 text-[13.5px] font-bold bg-[var(--paper)] text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)] inline-flex items-center justify-center gap-1.5"
+                        className="h-[32px] rounded-[8px] px-3 text-[13px] font-medium bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--bg2)]"
                       >
                         <Icon name="pencil" size="xs" /> Edit
                       </Link>
@@ -616,11 +624,11 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
         </div>
       </div>
 
-      {/* Sticky Footer Action Bar */}
-      <footer className="flex-none px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] bg-white border-t border-[var(--line)] flex gap-2.5">
+      {/* Sticky Footer Action Bar (.bar) */}
+      <footer className="flex-none px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[var(--bg)] border-t border-[var(--line)] flex gap-2">
         <Link
           href={reviewHref}
-          className="flex-1 h-[50px] rounded-[14px] bg-[var(--paper)] text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)] font-bold text-[15.5px] inline-flex items-center justify-center gap-2 hover:bg-[var(--azul-t)]/40"
+          className="flex-1 h-[40px] rounded-[8px] bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] font-medium text-[13px] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--bg2)]"
         >
           <Icon name={myReview ? 'pencil' : 'star'} size="sm" />
           {myReview ? 'Edit review' : 'Review'}
@@ -636,6 +644,7 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
         open={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
         onSelectIndex={setLightboxIndex}
+        fallbackScene={pickPlaceScene(place)}
         hasMore={Boolean(photosCursor)}
         loadingMore={loadingPhotosMore}
         onLoadMore={photosCursor ? () => void loadPhotosPage(photosCursor) : undefined}
@@ -667,7 +676,7 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
         ariaLabel="Delete review confirmation"
         header={
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-[family-name:var(--f-d)] text-[20px] font-bold">
+            <h2 className="text-[17px] font-semibold text-[var(--tx)]">
               Delete your review?
             </h2>
             <IconButton
@@ -676,17 +685,17 @@ export function PlaceDetailsView({ placeId }: PlaceDetailsViewProps) {
                 if (!deleting) setDeleteTarget(null);
               }}
             >
-              <Icon name="x" size="md" />
+              <Icon name="x" size="sm" />
             </IconButton>
           </div>
         }
       >
         <div className="pb-4 space-y-4">
-          <p className="text-[14px] text-[var(--ink2)]">
+          <p className="text-[13px] text-[var(--mu)]">
             This will permanently remove your rating, review text, and attached photos for{' '}
-            <strong className="text-[var(--ink)]">{place.name}</strong>.
+            <strong className="text-[var(--tx)]">{place.name}</strong>.
           </p>
-          <div className="flex gap-2.5">
+          <div className="flex gap-2">
             <Button variant="alt" disabled={deleting} onClick={() => setDeleteTarget(null)}>
               Keep review
             </Button>

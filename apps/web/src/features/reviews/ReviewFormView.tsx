@@ -304,16 +304,16 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
   const topActionLabel = editingReview ? 'Save' : 'Post';
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)]">
       {/* Top App Bar */}
-      <header className="flex items-center gap-1 px-2.5 py-1 min-h-[54px] flex-none bg-[var(--salt)]">
+      <header className="flex items-center gap-1 px-3 py-1 min-h-[52px] flex-none border-b border-[var(--line)] bg-[var(--bg)]">
         <IconButton
           label="Close review editor"
           onClick={() => router.push(`/places/${encodeURIComponent(placeId)}`)}
         >
-          <Icon name="x" size="md" />
+          <Icon name="x" size="sm" />
         </IconButton>
-        <h1 className="font-[family-name:var(--f-d)] text-[20px] leading-[1.1] font-bold flex-1 truncate">
+        <h1 className="text-[17px] leading-[1.2] font-semibold text-[var(--tx)] flex-1 truncate">
           {loadingPlace ? 'Review place' : titleText}
         </h1>
         {authStatus === 'authenticated' ? (
@@ -326,9 +326,9 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
         ) : null}
       </header>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6 pt-3">
         {authStatus === 'loading' ? (
-          <div className="py-10 text-center text-[14px] text-[var(--ink2)]">
+          <div className="py-10 text-center text-[13px] text-[var(--mu)]">
             Checking your session…
           </div>
         ) : authStatus === 'unauthenticated' ? (
@@ -336,16 +336,16 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
             <Note variant="info">
               Sign in to rate places and share photos with TravelBuddy travellers.
             </Note>
-            <div className="flex gap-2.5">
+            <div className="flex gap-2">
               <Link
                 href={`/login?next=${encodeURIComponent(`/places/${placeId}/review`)}`}
-                className="flex-1 h-[50px] rounded-[14px] bg-[var(--azul)] text-white font-bold text-[15px] inline-flex items-center justify-center"
+                className="flex-1 h-[40px] rounded-[8px] bg-[var(--pri)] text-[var(--prt)] font-medium text-[13px] inline-flex items-center justify-center"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="flex-1 h-[50px] rounded-[14px] bg-[var(--paper)] text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)] font-bold text-[15px] inline-flex items-center justify-center"
+                className="flex-1 h-[40px] rounded-[8px] bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] font-medium text-[13px] inline-flex items-center justify-center"
               >
                 Create account
               </Link>
@@ -357,7 +357,7 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
 
             {/* Rating stars */}
             <div>
-              <h2 className="font-[family-name:var(--f-d)] text-[16px] font-bold mt-2 mb-2.5">
+              <h2 className="text-[12px] font-medium text-[var(--mu)] mt-2 mb-2.5">
                 Your rating
               </h2>
               <div className="flex items-center gap-2">
@@ -372,20 +372,20 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                         aria-checked={rating === value}
                         aria-label={`${value} ${value === 1 ? 'star' : 'stars'}`}
                         onClick={() => setRating(value)}
-                        className="p-0.5 rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--mango)]"
+                        className="p-0.5 rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--tx)]"
                       >
                         <Icon
                           name="star"
                           filled
-                          className={`w-[38px] h-[38px] transition-colors ${
-                            filled ? 'text-[var(--star)]' : 'text-[var(--line)]'
+                          className={`w-[30px] h-[30px] transition-colors ${
+                            filled ? 'text-[#f59e0b]' : 'text-[var(--line)]'
                           }`}
                         />
                       </button>
                     );
                   })}
                 </div>
-                <span className="font-[family-name:var(--f-d)] text-[16px] font-bold text-[var(--ink)] ml-1.5">
+                <span className="text-[14px] font-medium text-[var(--tx)] ml-1.5">
                   {getRatingLabel(rating)}
                 </span>
               </div>
@@ -393,10 +393,10 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
 
             {/* Review body */}
             <div>
-              <label htmlFor="review-body" className="block font-[family-name:var(--f-d)] text-[16px] font-bold mt-4 mb-2">
+              <label htmlFor="review-body" className="block text-[12px] font-medium text-[var(--mu)] mt-4 mb-2">
                 Your review
-                <span className="font-[family-name:var(--f-b)] font-medium text-[13px] text-[var(--ink3)] ml-1.5">
-                  Optional
+                <span className="font-normal text-[var(--mu)] ml-1.5">
+                  (optional)
                 </span>
               </label>
               <textarea
@@ -404,28 +404,31 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={MAX_REVIEW_BODY_LEN}
-                placeholder="Share helpful tips, best time to visit, or highlights…"
-                className="w-full min-h-[128px] rounded-[14px] border-[1.5px] border-[var(--line)] bg-white px-3.5 py-3 text-[15px] leading-[1.45] resize-none focus:outline-none focus:border-[var(--azul)] focus:shadow-[0_0_0_3px_var(--azul-t)]"
+                placeholder="What was it like? (optional)"
+                className="w-full min-h-[108px] rounded-[10px] border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-[14px] leading-[1.45] text-[var(--tx)] resize-none focus:outline-none focus:border-[var(--tx)]"
               />
-              <div className="text-[12px] text-[var(--ink3)] text-right mt-1 tn">
+              <div className="text-[12px] text-[var(--mu)] text-right mt-1 tn">
                 {body.length} / {MAX_REVIEW_BODY_LEN}
               </div>
             </div>
 
             {/* Photos */}
             <div>
-              <div className="font-[family-name:var(--f-d)] text-[16px] font-bold mb-2.5">
+              <div className="text-[12px] font-medium text-[var(--mu)] mb-2.5">
                 Photos
-                <span className="font-[family-name:var(--f-b)] font-medium text-[13px] text-[var(--ink3)] ml-1.5 tn">
+                <span className="ml-1.5" aria-hidden="true">
+                  ·
+                </span>{' '}
+                <span className="tn">
                   {totalPhotoCount} of {MAX_REVIEW_PHOTOS}
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2">
                 {keptExistingPhotos.map((photo) => (
                   <div
                     key={photo.id}
-                    className="w-[72px] h-[72px] rounded-xl overflow-hidden relative flex-none bg-white border border-[var(--line)]"
+                    className="w-[64px] h-[64px] rounded-[8px] overflow-hidden relative flex-none bg-[var(--bg2)] border border-[var(--line)]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -437,9 +440,9 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                       type="button"
                       aria-label="Remove existing photo"
                       onClick={() => handleRemoveExistingPhoto(photo.id)}
-                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#14213D]/75 text-white grid place-items-center"
+                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[var(--pri)] text-[var(--prt)] grid place-items-center"
                     >
-                      <Icon name="x" size="xs" />
+                      <Icon name="x" size="xs" className="!w-[12px] !h-[12px]" />
                     </button>
                   </div>
                 ))}
@@ -450,8 +453,8 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                   return (
                     <div
                       key={item.localId}
-                      className={`w-[72px] h-[72px] rounded-xl overflow-hidden relative flex-none bg-white border ${
-                        item.stage === 'failed' ? 'border-[var(--lat)]' : 'border-[var(--line)]'
+                      className={`w-[64px] h-[64px] rounded-[8px] overflow-hidden relative flex-none bg-[var(--bg2)] border ${
+                        item.stage === 'failed' ? 'border-[var(--bad)]' : 'border-[var(--line)]'
                       }`}
                     >
                       {thumbSrc ? (
@@ -462,18 +465,18 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                           className={`w-full h-full object-cover ${isBusy ? 'opacity-50' : ''}`}
                         />
                       ) : (
-                        <div className="w-full h-full bg-[var(--azul-t)]" />
+                        <div className="w-full h-full bg-[var(--bg2)]" />
                       )}
 
                       {isBusy ? (
-                        <div className="absolute inset-0 bg-[#14213D]/55 text-white text-[10px] font-bold flex flex-col items-center justify-center p-1 text-center">
+                        <div className="absolute inset-0 bg-black/55 text-white text-[10px] font-medium flex flex-col items-center justify-center p-1 text-center">
                           <Icon name="spin" size="xs" className="tb-spin mb-0.5" />
                           <span>{item.stage === 'processing' ? 'Checking' : 'Uploading'}</span>
                         </div>
                       ) : null}
 
                       {item.stage === 'failed' ? (
-                        <div className="absolute inset-0 bg-[var(--lat-t)]/90 text-[var(--lat)] text-[10px] font-bold grid place-items-center p-1 text-center">
+                        <div className="absolute inset-0 bg-[var(--bad-t)] text-[var(--bad)] text-[10px] font-medium grid place-items-center p-1 text-center">
                           Rejected
                         </div>
                       ) : null}
@@ -482,9 +485,9 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                         type="button"
                         aria-label="Remove uploaded photo"
                         onClick={() => handleRemoveNewUpload(item.localId)}
-                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#14213D]/75 text-white grid place-items-center"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[var(--pri)] text-[var(--prt)] grid place-items-center"
                       >
-                        <Icon name="x" size="xs" />
+                        <Icon name="x" size="xs" className="!w-[12px] !h-[12px]" />
                       </button>
                     </div>
                   );
@@ -504,10 +507,10 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-[72px] h-[72px] rounded-xl border-[1.5px] border-dashed border-[var(--azul-m)] text-[var(--azul)] font-semibold text-[11.5px] flex flex-col items-center justify-center gap-0.5 bg-white/60 hover:bg-[var(--azul-t)]/40"
+                      className="w-[64px] h-[64px] rounded-[8px] border border-dashed border-[var(--line)] text-[var(--mu)] text-[11px] flex flex-col items-center justify-center gap-0.5 bg-[var(--bg)] hover:bg-[var(--bg2)]"
                     >
-                      <Icon name="camera" size="md" />
-                      <span>Add</span>
+                      <Icon name="plus" size="sm" />
+                      <span>Photo</span>
                     </button>
                   </>
                 ) : null}
@@ -523,7 +526,7 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
       </div>
 
       {authStatus === 'authenticated' ? (
-        <footer className="flex-none px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] bg-white border-t border-[var(--line)]">
+        <footer className="flex-none px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[var(--bg)] border-t border-[var(--line)]">
           <Button
             type="submit"
             form="review-form"

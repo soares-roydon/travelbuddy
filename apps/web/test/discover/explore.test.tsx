@@ -378,4 +378,58 @@ describe('ExploreView (/explore) (FR-008..025, FR-052..060, AC-002)', () => {
       ).toBeGreaterThan(0);
     });
   });
+
+  it('allows dragging or stepping the places sheet between peek, half, and full and restores half on marker tap', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === '/v1/auth/refresh') return new Response(null, { status: 401 });
+      if (url === '/v1/taxonomy') {
+        return new Response(JSON.stringify(TAXONOMY), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (url.startsWith('/v1/places/markers')) {
+        return new Response(
+          JSON.stringify({
+            items: [{ id: 'place-1', name: 'Fort Aguada', location: FORT_AGUADA.location, groupId: 'grp-hist' }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (url.startsWith('/v1/places')) {
+        return new Response(JSON.stringify({ items: [FORT_AGUADA], nextCursor: null }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      throw new Error(`Unexpected fetch: ${url}`);
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const { container } = renderExplore();
+    await waitFor(() => {
+      expect(screen.getByText('Fort Aguada')).toBeInTheDocument();
+    });
+
+    const sheet = container.querySelector('[data-sheet-snap]') as HTMLElement;
+    const handle = screen.getByRole('button', { name: 'Drag places sheet' });
+    expect(sheet).toHaveAttribute('data-sheet-snap', 'peek');
+
+    // Step up to half and full, then back down to peek
+    handle.focus();
+    await user.keyboard('{ArrowUp}');
+    expect(sheet).toHaveAttribute('data-sheet-snap', 'half');
+    await user.keyboard('{ArrowUp}');
+    expect(sheet).toHaveAttribute('data-sheet-snap', 'full');
+    await user.keyboard('{ArrowDown}');
+    expect(sheet).toHaveAttribute('data-sheet-snap', 'half');
+    await user.keyboard('{ArrowDown}');
+    expect(sheet).toHaveAttribute('data-sheet-snap', 'peek');
+
+    // Tapping a map pin while in peek promotes sheet back to half
+    await user.click(screen.getByRole('button', { name: '★ 4.6' }));
+    expect(sheet).toHaveAttribute('data-sheet-snap', 'half');
+  });
 });

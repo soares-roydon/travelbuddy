@@ -45,23 +45,23 @@ export function SavedItineraryEditor({ itineraryId }: SavedItineraryEditorProps)
 
   if (loading) {
     return (
-      <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)] p-5 space-y-3" aria-label="Loading editor">
-        <div className="h-10 w-1/2 rounded bg-[var(--line)] animate-pulse" />
-        <div className="h-14 rounded-[14px] bg-[var(--line)] animate-pulse" />
-        <div className="h-16 rounded bg-[var(--line)] animate-pulse" />
-        <div className="h-16 rounded bg-[var(--line)] animate-pulse" />
+      <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] p-5 space-y-3" aria-label="Loading editor">
+        <div className="h-10 w-1/2 rounded bg-[var(--bg2)] animate-pulse" />
+        <div className="h-14 rounded-[var(--r)] bg-[var(--bg2)] animate-pulse" />
+        <div className="h-16 rounded bg-[var(--bg2)] animate-pulse" />
+        <div className="h-16 rounded bg-[var(--bg2)] animate-pulse" />
       </div>
     );
   }
 
   if (error || !itinerary) {
     return (
-      <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
-        <header className="flex items-center gap-1 px-[10px] pl-[6px] min-h-[54px]">
+      <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
+        <header className="flex items-center gap-1 px-3 min-h-[52px] border-b border-[var(--line)]">
           <IconButton label="Back to trips" onClick={() => router.push('/trips')}>
             <Icon name="back" />
           </IconButton>
-          <h1 className="text-[20px] font-bold">Edit itinerary</h1>
+          <h1 className="text-[18px] font-semibold">Edit itinerary</h1>
         </header>
         <div className="p-5 space-y-4">
           <Note variant="err">{error?.message ?? 'Itinerary unavailable.'}</Note>

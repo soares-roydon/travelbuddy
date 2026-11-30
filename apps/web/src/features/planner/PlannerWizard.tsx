@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { MapView } from '@/components/map/MapView';
-import { Icon } from '@/components/svg/Icon';
+import { resolveCategoryPinTheme } from '@/components/map/categoryPins';
+import { Icon, resolveGroupIconName } from '@/components/svg/Icon';
 import {
   Button,
-  Chip,
   IconButton,
   Note,
   SelectChip,
@@ -217,56 +217,60 @@ export function PlannerWizard() {
         : 'Starting point in Goa';
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
-      {/* Top App Bar */}
-      <header className="flex items-center gap-1 px-[10px] pl-[6px] min-h-[54px] flex-none">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)]">
+      {/* Top App Bar & Step Bar matching travelbuddy.html (#plan) */}
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pb-5 pt-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {step === 2 ? (
+              <IconButton
+                label="Back to start and dates"
+                onClick={() => setStep(1)}
+                className="-ml-2"
+              >
+                <Icon name="back" size="sm" />
+              </IconButton>
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src="/favicon.svg"
+                alt=""
+                aria-hidden="true"
+                className="w-[34px] h-[34px] rounded-[9px] border border-[var(--line)] flex-none bg-white"
+              />
+            )}
+            <h1 className="text-[20px] font-semibold tracking-[-0.02em] leading-[1.2] text-[var(--tx)] truncate">
+              {step === 1 ? 'Plan a trip' : 'Your interests'}
+            </h1>
+          </div>
+          <span className="text-[13px] text-[var(--mu)] tn shrink-0">
+            Step {step} of 3
+          </span>
+        </div>
+
+        {/* Progress steps (.step) */}
+        <div className="flex gap-1 mt-3.5 mb-5" aria-hidden="true">
+          <i className="flex-1 h-[3px] rounded-[2px] bg-[var(--tx)]" />
+          <i
+            className={`flex-1 h-[3px] rounded-[2px] ${
+              step >= 2 ? 'bg-[var(--tx)]' : 'bg-[var(--line)]'
+            }`}
+          />
+          <i className="flex-1 h-[3px] rounded-[2px] bg-[var(--line)]" />
+        </div>
+
         {step === 1 ? (
-          <IconButton
-            label="Close planner"
-            onClick={() => {
-              router.push('/trips');
-            }}
-          >
-            <Icon name="x" />
-          </IconButton>
-        ) : (
-          <IconButton label="Back to start and dates" onClick={() => setStep(1)}>
-            <Icon name="back" />
-          </IconButton>
-        )}
-        <h1 className="text-[20px] font-bold flex-1 leading-[1.1]">Plan a trip</h1>
-        <span className="text-[12px] text-[var(--ink2)] font-medium pr-2 tn">
-          Step {step} of 3
-        </span>
-      </header>
-
-      {/* Progress steps */}
-      <div className="flex gap-[6px] px-5 flex-none" aria-hidden="true">
-        <i className="flex-1 h-[4px] rounded-[2px] bg-[var(--azul)]" />
-        <i
-          className={`flex-1 h-[4px] rounded-[2px] ${
-            step >= 2 ? 'bg-[var(--azul)]' : 'bg-[var(--line)]'
-          }`}
-        />
-        <i className="flex-1 h-[4px] rounded-[2px] bg-[var(--line)]" />
-      </div>
-
-      {step === 1 ? (
-        <>
-          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pb-5">
-            <h2 className="text-[20px] font-bold leading-[1.15] mt-5 mb-2.5">
-              Where do you start?
-            </h2>
-
-            <div className="rounded-[18px] overflow-hidden shadow-[0_0_0_1px_var(--line)] bg-white">
+          <div>
+            <div className="rounded-[var(--r)] overflow-hidden border border-[var(--line)] bg-[var(--bg)]">
               <div
-                className="h-[120px] w-full relative cursor-pointer"
+                className="h-[190px] w-full relative cursor-pointer"
                 onClick={() => setPickerOpen(true)}
               >
                 <MapView
                   key={`${startPoint.lat}-${startPoint.lng}`}
                   center={{ lat: startPoint.lat, lng: startPoint.lng }}
                   zoom={12}
+                  hideAttribution
                   markers={[
                     {
                       id: 'plan-start-marker',
@@ -277,27 +281,25 @@ export function PlannerWizard() {
                   ]}
                 />
               </div>
-              <div className="flex items-center gap-3 px-[14px] py-[12px]">
-                <Icon name="pin" className="text-[var(--azul)]" />
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-t border-[var(--line)]">
+                <Icon name="pin" size="sm" className="text-[var(--tx)]" />
                 <div className="flex-1 min-w-0">
-                  <b className="block text-[14.5px] font-bold truncate">
+                  <div className="text-[14px] font-medium text-[var(--tx)] truncate">
                     {startPoint.label || 'Pinned location'}
-                  </b>
-                  <div className="text-[12px] text-[var(--ink2)] truncate">{startSubtitle}</div>
+                  </div>
+                  <div className="text-[12px] text-[var(--mu)] truncate">{startSubtitle}</div>
                 </div>
                 <TextButton onClick={() => setPickerOpen(true)}>Change</TextButton>
               </div>
             </div>
 
-            <h2 className="text-[20px] font-bold leading-[1.15] mt-6 mb-2.5">
-              When and for how long?
-            </h2>
-            <div className="flex items-stretch gap-2.5">
-              <label className="relative flex-[1.3] h-[52px] rounded-[14px] border-[1.5px] border-[var(--line)] bg-white px-[14px] flex items-center gap-2.5 cursor-pointer focus-within:border-[var(--azul)] focus-within:shadow-[0_0_0_3px_var(--azul-t)]">
-                <Icon name="cal" size="sm" className="text-[var(--azul)]" />
-                <span className="sr-only">Start date</span>
-                <span className="tn text-[15px] font-medium whitespace-nowrap">
-                  {formatShortDate(startDate)}
+            <h2 className="text-[12px] font-medium text-[var(--mu)] mt-6 mb-2.5">When</h2>
+            <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] divide-y divide-[var(--line)]">
+              <label className="relative flex items-center justify-between px-3.5 min-h-[44px] py-2 cursor-pointer">
+                <span className="text-[14px] text-[var(--tx)]">Start date</span>
+                <span className="inline-flex items-center gap-2 text-[14px] text-[var(--tx)] tn">
+                  <span>{formatShortDate(startDate)}</span>
+                  <Icon name="cal" size="xs" className="text-[var(--mu)]" />
                 </span>
                 <input
                   type="date"
@@ -310,34 +312,37 @@ export function PlannerWizard() {
                 />
               </label>
 
-              <div className="flex-1 flex items-center justify-between h-[52px] rounded-[14px] border-[1.5px] border-[var(--line)] bg-white">
-                <button
-                  type="button"
-                  aria-label="Fewer days"
-                  disabled={days <= 1}
-                  onClick={() => setDays((d) => Math.max(1, d - 1))}
-                  className="w-[44px] h-full grid place-items-center text-[var(--azul)] disabled:text-[var(--ink3)]"
-                >
-                  <Icon name="minus" />
-                </button>
-                <b className="font-[family-name:var(--f-d)] text-[16px] font-bold whitespace-nowrap tn">
-                  {days} {days === 1 ? 'day' : 'days'}
-                </b>
-                <button
-                  type="button"
-                  aria-label="More days"
-                  disabled={days >= 14}
-                  onClick={() => setDays((d) => Math.min(14, d + 1))}
-                  className="w-[44px] h-full grid place-items-center text-[var(--azul)] disabled:text-[var(--ink3)]"
-                >
-                  <Icon name="plus" />
-                </button>
+              <div className="flex items-center justify-between px-3.5 min-h-[44px] py-2">
+                <span className="text-[14px] text-[var(--tx)]">Days</span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="Fewer days"
+                    disabled={days <= 1}
+                    onClick={() => setDays((d) => Math.max(1, d - 1))}
+                    className="w-[32px] h-[32px] rounded-[8px] border border-[var(--line)] grid place-items-center text-[var(--tx)] disabled:opacity-40"
+                  >
+                    −
+                  </button>
+                  <b className="text-[14px] font-semibold min-w-[46px] text-center tn">
+                    {days} {days === 1 ? 'day' : 'days'}
+                  </b>
+                  <button
+                    type="button"
+                    aria-label="More days"
+                    disabled={days >= 14}
+                    onClick={() => setDays((d) => Math.min(14, d + 1))}
+                    className="w-[32px] h-[32px] rounded-[8px] border border-[var(--line)] grid place-items-center text-[var(--tx)] disabled:opacity-40"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 mt-6 mb-0.5">
-              <h2 className="text-[20px] font-bold leading-[1.15] flex-1">How far will you go?</h2>
-              <b className="text-[20px] font-bold text-[var(--azul)] tn">{radiusKm} km</b>
+            <div className="flex items-center justify-between mt-6 mb-1">
+              <h2 className="text-[12px] font-medium text-[var(--mu)]">Travel radius</h2>
+              <b className="text-[13px] font-semibold text-[var(--tx)] tn">{radiusKm} km</b>
             </div>
             <input
               type="range"
@@ -346,58 +351,55 @@ export function PlannerWizard() {
               value={radiusKm}
               onChange={(e) => setRadiusKm(Number(e.target.value))}
               aria-label="Maximum distance in kilometres"
-              className="w-full h-[32px] accent-[var(--azul)]"
+              className="w-full accent-[var(--tx)] my-1.5"
             />
-            <div className="flex justify-between text-[12px] text-[var(--ink3)] -mt-1 tn">
+            <div className="flex justify-between text-[11px] text-[var(--mu)] tn">
               <span>1 km</span>
               <span>100 km</span>
             </div>
-            <p className="text-[12px] text-[var(--ink2)] mt-2.5 leading-[1.4]">
-              Measured in a straight line from where you start. We also check the road distance for
-              each day.
+            <p className="text-[12px] text-[var(--mu)] mt-2 leading-[1.4]">
+              Straight line from your start. Road distance is checked per day.
             </p>
 
-            <div className="mt-5">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-[16px] font-bold">Stops per day</h2>
-                <span className="text-[12px] text-[var(--ink3)]">3 to 5 stops</span>
-              </div>
-              <div className="flex gap-2" role="group" aria-label="Stops per day">
-                {([3, 4, 5] as const).map((count) => (
-                  <Chip
+            <h2 className="text-[12px] font-medium text-[var(--mu)] mt-6 mb-2.5">Stops per day</h2>
+            <div
+              role="group"
+              aria-label="Stops per day"
+              className="flex p-[3px] rounded-[10px] bg-[var(--bg2)] border border-[var(--line)]"
+            >
+              {([3, 4, 5] as const).map((count) => {
+                const active = stopsPerDay === count;
+                return (
+                  <button
                     key={count}
-                    active={stopsPerDay === count}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => setStopsPerDay(count)}
-                    className="flex-1 justify-center"
+                    className={`flex-1 h-[32px] text-center px-3 rounded-[7px] text-[13px] whitespace-nowrap transition-all ${
+                      active
+                        ? 'bg-[var(--bg)] text-[var(--tx)] font-medium shadow-[0_0_0_1px_var(--line)]'
+                        : 'text-[var(--mu)] hover:text-[var(--tx)]'
+                    }`}
                   >
                     {count} stops
-                  </Chip>
-                ))}
-              </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
-
-          <div className="flex-none px-5 pt-3 pb-4 bg-white border-t border-[var(--line)]">
-            <Button onClick={() => setStep(2)}>Next: pick interests</Button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pb-5">
-            <h2 className="text-[27px] font-bold leading-[1.08] tracking-[-0.028em] mt-[18px] mb-[6px]">
-              What are you into?
+        ) : (
+          <div>
+            <h2 className="text-[12px] font-medium text-[var(--mu)] mb-2.5">
+              1. What kind of places?
             </h2>
-            <p className="text-[15px] text-[var(--ink2)] leading-[1.45]">
-              Pick the kinds of places first, then narrow down to what you really want.
-            </p>
 
             {authStatus === 'unauthenticated' ? (
-              <Note variant="warn" className="mt-4">
+              <Note variant="warn" className="mb-3">
                 <div className="flex items-center justify-between gap-2">
                   <span>Sign in is required to generate an itinerary.</span>
                   <Link
                     href="/login?next=/plan"
-                    className="font-bold underline whitespace-nowrap"
+                    className="font-medium underline whitespace-nowrap"
                   >
                     Sign in
                   </Link>
@@ -406,19 +408,18 @@ export function PlannerWizard() {
             ) : null}
 
             {taxonomyLoading && !taxonomy ? (
-              <div className="mt-5 space-y-3" aria-label="Loading categories">
-                <div className="h-5 w-32 rounded bg-[var(--line)] animate-pulse" />
-                <div className="flex flex-wrap gap-2">
+              <div className="mt-3 space-y-3" aria-label="Loading categories">
+                <div className="grid grid-cols-2 gap-2">
                   {[1, 2, 3, 4, 5, 6].map((n) => (
                     <div
                       key={n}
-                      className="h-10 w-24 rounded-[20px] bg-[var(--line)] animate-pulse"
+                      className="h-[56px] rounded-[var(--r)] bg-[var(--bg2)] animate-pulse"
                     />
                   ))}
                 </div>
               </div>
             ) : taxonomyError ? (
-              <div className="mt-5 space-y-3">
+              <div className="mt-3 space-y-3">
                 <Note variant="err">{taxonomyError}</Note>
                 <Button variant="alt" size="sm" fullWidth={false} onClick={() => void loadTaxonomy()}>
                   Retry
@@ -426,36 +427,80 @@ export function PlannerWizard() {
               </div>
             ) : taxonomy ? (
               <>
-                <div className="font-[family-name:var(--f-d)] text-[16px] font-bold mt-[22px] mb-[10px]">
-                  Kinds of places
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {taxonomy.groups.map((group) => (
-                    <SelectChip
-                      key={group.id}
-                      label={group.name}
-                      checked={selectedGroups.has(group.id)}
-                      onChange={() => toggleGroup(group.id)}
-                    />
-                  ))}
+                <div className="grid grid-cols-2 gap-2">
+                  {taxonomy.groups.map((group) => {
+                    const checked = selectedGroups.has(group.id);
+                    const theme = resolveCategoryPinTheme(group.slug || group.name);
+                    const iconName = resolveGroupIconName(group.slug || group.name);
+                    return (
+                      <label
+                        key={group.id}
+                        className={`relative flex items-center gap-2.5 p-2.5 rounded-[var(--r)] border cursor-pointer transition-colors ${
+                          checked
+                            ? 'border-[var(--tx)] bg-[var(--bg2)]'
+                            : 'border-[var(--line)] bg-[var(--bg)]'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          aria-label={group.name}
+                          className="peer sr-only"
+                          checked={checked}
+                          onChange={() => toggleGroup(group.id)}
+                        />
+                        <span
+                          className="w-[34px] h-[34px] rounded-[9px] grid place-items-center flex-none"
+                          style={{
+                            backgroundColor: `${theme.color}22`,
+                            color: theme.color,
+                          }}
+                          aria-hidden="true"
+                        >
+                          <Icon name={iconName} size="sm" />
+                        </span>
+                        <span className="min-w-0 pr-3">
+                          <b className="block text-[13px] font-medium text-[var(--tx)] truncate">
+                            {group.name}
+                          </b>
+                          <i className="not-italic text-[11px] text-[var(--mu)] block truncate">
+                            {group.interests.length > 0
+                              ? `${group.interests.length} types`
+                              : 'Any place'}
+                          </i>
+                        </span>
+                        {checked ? (
+                          <Icon
+                            name="check"
+                            className="absolute top-1.5 right-1.5 !w-[14px] !h-[14px] text-[var(--tx)]"
+                          />
+                        ) : null}
+                      </label>
+                    );
+                  })}
                 </div>
 
                 {checkedGroups.length > 0 ? (
                   <>
-                    <div className="font-[family-name:var(--f-d)] text-[16px] font-bold mt-[22px] mb-[10px]">
-                      Narrow it down
-                      <small className="font-[family-name:var(--f-b)] font-medium text-[13px] text-[var(--ink3)] ml-1.5">
-                        Optional
-                      </small>
-                    </div>
+                    <h2 className="text-[12px] font-medium text-[var(--mu)] mt-6 mb-2.5">
+                      2. Narrow it down <span className="font-normal">(optional)</span>
+                    </h2>
 
                     {checkedGroups.map((group) => {
                       const pickedIds = selectedInterestsByGroup[group.id];
                       const pickedCount = pickedIds ? pickedIds.size : 0;
+                      const theme = resolveCategoryPinTheme(group.slug || group.name);
+                      const iconName = resolveGroupIconName(group.slug || group.name);
                       return (
-                        <section key={group.id} className="mb-4">
-                          <h4 className="text-[14.5px] font-bold text-[var(--azul-d)] mb-2">
-                            {group.name}
+                        <section
+                          key={group.id}
+                          className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] p-3 mb-2"
+                        >
+                          <h4
+                            className="flex items-center gap-2 text-[13.5px] font-medium mb-2.5"
+                            style={{ color: theme.color }}
+                          >
+                            <Icon name={iconName} size="sm" />
+                            <span>{group.name}</span>
                           </h4>
                           {group.interests.length > 0 ? (
                             <div className="flex flex-wrap gap-2">
@@ -471,25 +516,25 @@ export function PlannerWizard() {
                             </div>
                           ) : null}
                           {pickedCount === 0 ? (
-                            <Note variant="info" className="mt-2 text-[12px]">
+                            <p className="text-[12px] text-[var(--mu)] mt-2">
                               No interest picked. Any {group.name} place can appear, after your
                               specific picks.
-                            </Note>
+                            </p>
                           ) : null}
                         </section>
                       );
                     })}
                   </>
-                ) : null}
-
-                <p className="text-[12px] text-[var(--ink2)] mt-1 mb-5">
-                  Skip the interests inside a kind to include any place of that kind.
-                </p>
+                ) : (
+                  <p className="text-[12px] text-[var(--mu)] mt-4">
+                    Pick at least one group to continue.
+                  </p>
+                )}
               </>
             ) : null}
 
             {generateError ? (
-              <div className="mt-2 space-y-2">
+              <div className="mt-3 space-y-2">
                 <Note variant="err">{generateError.message}</Note>
                 {generateError.action === 'step1' ? (
                   <Button variant="alt" size="sm" fullWidth={false} onClick={() => setStep(1)}>
@@ -498,7 +543,7 @@ export function PlannerWizard() {
                 ) : generateError.action === 'login' ? (
                   <Link
                     href="/login?next=/plan"
-                    className="inline-flex items-center justify-center h-[40px] px-4 rounded-[12px] bg-[var(--azul)] text-white text-[13.5px] font-bold"
+                    className="inline-flex items-center justify-center h-[32px] px-3 rounded-[8px] bg-[var(--pri)] text-[var(--prt)] text-[13px] font-medium"
                   >
                     Go to Sign in
                   </Link>
@@ -515,21 +560,38 @@ export function PlannerWizard() {
               </div>
             ) : null}
           </div>
+        )}
+      </div>
 
-          <div className="flex-none px-5 pt-3 pb-4 bg-white border-t border-[var(--line)]">
-            <div className="text-[12px] text-[var(--ink2)] tn mb-2 text-center font-semibold">
-              Groups {checkedGroups.length} · Interests {totalSelectedInterests}
-            </div>
+      {/* Sticky Footer (.cta2) */}
+      <div className="flex-none px-5 py-3 bg-[var(--bg)] border-t border-[var(--line)] space-y-2">
+        <div className="text-[12px] text-[var(--mu)] tn text-center">
+          {step === 1
+            ? `${days} ${days === 1 ? 'day' : 'days'} · ${stopsPerDay} stops a day · ${radiusKm} km radius`
+            : `Groups ${checkedGroups.length} · Interests ${totalSelectedInterests}`}
+        </div>
+        <div className="flex gap-2">
+          {step === 2 ? (
+            <Button variant="alt" fullWidth={false} onClick={() => setStep(1)}>
+              Back
+            </Button>
+          ) : null}
+          {step === 1 ? (
+            <Button className="flex-1" onClick={() => setStep(2)}>
+              Next: pick interests
+            </Button>
+          ) : (
             <Button
+              className="flex-1"
               loading={generating}
               disabled={checkedGroups.length === 0 || taxonomyLoading}
               onClick={() => void handleGenerate()}
             >
               {generating ? 'Creating itinerary…' : 'Create itinerary'}
             </Button>
-          </div>
-        </>
-      )}
+          )}
+        </div>
+      </div>
 
       <StartPointPickerSheet
         open={pickerOpen}

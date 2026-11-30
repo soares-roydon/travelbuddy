@@ -109,7 +109,9 @@ export function StartPointPickerSheet({
       ariaLabel="Choose start location"
       header={
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[20px] font-bold leading-tight">Where do you start?</h2>
+          <h2 className="text-[18px] font-semibold tracking-[-0.015em] leading-tight text-[var(--tx)]">
+            Where do you start?
+          </h2>
           <IconButton label="Close start picker" onClick={onClose}>
             <Icon name="x" size="sm" />
           </IconButton>
@@ -117,11 +119,12 @@ export function StartPointPickerSheet({
       }
     >
       <div className="space-y-4 pb-2">
-        <div className="relative h-[190px] rounded-[16px] overflow-hidden shadow-[0_0_0_1px_var(--line)]">
+        <div className="relative h-[230px] rounded-[var(--r)] overflow-hidden border border-[var(--line)]">
           <MapView
             center={{ lat: draft.lat, lng: draft.lng }}
             zoom={12}
             showControls
+            hideAttribution
             markers={[
               {
                 id: 'draft-start',
@@ -139,7 +142,7 @@ export function StartPointPickerSheet({
               }));
             }}
           />
-          <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ink2)] shadow-sm">
+          <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-[var(--bg)]/95 border border-[var(--line)] px-2.5 py-1 text-[11px] font-medium text-[var(--mu)] shadow-sm">
             Tap anywhere on map to move pin
           </div>
         </div>
@@ -155,7 +158,7 @@ export function StartPointPickerSheet({
             <Icon name="locate" size="xs" />
             {gpsStatus === 'locating' ? 'Locating…' : 'Use current location'}
           </Button>
-          <span className="text-[12px] text-[var(--ink3)] tn">
+          <span className="text-[12px] text-[var(--mu)] tn">
             {draft.lat.toFixed(4)}, {draft.lng.toFixed(4)}
           </span>
         </div>
@@ -163,7 +166,7 @@ export function StartPointPickerSheet({
         {gpsError ? <Note variant="warn">{gpsError}</Note> : null}
 
         <label className="block">
-          <span className="block text-[13px] font-semibold text-[var(--ink2)] mb-1.5">
+          <span className="block text-[12px] font-medium text-[var(--mu)] mb-1.5">
             Start label (optional)
           </span>
           <input
@@ -177,7 +180,7 @@ export function StartPointPickerSheet({
               }))
             }
             placeholder="e.g., Hotel in Panaji"
-            className="w-full h-[46px] rounded-[14px] border-[1.5px] border-[var(--line)] bg-white px-3.5 text-[15px] font-medium focus:outline-none focus:border-[var(--azul)] focus:shadow-[0_0_0_3px_var(--azul-t)]"
+            className="w-full h-[42px] rounded-[8px] border border-[var(--line)] bg-[var(--bg)] px-3 text-[14px] text-[var(--tx)] placeholder:text-[var(--mu)] focus:outline-none focus:border-[var(--tx)]"
           />
         </label>
 
@@ -189,17 +192,17 @@ export function StartPointPickerSheet({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search a Goa town or landmark…"
               aria-label="Search Goa start place"
-              className="flex-1 min-w-0 h-[44px] rounded-[12px] border-[1.5px] border-[var(--line)] bg-white px-3 text-[14px] focus:outline-none focus:border-[var(--azul)]"
+              className="flex-1 min-w-0 h-[40px] rounded-[8px] border border-[var(--line)] bg-[var(--bg)] px-3 text-[14px] text-[var(--tx)] placeholder:text-[var(--mu)] focus:outline-none focus:border-[var(--tx)]"
             />
             <Button type="submit" variant="alt" size="sm" fullWidth={false} loading={searching}>
               Search
             </Button>
           </form>
           {searchError ? (
-            <p className="mt-1.5 text-[12.5px] text-[var(--ink2)]">{searchError}</p>
+            <p className="mt-1.5 text-[12.5px] text-[var(--mu)]">{searchError}</p>
           ) : null}
           {searchResults.length > 0 ? (
-            <ul className="mt-2 divide-y divide-[var(--line)] rounded-[14px] border border-[var(--line)] bg-white">
+            <ul className="mt-2 divide-y divide-[var(--line)] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)]">
               {searchResults.map((place) => (
                 <li key={place.id}>
                   <button
@@ -213,17 +216,19 @@ export function StartPointPickerSheet({
                       });
                       setSearchResults([]);
                     }}
-                    className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-[var(--salt)]"
+                    className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-[var(--bg2)]"
                   >
                     <div className="min-w-0">
-                      <div className="text-[14px] font-bold truncate">{place.name}</div>
+                      <div className="text-[14px] font-medium truncate text-[var(--tx)]">
+                        {place.name}
+                      </div>
                       {place.locality ? (
-                        <div className="text-[12px] text-[var(--ink2)] truncate">
+                        <div className="text-[12px] text-[var(--mu)] truncate">
                           {place.locality}
                         </div>
                       ) : null}
                     </div>
-                    <span className="font-bold text-[14px] text-[var(--azul)] px-2 py-1">
+                    <span className="font-medium text-[13px] text-[var(--tx)] px-2 py-1">
                       Pick
                     </span>
                   </button>
@@ -234,7 +239,7 @@ export function StartPointPickerSheet({
         </div>
 
         <div>
-          <div className="text-[12.5px] font-semibold text-[var(--ink2)] mb-2">
+          <div className="text-[12px] font-medium text-[var(--mu)] mb-2">
             Popular starting points
           </div>
           <div className="flex flex-wrap gap-2">
@@ -254,10 +259,10 @@ export function StartPointPickerSheet({
                       sourceKind: 'preset',
                     })
                   }
-                  className={`h-[34px] px-3 rounded-full text-[13px] font-semibold transition-colors ${
+                  className={`h-[30px] px-3 rounded-full text-[12px] font-medium border transition-colors ${
                     selected
-                      ? 'bg-[var(--azul)] text-white'
-                      : 'bg-white text-[var(--ink2)] shadow-[inset_0_0_0_1.5px_var(--line)]'
+                      ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)]'
+                      : 'bg-[var(--bg)] text-[var(--tx)] border-[var(--line)] hover:bg-[var(--bg2)]'
                   }`}
                 >
                   {preset.label}

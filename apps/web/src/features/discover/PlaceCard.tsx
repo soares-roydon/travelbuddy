@@ -3,8 +3,8 @@
 import type { PlaceSummary } from '@travelbuddy/contracts';
 import Link from 'next/link';
 import React from 'react';
-import { Icon, SceneIllustration } from '@/components/svg/Icon';
-import { IconButton } from '@/components/ui/Button';
+import { Icon, resolveGroupIconName } from '@/components/svg/Icon';
+import { PlaceImage } from '@/components/ui/PlaceImage';
 import { RatingBadge } from '@/components/ui/RatingBadge';
 import { formatDistanceM, formatPlaceSubtitle, pickPlaceScene } from './utils';
 
@@ -15,61 +15,77 @@ export interface PlaceCardProps {
 }
 
 /**
- * Compact place list card matching docs/designs/discover.html (.place).
+ * Compact place list row matching docs/designs/new/travelbuddy.html (.lrow).
  */
 export function PlaceCard({ place, selected = false, onBookmark }: PlaceCardProps) {
   const distanceLabel = formatDistanceM(place.straightLineM);
   const subtitle = formatPlaceSubtitle(place);
+  const primaryCategory = place.categories[0];
+  const groupLabel = primaryCategory?.groupName ?? primaryCategory?.name;
 
   return (
     <div
       data-testid={`place-card-${place.id}`}
-      className={`flex items-center gap-3 py-3 border-b border-[var(--line)] last:border-b-0 transition-colors ${
-        selected ? 'bg-[var(--azul-t)]/35 -mx-2 px-2 rounded-2xl' : ''
+      className={`flex gap-3 py-3.5 border-b border-[var(--line)] last:border-b-0 transition-colors ${
+        selected ? 'bg-[var(--bg2)] -mx-2 px-2 rounded-[var(--r)]' : ''
       }`}
     >
       <Link
         href={`/places/${encodeURIComponent(place.id)}`}
-        className="flex items-center gap-3 flex-1 min-w-0 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)] rounded-xl"
+        className="flex-1 min-w-0 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)] rounded-lg"
       >
-        <div className="w-16 h-16 rounded-[14px] overflow-hidden flex-none bg-[var(--azul-t)]">
-          {place.thumbnailUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={place.thumbnailUrl}
-              alt={place.name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <SceneIllustration name={pickPlaceScene(place)} />
-          )}
+        <div className="font-medium text-[15px] leading-[1.3] text-[var(--tx)] truncate group-hover:underline">
+          {place.name}
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-[family-name:var(--f-d)] font-bold text-[16px] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] truncate group-hover:text-[var(--azul)]">
-            {place.name}
-          </div>
-          <div className="text-[13px] text-[var(--ink2)] truncate mt-0.5">
-            {subtitle}
-            {distanceLabel ? ` · ${distanceLabel}` : ''}
-          </div>
-          <RatingBadge
-            average={place.rating.travelbuddy.average}
-            count={place.rating.travelbuddy.count}
-            externalAverage={place.rating.external?.average ?? null}
-            className="mt-1"
-          />
+        <RatingBadge
+          average={place.rating.travelbuddy.average}
+          count={place.rating.travelbuddy.count}
+          externalAverage={place.rating.external?.average ?? null}
+          className="mt-0.5"
+        />
+        <div className="text-[12px] text-[var(--mu)] truncate mt-0.5">
+          {subtitle}
+          {distanceLabel ? ` · ${distanceLabel}` : ''}
         </div>
+        {groupLabel ? (
+          <div className="mt-2">
+            <span className="inline-flex items-center gap-1 text-[11px] px-2 py-[2px] rounded-full border border-[var(--line)] text-[var(--mu)] whitespace-nowrap">
+              <Icon
+                name={resolveGroupIconName(primaryCategory?.groupName ?? primaryCategory?.slug)}
+                className="!w-[12px] !h-[12px]"
+              />
+              {groupLabel}
+            </span>
+          </div>
+        ) : null}
       </Link>
 
-      {onBookmark ? (
-        <IconButton
-          label={`Add ${place.name} to trip`}
-          onClick={() => onBookmark(place)}
-          className="text-[var(--ink3)] hover:text-[var(--azul)]"
+      <div className="relative flex-none w-[92px] h-[92px] rounded-[12px] overflow-hidden bg-[var(--bg2)] border border-[var(--line)]">
+        <Link
+          href={`/places/${encodeURIComponent(place.id)}`}
+          aria-label={`View ${place.name}`}
+          className="block w-full h-full"
         >
-          <Icon name="bookmark" size="md" />
-        </IconButton>
-      ) : null}
+          <PlaceImage
+            src={place.thumbnailUrl}
+            alt={place.name}
+            scene={pickPlaceScene(place)}
+          />
+        </Link>
+        {onBookmark ? (
+          <button
+            type="button"
+            aria-label={`Add ${place.name} to trip`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onBookmark(place);
+            }}
+            className="absolute right-1.5 bottom-1.5 w-[30px] h-[30px] rounded-[8px] bg-[var(--pri)] text-[var(--prt)] grid place-items-center shadow-sm hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)]"
+          >
+            <Icon name="plus" size="xs" />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

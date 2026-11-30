@@ -401,13 +401,13 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
 
   if (authStatus === 'loading' || loading) {
     return (
-      <div className="flex-1 flex flex-col bg-[var(--salt)] p-5 gap-4" aria-label="Loading live trip">
-        <div className="h-[260px] rounded-3xl bg-[var(--line)] animate-pulse" />
-        <div className="bg-white rounded-3xl p-5 space-y-3 shadow-xs animate-pulse">
-          <div className="h-4 w-24 bg-[var(--line)] rounded" />
-          <div className="h-7 w-3/4 bg-[var(--line)] rounded" />
-          <div className="h-12 bg-[var(--line)] rounded-2xl" />
-          <div className="h-12 bg-[var(--line)] rounded-2xl" />
+      <div className="flex-1 flex flex-col bg-[var(--bg)] p-5 gap-4" aria-label="Loading live trip">
+        <div className="h-[260px] rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
+        <div className="bg-[var(--bg)] rounded-[var(--r)] border border-[var(--line)] p-5 space-y-3 animate-pulse">
+          <div className="h-4 w-24 bg-[var(--bg2)] rounded" />
+          <div className="h-7 w-3/4 bg-[var(--bg2)] rounded" />
+          <div className="h-11 bg-[var(--bg2)] rounded-[10px]" />
+          <div className="h-11 bg-[var(--bg2)] rounded-[10px]" />
         </div>
       </div>
     );
@@ -415,13 +415,13 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
 
   if (authStatus === 'unauthenticated') {
     return (
-      <div className="flex-1 flex flex-col justify-center p-6 gap-4 bg-[var(--salt)]">
+      <div className="flex-1 flex flex-col justify-center p-6 gap-4 bg-[var(--bg)] text-[var(--tx)]">
         <Note variant="info">
           Sign in to follow your live trip, stream arrival detection, and manage stops.
         </Note>
         <Link
           href="/login"
-          className="h-[50px] rounded-[14px] bg-[var(--azul)] text-white font-bold text-[15.5px] flex items-center justify-center"
+          className="h-[44px] rounded-[10px] bg-[var(--pri)] text-[var(--prt)] font-medium text-[14.5px] flex items-center justify-center"
         >
           Sign in to continue
         </Link>
@@ -431,7 +431,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
 
   if (loadError || !trip) {
     return (
-      <div className="flex-1 flex flex-col justify-center p-6 gap-4 bg-[var(--salt)]">
+      <div className="flex-1 flex flex-col justify-center p-6 gap-4 bg-[var(--bg)] text-[var(--tx)]">
         <Note variant="err">{loadError ?? 'Live trip unavailable.'}</Note>
         <div className="flex gap-2.5">
           <Button variant="primary" onClick={() => void loadInitialTrip()}>
@@ -439,7 +439,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
           </Button>
           <Link
             href="/trips"
-            className="h-[50px] flex-1 rounded-[14px] bg-white text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)] font-bold text-[15.5px] flex items-center justify-center"
+            className="h-[44px] flex-1 rounded-[10px] bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] font-medium text-[14.5px] flex items-center justify-center"
           >
             Back to trips
           </Link>
@@ -452,28 +452,28 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
     const visitedCount = sortedStops.filter((s) => s.status === 'visited').length;
     const skippedCount = sortedStops.filter((s) => s.status === 'skipped').length;
     return (
-      <div className="flex-1 flex flex-col justify-center p-6 gap-4 bg-[var(--salt)]">
-        <div className="bg-white rounded-[20px] p-5 shadow-[0_0_0_1px_var(--line)] space-y-3">
-          <span className="inline-block text-[11.5px] font-bold px-2.5 py-0.5 rounded-[9px] bg-[var(--palm-t)] text-[var(--palm)]">
+      <div className="flex-1 flex flex-col justify-center p-6 gap-4 bg-[var(--bg)] text-[var(--tx)]">
+        <div className="bg-[var(--bg)] rounded-[var(--r)] p-5 border border-[var(--line)] space-y-3">
+          <span className="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)]">
             Trip ended
           </span>
-          <h1 className="font-[family-name:var(--f-d)] text-[22px] font-bold">
+          <h1 className="text-[20px] font-semibold tracking-[-0.02em]">
             Day {trip.dayNo} summary
           </h1>
-          <p className="text-[14px] text-[var(--ink2)] tn">
+          <p className="text-[13.5px] text-[var(--mu)] tn">
             Visited {visitedCount} of {sortedStops.length} stops
             {skippedCount > 0 ? ` · ${skippedCount} skipped` : ''}.
           </p>
           <div className="flex gap-2.5 pt-2">
             <Link
               href={`/trips/${trip.id}`}
-              className="h-[50px] flex-1 rounded-[14px] bg-[var(--azul)] text-white font-bold text-[15px] flex items-center justify-center"
+              className="h-[44px] flex-1 rounded-[10px] bg-[var(--pri)] text-[var(--prt)] font-medium text-[14px] flex items-center justify-center"
             >
               View trip summary
             </Link>
             <Link
               href="/trips"
-              className="h-[50px] flex-1 rounded-[14px] bg-white text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)] font-bold text-[15px] flex items-center justify-center"
+              className="h-[44px] flex-1 rounded-[10px] bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] font-medium text-[14px] flex items-center justify-center"
             >
               All trips
             </Link>
@@ -505,11 +505,13 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
   const isSuperseded = socket.superseded || socket.connectionState === 'superseded';
   const isSharingActive = location.status === 'watching' && socket.connectionState === 'connected';
   const hasGpsFix = location.status === 'watching' && location.position !== null;
+  const progressPct =
+    sortedStops.length > 0 ? Math.round((resolvedCount / sortedStops.length) * 100) : 0;
 
   return (
-    <div className="relative flex-1 flex flex-col min-h-dvh bg-[var(--salt)] overflow-hidden">
+    <div className="relative flex-1 flex flex-col min-h-0 bg-[var(--bg2)] text-[var(--tx)] overflow-hidden">
       {/* Live MapLibre canvas */}
-      <div className="relative flex-1 min-h-[340px]">
+      <div className="relative flex-1 min-h-[320px]">
         <MapView
           center={mapCenter}
           zoom={12}
@@ -517,14 +519,14 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
           routes={routeLines}
         />
 
-        {/* Floating top overlays matching docs/designs/live-trip.html */}
+        {/* Floating top overlays matching docs/designs/new/travelbuddy.html */}
         <div className="absolute top-3 left-3 right-3 z-10 flex flex-col gap-2">
           {isReconnecting ? (
             <Note
               variant="warn"
               icon="spin"
               spinning
-              className="shadow-[0_4px_14px_rgba(16,32,80,0.2)]"
+              className="shadow-[0_2px_10px_rgba(0,0,0,0.08)]"
             >
               <b>Connection lost. Reconnecting.</b>
               <br />
@@ -533,13 +535,13 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
           ) : null}
 
           {isSuperseded ? (
-            <Note variant="warn" className="shadow-[0_4px_14px_rgba(16,32,80,0.2)]">
+            <Note variant="warn" className="shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
               <div className="flex items-center justify-between gap-2">
                 <span>
                   <b>Opened in another session.</b> Manual controls still work here.
                 </span>
                 <TextButton
-                  className="px-2 py-1 text-[13px]"
+                  size="sm"
                   onClick={socket.reconnectNow}
                 >
                   Reconnect
@@ -550,27 +552,29 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
 
           <div className="flex items-center justify-between gap-2">
             {isSharingActive ? (
-              <span className="inline-flex items-center gap-[10px] h-[40px] pl-[14px] pr-[6px] rounded-[20px] bg-white shadow-[0_2px_10px_rgba(16,32,80,0.2)] font-bold text-[13px] text-[var(--ink)]">
+              <span className="inline-flex items-center gap-2 h-[34px] pl-3 pr-1.5 rounded-full bg-[var(--bg)] border border-[var(--line)] shadow-[0_2px_8px_rgba(0,0,0,0.08)] font-medium text-[12px] text-[var(--tx)]">
                 <span className="tb-dot" aria-hidden="true" />
                 <span>Sharing location</span>
-                <span className="w-[1px] h-[18px] bg-[var(--line)]" aria-hidden="true" />
+                <span className="w-[1px] h-[14px] bg-[var(--line)]" aria-hidden="true" />
                 <TextButton
                   tone="danger"
-                  className="px-[10px] py-1 text-[13px]"
+                  size="sm"
+                  className="!h-[26px] !px-2 !text-[12px]"
                   onClick={handleStopSharing}
                 >
                   Stop
                 </TextButton>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-[10px] h-[40px] px-[14px] rounded-[20px] bg-white shadow-[0_2px_10px_rgba(16,32,80,0.2)] font-bold text-[13px] text-[var(--ink)]">
+              <span className="inline-flex items-center gap-2 h-[34px] px-3 rounded-full bg-[var(--bg)] border border-[var(--line)] shadow-[0_2px_8px_rgba(0,0,0,0.08)] font-medium text-[12px] text-[var(--tx)]">
                 <span className="tb-dot off" aria-hidden="true" />
                 <span>Location paused</span>
                 {location.status === 'paused' || location.status === 'denied' || location.status === 'unavailable' ? (
                   <>
-                    <span className="w-[1px] h-[18px] bg-[var(--line)]" aria-hidden="true" />
+                    <span className="w-[1px] h-[14px] bg-[var(--line)]" aria-hidden="true" />
                     <TextButton
-                      className="px-1 py-1 text-[13px]"
+                      size="sm"
+                      className="!h-[26px] !px-1.5 !text-[12px]"
                       onClick={location.startSharing}
                     >
                       Resume
@@ -580,27 +584,34 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
               </span>
             )}
 
-            <span className="inline-flex items-center h-[40px] px-[14px] rounded-[20px] bg-white shadow-[0_2px_10px_rgba(16,32,80,0.2)] font-bold text-[13px] text-[var(--ink)] tn">
+            <span className="inline-flex items-center h-[34px] px-3 rounded-full bg-[var(--bg)] border border-[var(--line)] shadow-[0_2px_8px_rgba(0,0,0,0.08)] font-medium text-[12px] text-[var(--tx)] tn">
               {resolvedCount} of {sortedStops.length} done
             </span>
           </div>
 
           {location.lowAccuracyWarning && location.status === 'watching' ? (
-            <Note variant="warn" className="shadow-[0_4px_14px_rgba(16,32,80,0.16)] py-2">
+            <Note variant="warn" className="shadow-[0_2px_8px_rgba(0,0,0,0.08)] py-2">
               Waiting for a sharper GPS signal (&gt; 50 m accuracy fixes are skipped).
             </Note>
           ) : null}
         </div>
       </div>
 
-      {/* Docked bottom sheet matching docs/designs/live-trip.html */}
-      <BottomSheet className="max-h-[56dvh]">
+      {/* Docked bottom sheet matching docs/designs/new/travelbuddy.html */}
+      <BottomSheet className="h-[372px] max-h-[54dvh]">
         <div className="pb-7">
           {actionError ? (
             <Note variant="err" className="mb-3">
               {actionError}
             </Note>
           ) : null}
+
+          <div className="h-[4px] rounded-[2px] bg-[var(--line)] overflow-hidden mb-3">
+            <div
+              className="h-full bg-[var(--tx)] rounded-[2px] transition-all"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
 
           {trip.allStopsResolved || !currentStop ? (
             <div className="space-y-3 mb-4">
@@ -613,8 +624,8 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
               </Button>
             </div>
           ) : (
-            <div>
-              <div className="text-[12px] text-[var(--ink2)] mb-1.5">
+            <div className="rounded-[var(--r)] border-[1.5px] border-[var(--tx)] bg-[var(--bg)] p-3.5">
+              <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--mu)] mb-1.5">
                 {isReconnecting ? 'Current stop' : 'Next stop'}
               </div>
 
@@ -625,10 +636,10 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                   size="lg"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="font-[family-name:var(--f-d)] text-[20px] font-bold leading-[1.15] tracking-[-0.02em]">
+                  <div className="text-[17px] font-semibold leading-[1.2] tracking-[-0.015em] text-[var(--tx)]">
                     {currentStop.place.name}
                   </div>
-                  <div className="text-[13px] text-[var(--ink2)] mt-0.5">
+                  <div className="text-[12.5px] text-[var(--mu)] mt-0.5">
                     {[currentStop.place.locality, currentStop.place.categories[0]?.name]
                       .filter(Boolean)
                       .join(' · ') || 'Planned stop'}
@@ -637,11 +648,11 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
 
                 {currentLegInfo ? (
                   <div className="text-right flex-none">
-                    <b className="font-bold text-[14px] tn">
+                    <b className="font-semibold text-[13.5px] tn text-[var(--tx)]">
                       {currentLegInfo.source === 'estimated' ? '~' : ''}
                       {formatDuration(currentLegInfo.durationS)}
                     </b>
-                    <div className="text-[12px] text-[var(--ink2)] tn">
+                    <div className="text-[11.5px] text-[var(--mu)] tn">
                       {formatDistance(currentLegInfo.distanceM)}{' '}
                       {currentLegInfo.source === 'road' ? 'by road' : 'est.'}
                     </div>
@@ -655,28 +666,30 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                   reconnect.
                 </Note>
               ) : (
-                <div className="h-3.5" />
+                <div className="h-3" />
               )}
 
-              <div className="flex gap-2.5">
+              <div className="flex gap-2">
                 <Button
                   variant="primary"
+                  size="sm"
                   className="flex-1"
                   loading={pendingStopAction === `${currentStop.id}:visited`}
                   disabled={pendingStopAction !== null}
                   onClick={() => void markStop(currentStop, 'visited')}
                 >
-                  <Icon name="check" size="sm" />
+                  <Icon name="check" size="xs" />
                   Mark visited
                 </Button>
                 <Button
                   variant="alt"
+                  size="sm"
                   className="flex-1"
                   loading={pendingStopAction === `${currentStop.id}:skipped`}
                   disabled={pendingStopAction !== null}
                   onClick={() => void markStop(currentStop, 'skipped')}
                 >
-                  <Icon name="skip" size="sm" />
+                  <Icon name="skip" size="xs" />
                   Skip
                 </Button>
               </div>
@@ -686,52 +699,53 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                 onClick={() =>
                   setAlternativesMode(hasGpsFix ? 'results' : 'picker')
                 }
-                className="w-full flex items-center justify-between py-3.5 mt-1.5 border-b border-[var(--line)] text-[15px] text-left hover:bg-[var(--salt)]/60 rounded-lg px-1 transition-colors"
+                className="w-full flex items-center justify-between px-3 py-2.5 mt-2.5 rounded-[10px] border border-dashed border-[var(--line)] bg-[var(--bg2)] text-[13px] text-[var(--tx)] text-left hover:bg-[var(--line)]/40 transition-colors"
               >
-                <span className="flex items-center gap-3 font-medium">
+                <span className="flex items-center gap-2 font-medium">
                   <Icon
                     name={hasGpsFix ? 'swap' : 'pin'}
-                    size="sm"
-                    className="text-[var(--azul)]"
+                    size="xs"
+                    className="text-[var(--tx)]"
                   />
                   {hasGpsFix
                     ? 'Find nearby alternatives'
                     : 'Pick a point on the map for alternatives'}
                 </span>
-                <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+                <Icon name="next" size="xs" className="text-[var(--mu)]" />
               </button>
             </div>
           )}
 
           {/* Today list */}
           {otherStops.length > 0 ? (
-            <div className="mt-3">
-              <h2 className="font-[family-name:var(--f-d)] text-[16px] font-bold tracking-[-0.015em] mb-1">
+            <div className="mt-4">
+              <h2 className="text-[14px] font-semibold tracking-[-0.01em] mb-1 text-[var(--tx)]">
                 Today
               </h2>
-              <div>
+              <div className="divide-y divide-[var(--line)]">
                 {otherStops.map((stop) => {
                   const leg = legByToPlaceId.get(stop.placeId);
                   return (
-                    <div key={stop.id} className="flex items-center gap-3 py-2">
+                    <div key={stop.id} className="flex items-center gap-3 py-2.5">
                       <AzulejoTile
                         position={stop.position}
                         state={stop.status}
                         size="sm"
                       />
-                      <span className="flex-1 min-w-0 font-medium truncate">
+                      <span className="flex-1 min-w-0 truncate text-[13.5px] font-medium text-[var(--tx)]">
                         {stop.place.name}
                       </span>
 
                       {stop.status === 'visited' ? (
-                        <span className="text-[12px] text-[var(--ink2)] tn">
+                        <span className="text-[12px] text-[var(--ok)] font-medium tn">
                           {formatVisitTime(stop.visitedAt) || 'Visited'}
                         </span>
                       ) : stop.status === 'skipped' ? (
                         <div className="flex items-center gap-1">
-                          <span className="text-[12px] text-[var(--lat)]">Skipped</span>
+                          <span className="text-[12px] text-[var(--bad)]">Skipped</span>
                           <TextButton
-                            className="py-1 px-2 text-[12.5px]"
+                            size="sm"
+                            className="!px-2 !text-[12px]"
                             disabled={pendingStopAction !== null}
                             onClick={() =>
                               void markStop(stop, 'upcoming', { showUndoForSkip: false })
@@ -742,7 +756,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                         </div>
                       ) : (
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[12px] text-[var(--ink2)] tn">
+                          <span className="text-[12px] text-[var(--mu)] tn">
                             {leg ? `~${formatDuration(leg.durationS)}` : 'Upcoming'}
                           </span>
                           <button
@@ -750,7 +764,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                             aria-label={`Mark ${stop.place.name} visited`}
                             disabled={pendingStopAction !== null}
                             onClick={() => void markStop(stop, 'visited')}
-                            className="p-1.5 rounded-lg text-[var(--azul)] hover:bg-[var(--azul-t)]"
+                            className="p-1.5 rounded-lg text-[var(--tx)] hover:bg-[var(--bg2)] border border-[var(--line)]"
                           >
                             <Icon name="check" size="xs" />
                           </button>
@@ -767,7 +781,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
             <div className="mt-3">
               <Button
                 variant="alt"
-                className="text-[var(--lat)]"
+                className="!text-[var(--bad)]"
                 onClick={() => setEndConfirmOpen(true)}
               >
                 End trip
@@ -787,10 +801,10 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
         }}
       >
         <div className="pt-1 pb-2 space-y-3">
-          <h2 className="font-[family-name:var(--f-d)] text-[20px] font-bold">
+          <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--tx)]">
             End this live trip?
           </h2>
-          <p className="text-[14px] text-[var(--ink2)] leading-[1.45]">
+          <p className="text-[13.5px] text-[var(--mu)] leading-[1.45]">
             Your visited stops and timestamps will be saved to trip history. Live location is
             discarded immediately.
           </p>

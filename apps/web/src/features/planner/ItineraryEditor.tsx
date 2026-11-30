@@ -273,18 +273,20 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)]">
       {/* Top App Bar */}
-      <header className="flex items-center gap-1 px-[10px] pl-[6px] min-h-[54px] flex-none">
+      <header className="flex items-center gap-1 px-3 py-1 min-h-[52px] flex-none border-b border-[var(--line)]">
         <IconButton label="Back to itinerary" onClick={onDone}>
-          <Icon name="back" />
+          <Icon name="back" size="sm" />
         </IconButton>
-        <h1 className="text-[20px] font-bold flex-1 leading-[1.1]">Edit itinerary</h1>
+        <h1 className="text-[17px] font-semibold flex-1 leading-[1.2] text-[var(--tx)]">
+          Edit itinerary
+        </h1>
         <TextButton onClick={onDone}>Done</TextButton>
       </header>
 
       {/* Inline Title Editor */}
-      <div className="px-5 pt-1 pb-2 flex items-center gap-2 flex-none">
+      <div className="px-5 pt-3 pb-2 flex items-center gap-2 flex-none">
         <input
           type="text"
           maxLength={80}
@@ -292,7 +294,7 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
           onChange={(e) => setTitleInput(e.target.value)}
           placeholder="Itinerary title"
           aria-label="Itinerary title"
-          className="flex-1 min-w-0 h-[44px] rounded-[12px] border-[1.5px] border-[var(--line)] bg-white px-3 text-[15px] font-semibold focus:outline-none focus:border-[var(--azul)]"
+          className="flex-1 min-w-0 h-[38px] rounded-[8px] border border-[var(--line)] bg-[var(--bg)] px-3 text-[14px] font-medium text-[var(--tx)] focus:outline-none focus:border-[var(--tx)]"
         />
         <Button
           variant="alt"
@@ -307,7 +309,11 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
       </div>
 
       {/* Day Tabs */}
-      <div className="flex gap-2 px-5 mt-2 mb-1 flex-none overflow-x-auto no-scrollbar" role="tablist" aria-label="Edit itinerary days">
+      <div
+        className="flex gap-2 px-5 mt-1 mb-1 flex-none overflow-x-auto no-scrollbar"
+        role="tablist"
+        aria-label="Edit itinerary days"
+      >
         {itinerary.days.map((day) => {
           const on = day.dayNo === currentDayNo;
           return (
@@ -317,18 +323,16 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
               role="tab"
               aria-selected={on}
               onClick={() => setActiveDayNo(day.dayNo)}
-              className={`flex-1 min-w-[96px] py-[9px] px-3 rounded-[14px] text-left transition-colors ${
+              className={`flex-1 min-w-[92px] py-2 px-3 rounded-[10px] text-left border transition-colors ${
                 on
-                  ? 'bg-[var(--azul)] text-white'
-                  : 'bg-white text-[var(--ink)] shadow-[inset_0_0_0_1.5px_var(--line)]'
+                  ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)]'
+                  : 'bg-[var(--bg)] text-[var(--tx)] border-[var(--line)]'
               }`}
             >
-              <div className="font-[family-name:var(--f-d)] text-[14px] font-bold">
-                Day {day.dayNo}
-              </div>
+              <div className="text-[13px] font-semibold">Day {day.dayNo}</div>
               <small
-                className={`block text-[12px] font-medium mt-[1px] ${
-                  on ? 'text-[var(--azul-m)]' : 'text-[var(--ink2)]'
+                className={`block text-[11px] mt-[1px] ${
+                  on ? 'opacity-80' : 'text-[var(--mu)]'
                 }`}
               >
                 {day.stops.length} {day.stops.length === 1 ? 'stop' : 'stops'}
@@ -338,7 +342,7 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
         })}
       </div>
 
-      <p className="text-[12px] text-[var(--ink2)] px-5 pt-2 pb-1.5 flex-none">
+      <p className="text-[12px] text-[var(--mu)] px-5 pt-2 pb-1.5 flex-none">
         Hold the handle and drag to reorder, or use the move buttons.
       </p>
 
@@ -349,7 +353,7 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
             {inActiveTripError ? (
               <Link
                 href="/trips"
-                className="inline-flex items-center justify-center h-[36px] px-3 rounded-[10px] bg-[var(--azul)] text-white text-[13px] font-bold"
+                className="inline-flex items-center justify-center h-[32px] px-3 rounded-[8px] bg-[var(--pri)] text-[var(--prt)] text-[13px] font-medium"
               >
                 Go to Trips
               </Link>
@@ -358,7 +362,7 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
         ) : null}
 
         {activeDay ? (
-          <div className="divide-y divide-[var(--line)]">
+          <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
             {activeDay.stops.map((stop, idx) => {
               const isDragging = dragIndex === idx;
               return (
@@ -374,26 +378,26 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
                     }
                   }}
                   onDragEnd={() => setDragIndex(null)}
-                  className={`grid grid-cols-[36px_32px_1fr_auto] gap-1.5 items-center py-2.5 pr-2 pl-2 bg-white transition-transform ${
+                  className={`grid grid-cols-[34px_28px_1fr_auto] gap-1.5 items-center py-2.5 pr-3 pl-2 bg-[var(--bg)] transition-transform ${
                     isDragging
-                      ? 'shadow-[0_14px_28px_-8px_rgba(16,32,80,0.45)] -rotate-[1.2deg] scale-[1.02] rounded-[14px] relative z-[3]'
+                      ? 'shadow-lg scale-[1.01] rounded-[var(--r)] relative z-[3]'
                       : ''
                   }`}
                 >
                   <span
-                    className="w-[32px] h-[44px] grid place-items-center text-[var(--ink3)] cursor-grab"
+                    className="w-[32px] h-[40px] grid place-items-center text-[var(--mu)] cursor-grab"
                     aria-hidden="true"
                   >
-                    <Icon name="grip" />
+                    <Icon name="grip" size="sm" />
                   </span>
 
                   <AzulejoTile position={stop.position} />
 
                   <div className="min-w-0 pl-1.5">
-                    <div className="font-[family-name:var(--f-d)] text-[15.5px] font-bold leading-[1.2] truncate">
+                    <div className="text-[14px] font-medium leading-[1.3] text-[var(--tx)] truncate">
                       {stop.place.name}
                     </div>
-                    <div className="text-[12px] text-[var(--ink2)] truncate">
+                    <div className="text-[12px] text-[var(--mu)] truncate">
                       {formatPrimaryCategory(stop.place)}
                       {stop.plannedMinutes ? ` · ${stop.plannedMinutes} min` : ''}
                     </div>
@@ -405,7 +409,7 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
                       aria-label={`Move ${stop.place.name} up`}
                       disabled={mutating || idx === 0}
                       onClick={() => handleReorder(idx, idx - 1)}
-                      className="w-8 h-9 grid place-items-center text-[var(--ink2)] disabled:opacity-30 rounded-lg hover:bg-[var(--salt)]"
+                      className="w-7 h-8 grid place-items-center text-[var(--mu)] disabled:opacity-30 rounded-lg hover:bg-[var(--bg2)]"
                     >
                       <Icon name="down" size="xs" className="rotate-180" />
                     </button>
@@ -414,7 +418,7 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
                       aria-label={`Move ${stop.place.name} down`}
                       disabled={mutating || idx === activeDay.stops.length - 1}
                       onClick={() => handleReorder(idx, idx + 1)}
-                      className="w-8 h-9 grid place-items-center text-[var(--ink2)] disabled:opacity-30 rounded-lg hover:bg-[var(--salt)]"
+                      className="w-7 h-8 grid place-items-center text-[var(--mu)] disabled:opacity-30 rounded-lg hover:bg-[var(--bg2)]"
                     >
                       <Icon name="down" size="xs" />
                     </button>
@@ -423,9 +427,9 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
                       aria-label={`Remove ${stop.place.name}`}
                       disabled={mutating}
                       onClick={() => handleRemoveStop(idx)}
-                      className="w-[40px] h-[40px] grid place-items-center text-[var(--lat)] rounded-xl hover:bg-[var(--lat-t)]/50 disabled:opacity-40"
+                      className="w-[36px] h-[36px] grid place-items-center text-[var(--bad)] rounded-lg hover:bg-[var(--bad-t)] disabled:opacity-40"
                     >
-                      <Icon name="minus" />
+                      <Icon name="minus" size="sm" />
                     </button>
                   </div>
                 </div>
@@ -438,7 +442,7 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
           type="button"
           disabled={mutating || (activeDay?.stops.length ?? 0) >= 8}
           onClick={() => setAddSheetOpen(true)}
-          className="w-[calc(100%-40px)] flex items-center justify-center gap-2 h-[56px] mx-5 my-[14px] rounded-[14px] border-[1.5px] border-dashed border-[var(--azul-m)] text-[var(--azul)] font-bold text-[14.5px] disabled:opacity-50"
+          className="w-[calc(100%-40px)] flex items-center justify-center gap-2 h-[44px] mx-5 my-3.5 rounded-[10px] border border-dashed border-[var(--line)] text-[var(--tx)] font-medium text-[13px] hover:bg-[var(--bg2)] disabled:opacity-40"
         >
           <Icon name="plus" size="sm" />
           Add a place to Day {currentDayNo}
@@ -450,18 +454,18 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
             : 'Route and times update after each change.'}
         </Note>
 
-        <div className="bg-white divide-y divide-[var(--line)]">
+        <div className="bg-[var(--bg)] border-y border-[var(--line)] divide-y divide-[var(--line)]">
           <button
             type="button"
             disabled={mutating}
             onClick={() => setMoveSheetOpen(true)}
-            className="w-full flex items-center justify-between px-5 py-[14px] text-[15px] text-left hover:bg-[var(--salt)]"
+            className="w-full flex items-center justify-between px-5 py-3 text-[14px] text-[var(--tx)] text-left hover:bg-[var(--bg2)]"
           >
             <span className="flex items-center gap-3">
-              <Icon name="swap" size="sm" className="text-[var(--ink3)]" />
+              <Icon name="swap" size="sm" className="text-[var(--mu)]" />
               <span>Move a stop to another day</span>
             </span>
-            <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+            <Icon name="next" size="sm" className="text-[var(--mu)]" />
           </button>
 
           {mode === 'saved' ? (
@@ -469,7 +473,7 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
               type="button"
               disabled={mutating}
               onClick={() => setDeleteDialogOpen(true)}
-              className="w-full flex items-center justify-between px-5 py-[14px] text-[15px] text-[var(--lat)] text-left hover:bg-[var(--lat-t)]/30"
+              className="w-full flex items-center justify-between px-5 py-3 text-[14px] text-[var(--bad)] text-left hover:bg-[var(--bad-t)]"
             >
               <span className="flex items-center gap-3">
                 <Icon name="trash" size="sm" />
@@ -504,14 +508,14 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
         onClose={() => setConflictLatest(null)}
         mode="modal"
         ariaLabel="Itinerary version conflict"
-        header={<h2 className="text-[20px] font-bold">Itinerary updated elsewhere</h2>}
+        header={<h2 className="text-[17px] font-semibold text-[var(--tx)]">Itinerary updated elsewhere</h2>}
       >
         <div className="space-y-4 pb-2">
           <Note variant="warn">
             Your copy was out of date (version conflict). Reload the latest version before making
             more changes.
           </Note>
-          <div className="flex gap-2.5">
+          <div className="flex gap-2">
             <Button variant="alt" onClick={() => setConflictLatest(null)}>
               Cancel
             </Button>
@@ -536,14 +540,14 @@ export function ItineraryEditor({ mode, itinerary, onUpdate, onDone }: Itinerary
         onClose={() => setDeleteDialogOpen(false)}
         mode="modal"
         ariaLabel="Confirm delete itinerary"
-        header={<h2 className="text-[20px] font-bold">Delete itinerary?</h2>}
+        header={<h2 className="text-[17px] font-semibold text-[var(--tx)]">Delete itinerary?</h2>}
       >
         <div className="space-y-4 pb-2">
-          <p className="text-[14.5px] text-[var(--ink2)]">
-            This permanently deletes <b>{itinerary.title || 'this itinerary'}</b> and its saved
+          <p className="text-[13px] text-[var(--mu)]">
+            This permanently deletes <b className="text-[var(--tx)]">{itinerary.title || 'this itinerary'}</b> and its saved
             stops.
           </p>
-          <div className="flex gap-2.5">
+          <div className="flex gap-2">
             <Button variant="alt" onClick={() => setDeleteDialogOpen(false)}>
               Keep itinerary
             </Button>

@@ -8,13 +8,14 @@ import type {
 } from '@travelbuddy/contracts';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GOA_DEFAULT_CENTER, MapView, type MapMarkerItem } from '@/components/map/MapView';
-import { Icon, SceneIllustration } from '@/components/svg/Icon';
+import { Icon } from '@/components/svg/Icon';
 import {
   BottomSheet,
   Button,
   Chip,
   IconButton,
   Note,
+  PlaceImage,
   RatingBadge,
   ReasonBadge,
   TextButton,
@@ -279,7 +280,7 @@ export function AlternativesView({
     ];
 
     return (
-      <div className="relative flex-1 flex flex-col min-h-dvh bg-[var(--salt)] overflow-hidden">
+      <div className="relative flex-1 flex flex-col min-h-0 bg-[var(--bg2)] text-[var(--tx)] overflow-hidden">
         <div className="relative flex-1 min-h-[380px]">
           <MapView
             center={pickedOrigin}
@@ -292,19 +293,19 @@ export function AlternativesView({
             onMapClick={(coords) => setPickedOrigin(coords)}
           />
 
-          {/* Centered map picker pin matching docs/designs/live-trip.html */}
+          {/* Centered map picker pin matching docs/designs/new/travelbuddy.html */}
           <div
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full z-[5] drop-shadow-[0_4px_4px_rgba(16,32,80,0.35)]"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full z-[5] drop-shadow-[0_4px_6px_rgba(0,0,0,0.28)]"
             aria-hidden="true"
           >
-            <svg width="40" height="52" viewBox="0 0 24 31">
+            <svg width="36" height="46" viewBox="0 0 24 31">
               <path
                 d="M12 30S22 20 22 11A10 10 0 0 0 2 11C2 20 12 30 12 30Z"
-                fill="#1B3A8C"
-                stroke="#fff"
+                fill="var(--pri)"
+                stroke="var(--prt)"
                 strokeWidth="1.6"
               />
-              <circle cx="12" cy="11" r="3.6" fill="#F6B93B" />
+              <circle cx="12" cy="11" r="3.6" fill="var(--prt)" />
             </svg>
           </div>
 
@@ -315,7 +316,7 @@ export function AlternativesView({
             <Note
               variant="warn"
               icon="pin"
-              className="flex-1 shadow-[0_4px_14px_rgba(16,32,80,0.2)] py-[9px] px-3"
+              className="flex-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)] py-[8px] px-3"
             >
               Location is off. Move the map to choose where to look.
             </Note>
@@ -324,12 +325,12 @@ export function AlternativesView({
 
         <BottomSheet className="pb-6">
           <div className="pt-1 pb-2">
-            <h2 className="font-[family-name:var(--f-d)] text-[20px] font-bold leading-[1.15]">
+            <h2 className="text-[18px] font-semibold tracking-[-0.015em] leading-[1.2] text-[var(--tx)]">
               {currentStop?.place.locality
                 ? `Near ${currentStop.place.locality}`
                 : 'Choose a spot on the map'}
             </h2>
-            <p className="text-[12px] text-[var(--ink2)] mt-0.5 mb-3">
+            <p className="text-[12px] text-[var(--mu)] mt-0.5 mb-3">
               Nothing is saved about the spot you pick.
             </p>
 
@@ -339,7 +340,7 @@ export function AlternativesView({
               </Note>
             ) : null}
 
-            <div className="text-[12px] font-semibold text-[var(--ink2)] mb-1.5">
+            <div className="text-[12px] font-medium text-[var(--mu)] mb-1.5">
               Search radius
             </div>
             <div className="flex flex-wrap gap-2 mb-3.5" role="group" aria-label="Search radius">
@@ -418,19 +419,22 @@ export function AlternativesView({
       lat: alt.place.location.lat,
       lng: alt.place.location.lng,
       kind: 'place' as const,
+      name: alt.place.name,
+      category: alt.place.categories[0]?.groupName ?? alt.place.categories[0]?.slug,
       label:
         alt.place.rating.travelbuddy.average !== null
           ? `★ ${alt.place.rating.travelbuddy.average.toFixed(1)}`
           : '★ New',
+      priority: alt.score,
       active: selectedPlaceId === alt.place.id,
       onClick: () => setSelectedPlaceId(alt.place.id),
     })),
   ];
 
   return (
-    <div className="flex-1 flex flex-col min-h-dvh bg-white">
+    <div className="flex-1 flex flex-col min-h-0 bg-[var(--bg)] text-[var(--tx)]">
       <div className="relative h-[280px] flex-none">
-        <MapView center={activeOrigin} zoom={12.5} markers={resultMarkers} />
+        <MapView center={activeOrigin} zoom={12.5} markers={resultMarkers} ignoreCategoryZoomGate />
 
         <div className="absolute top-3 left-2.5 right-3 z-10 flex items-center justify-between">
           <IconButton variant="fab" label="Close alternatives" onClick={onClose}>
@@ -440,7 +444,7 @@ export function AlternativesView({
           <button
             type="button"
             onClick={() => setMode('picker')}
-            className="inline-flex items-center gap-[10px] h-[40px] px-[14px] rounded-[20px] bg-white shadow-[0_2px_10px_rgba(16,32,80,0.2)] font-bold text-[13px] text-[var(--ink)]"
+            className="inline-flex items-center gap-2 h-[34px] px-3 rounded-full bg-[var(--bg)] border border-[var(--line)] shadow-[0_2px_8px_rgba(0,0,0,0.08)] font-medium text-[12px] text-[var(--tx)]"
           >
             <span className={`tb-dot ${originSource === 'gps' ? '' : 'off'}`} aria-hidden="true" />
             <span>{originSource === 'gps' ? 'Around you' : 'Picked spot'}</span>
@@ -448,13 +452,13 @@ export function AlternativesView({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto bg-white -mt-5 rounded-t-[26px] relative z-[3] pb-8">
-        <div className="px-5 pt-[18px]">
-          <h1 className="font-[family-name:var(--f-d)] text-[20px] font-bold leading-[1.15]">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[var(--bg)] border-t border-[var(--line)] -mt-4 rounded-t-[18px] relative z-[3] pb-8">
+        <div className="px-4 pt-4">
+          <h1 className="text-[18px] font-semibold tracking-[-0.015em] leading-[1.2] text-[var(--tx)]">
             {currentStop ? `Instead of ${currentStop.place.name}` : 'Nearby alternatives'}
           </h1>
 
-          <div className="flex items-center justify-between text-[13px] text-[var(--ink2)] my-2.5">
+          <div className="flex items-center justify-between text-[13px] text-[var(--mu)] my-2.5">
             <span id="hide-visited-label">Hide places you&apos;ve visited</span>
             <button
               type="button"
@@ -462,20 +466,20 @@ export function AlternativesView({
               aria-checked={hideVisited}
               aria-labelledby="hide-visited-label"
               onClick={() => setHideVisited((v) => !v)}
-              className={`w-[46px] h-[28px] rounded-[14px] relative transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)] ${
-                hideVisited ? 'bg-[var(--azul)]' : 'bg-[var(--line)]'
+              className={`w-[42px] h-[24px] rounded-full relative transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)] ${
+                hideVisited ? 'bg-[var(--pri)]' : 'bg-[var(--line)]'
               }`}
             >
               <span
-                className={`absolute top-[3px] w-[22px] h-[22px] rounded-full bg-white transition-all shadow-xs ${
-                  hideVisited ? 'right-[3px]' : 'left-[3px]'
+                className={`absolute top-[2px] w-[20px] h-[20px] rounded-full bg-[var(--prt)] transition-all shadow-xs ${
+                  hideVisited ? 'right-[2px]' : 'left-[2px]'
                 }`}
               />
             </button>
           </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto no-scrollbar px-5 pb-2">
+        <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-4 pb-2.5">
           <Chip
             active={filterTab === 'interests'}
             onClick={() =>
@@ -498,7 +502,7 @@ export function AlternativesView({
           </Chip>
         </div>
 
-        <div className="px-5">
+        <div className="px-4">
           {errorMsg ? (
             <Note variant="err" className="my-3">
               {errorMsg}
@@ -506,20 +510,20 @@ export function AlternativesView({
           ) : null}
 
           {loading ? (
-            <div className="space-y-4 py-4" aria-label="Loading alternatives">
+            <div className="space-y-3 py-3" aria-label="Loading alternatives">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="flex gap-3 animate-pulse">
-                  <div className="w-16 h-16 rounded-[14px] bg-[var(--line)] flex-none" />
+                <div key={n} className="flex gap-3 animate-pulse p-3 rounded-[var(--r)] border border-[var(--line)]">
+                  <div className="w-16 h-16 rounded-[10px] bg-[var(--bg2)] flex-none" />
                   <div className="flex-1 space-y-2 py-1">
-                    <div className="h-4 bg-[var(--line)] rounded w-2/3" />
-                    <div className="h-3 bg-[var(--line)] rounded w-1/2" />
-                    <div className="h-8 bg-[var(--line)] rounded w-full" />
+                    <div className="h-4 bg-[var(--bg2)] rounded w-2/3" />
+                    <div className="h-3 bg-[var(--bg2)] rounded w-1/2" />
+                    <div className="h-7 bg-[var(--bg2)] rounded w-full" />
                   </div>
                 </div>
               ))}
             </div>
           ) : filteredItems.length === 0 ? (
-            <div className="py-6 space-y-3">
+            <div className="py-5 space-y-3">
               <Note variant="info">
                 No alternative places found for this filter and radius. Try switching to another
                 filter or picking a wider radius on the map.
@@ -536,83 +540,82 @@ export function AlternativesView({
               </div>
             </div>
           ) : (
-            filteredItems.map((alt) => {
-              const categoryLabel = alt.place.categories[0]?.name ?? 'Place';
-              const subtitle = alt.place.locality
-                ? `${categoryLabel} · ${alt.place.locality}`
-                : categoryLabel;
-              const estDurationS = estimateDurationFromMeters(alt.straightLineM * 1.4);
-              const isSelected = selectedPlaceId === alt.place.id;
+            <div className="space-y-2.5 pt-1">
+              {filteredItems.map((alt) => {
+                const categoryLabel = alt.place.categories[0]?.name ?? 'Place';
+                const subtitle = alt.place.locality
+                  ? `${categoryLabel} · ${alt.place.locality}`
+                  : categoryLabel;
+                const estDurationS = estimateDurationFromMeters(alt.straightLineM * 1.4);
+                const isSelected = selectedPlaceId === alt.place.id;
 
-              return (
-                <div
-                  key={alt.place.id}
-                  className={`flex gap-3 py-3 items-start border-b border-[var(--line)] last:border-b-0 ${
-                    isSelected ? 'bg-[var(--salt)] -mx-2 px-2 rounded-2xl' : ''
-                  }`}
-                >
-                  <div className="w-16 h-16 rounded-[14px] overflow-hidden flex-none bg-[var(--salt)]">
-                    {alt.place.thumbnailUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                return (
+                  <div
+                    key={alt.place.id}
+                    className={`flex gap-3 p-3 items-start rounded-[var(--r)] border transition-colors ${
+                      isSelected
+                        ? 'border-[var(--tx)] bg-[var(--bg2)]'
+                        : 'border-[var(--line)] bg-[var(--bg)]'
+                    }`}
+                  >
+                    <div className="w-16 h-16 rounded-[10px] overflow-hidden flex-none bg-[var(--bg2)] border border-[var(--line)]">
+                      <PlaceImage
                         src={alt.place.thumbnailUrl}
                         alt={alt.place.name}
-                        className="w-full h-full object-cover"
+                        scene={deriveSceneName(alt.place)}
                       />
-                    ) : (
-                      <SceneIllustration name={deriveSceneName(alt.place)} />
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="font-[family-name:var(--f-d)] font-bold text-[16px] leading-[1.2] tracking-[-0.015em]">
-                      {alt.place.name}
-                    </div>
-                    <div className="text-[13px] text-[var(--ink2)]">{subtitle}</div>
-
-                    <div className="flex items-center gap-1.5 my-1 flex-wrap">
-                      <RatingBadge
-                        average={alt.place.rating.travelbuddy.average}
-                        count={alt.place.rating.travelbuddy.count}
-                      />
-                      <span className="text-[12px] text-[var(--ink2)] tn">
-                        · ~{formatDistance(alt.straightLineM)} · ~{formatDuration(estDurationS)}{' '}
-                        <em className="italic text-[var(--ink3)]">est.</em>
-                      </span>
                     </div>
 
-                    <ReasonBadge label={alt.reason.label} kind={alt.reason.kind} />
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-[15px] leading-[1.25] text-[var(--tx)]">
+                        {alt.place.name}
+                      </div>
+                      <div className="text-[12.5px] text-[var(--mu)]">{subtitle}</div>
 
-                    <div className="flex gap-2.5 mt-2.5">
-                      {currentStop ? (
+                      <div className="flex items-center gap-1.5 my-1 flex-wrap">
+                        <RatingBadge
+                          average={alt.place.rating.travelbuddy.average}
+                          count={alt.place.rating.travelbuddy.count}
+                        />
+                        <span className="text-[12px] text-[var(--mu)] tn">
+                          · ~{formatDistance(alt.straightLineM)} · ~{formatDuration(estDurationS)}{' '}
+                          <em className="italic">est.</em>
+                        </span>
+                      </div>
+
+                      <ReasonBadge label={alt.reason.label} kind={alt.reason.kind} />
+
+                      <div className="flex gap-2 mt-2.5">
+                        {currentStop ? (
+                          <Button
+                            variant="alt"
+                            size="sm"
+                            fullWidth={false}
+                            className="flex-1"
+                            loading={applyingKey === `${alt.place.id}:replace`}
+                            disabled={applyingKey !== null}
+                            onClick={() => void handleApply(alt, 'replace')}
+                          >
+                            Replace stop {currentStop.position}
+                          </Button>
+                        ) : null}
                         <Button
-                          variant="alt"
+                          variant="primary"
                           size="sm"
                           fullWidth={false}
                           className="flex-1"
-                          loading={applyingKey === `${alt.place.id}:replace`}
+                          loading={applyingKey === `${alt.place.id}:add`}
                           disabled={applyingKey !== null}
-                          onClick={() => void handleApply(alt, 'replace')}
+                          onClick={() => void handleApply(alt, 'add')}
                         >
-                          Replace stop {currentStop.position}
+                          Add to trip
                         </Button>
-                      ) : null}
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        fullWidth={false}
-                        className="flex-1"
-                        loading={applyingKey === `${alt.place.id}:add`}
-                        disabled={applyingKey !== null}
-                        onClick={() => void handleApply(alt, 'add')}
-                      >
-                        Add to trip
-                      </Button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
       </div>

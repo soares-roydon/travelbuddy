@@ -63,7 +63,9 @@ export function MoveStopDaySheet({
       ariaLabel="Move a stop to another day"
       header={
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[20px] font-bold leading-tight">Move stop to another day</h2>
+          <h2 className="text-[17px] font-semibold leading-tight text-[var(--tx)]">
+            Move stop to another day
+          </h2>
           <IconButton label="Close move stop" onClick={onClose}>
             <Icon name="x" size="sm" />
           </IconButton>
@@ -79,7 +81,7 @@ export function MoveStopDaySheet({
         ) : (
           <>
             <div>
-              <div className="text-[13px] font-semibold text-[var(--ink2)] mb-2">
+              <div className="text-[12px] font-medium text-[var(--mu)] mb-2">
                 1. Pick stop from Day {activeDay.dayNo}
               </div>
               <div className="space-y-2">
@@ -90,14 +92,14 @@ export function MoveStopDaySheet({
                       key={`${stop.place.id}-${idx}`}
                       type="button"
                       onClick={() => setSelectedStopIndex(idx)}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-left transition-colors ${
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[var(--r)] border text-left transition-colors ${
                         selected
-                          ? 'bg-[var(--azul-t)] shadow-[inset_0_0_0_2px_var(--azul)]'
-                          : 'bg-white shadow-[inset_0_0_0_1.5px_var(--line)]'
+                          ? 'bg-[var(--bg2)] border-[var(--tx)]'
+                          : 'bg-[var(--bg)] border-[var(--line)]'
                       }`}
                     >
                       <AzulejoTile position={stop.position} size="sm" />
-                      <span className="font-bold text-[15px] flex-1 truncate">
+                      <span className="font-medium text-[14px] text-[var(--tx)] flex-1 truncate">
                         {stop.place.name}
                       </span>
                     </button>
@@ -107,7 +109,7 @@ export function MoveStopDaySheet({
             </div>
 
             <div>
-              <div className="text-[13px] font-semibold text-[var(--ink2)] mb-2">
+              <div className="text-[12px] font-medium text-[var(--mu)] mb-2">
                 2. Move to which day?
               </div>
               <div className="flex flex-wrap gap-2">
@@ -122,18 +124,14 @@ export function MoveStopDaySheet({
                         type="button"
                         disabled={full}
                         onClick={() => setTargetDayNo(day.dayNo)}
-                        className={`px-3.5 py-2 rounded-[14px] text-left transition-colors disabled:opacity-50 ${
+                        className={`px-3.5 py-2 rounded-[var(--r)] border text-left transition-colors disabled:opacity-40 ${
                           selected
-                            ? 'bg-[var(--azul)] text-white'
-                            : 'bg-white text-[var(--ink)] shadow-[inset_0_0_0_1.5px_var(--line)]'
+                            ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)]'
+                            : 'bg-[var(--bg)] text-[var(--tx)] border-[var(--line)]'
                         }`}
                       >
-                        <div className="text-[14px] font-bold">Day {day.dayNo}</div>
-                        <div
-                          className={`text-[11.5px] ${
-                            selected ? 'text-[var(--azul-m)]' : 'text-[var(--ink2)]'
-                          }`}
-                        >
+                        <div className="text-[13px] font-semibold">Day {day.dayNo}</div>
+                        <div className={`text-[11px] ${selected ? 'opacity-80' : 'text-[var(--mu)]'}`}>
                           {day.stops.length}/8 stops
                         </div>
                       </button>
@@ -144,18 +142,16 @@ export function MoveStopDaySheet({
                   <button
                     type="button"
                     onClick={() => setTargetDayNo(days.length + 1)}
-                    className={`px-3.5 py-2 rounded-[14px] text-left transition-colors ${
+                    className={`px-3.5 py-2 rounded-[var(--r)] border text-left transition-colors ${
                       targetDayNo === days.length + 1
-                        ? 'bg-[var(--azul)] text-white'
-                        : 'bg-white text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)]'
+                        ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)]'
+                        : 'bg-[var(--bg)] text-[var(--tx)] border-[var(--line)]'
                     }`}
                   >
-                    <div className="text-[14px] font-bold">+ Day {days.length + 1}</div>
+                    <div className="text-[13px] font-semibold">+ Day {days.length + 1}</div>
                     <div
-                      className={`text-[11.5px] ${
-                        targetDayNo === days.length + 1
-                          ? 'text-[var(--azul-m)]'
-                          : 'text-[var(--ink2)]'
+                      className={`text-[11px] ${
+                        targetDayNo === days.length + 1 ? 'opacity-80' : 'text-[var(--mu)]'
                       }`}
                     >
                       New day

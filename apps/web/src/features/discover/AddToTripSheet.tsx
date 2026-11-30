@@ -168,13 +168,13 @@ export function AddToTripSheet({
       header={
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-[family-name:var(--f-d)] text-[20px] leading-[1.15] font-bold">
+            <h2 className="text-[17px] leading-[1.2] font-semibold text-[var(--tx)]">
               Add to trip
             </h2>
-            <p className="text-[12.5px] text-[var(--ink2)] mt-0.5 truncate">{placeName}</p>
+            <p className="text-[12px] text-[var(--mu)] mt-0.5 truncate">{placeName}</p>
           </div>
           <IconButton label="Close add to trip sheet" onClick={onClose}>
-            <Icon name="x" size="md" />
+            <Icon name="x" size="sm" />
           </IconButton>
         </div>
       }
@@ -203,22 +203,22 @@ export function AddToTripSheet({
         ) : null}
 
         {authStatus === 'loading' ? (
-          <div className="py-6 text-center text-[13px] text-[var(--ink2)]">Checking session…</div>
+          <div className="py-6 text-center text-[13px] text-[var(--mu)]">Checking session…</div>
         ) : authStatus === 'unauthenticated' ? (
           <div className="space-y-4 py-2">
             <Note variant="info">
               Sign in to save places into one of your Goa itineraries.
             </Note>
-            <div className="flex gap-2.5">
+            <div className="flex gap-2">
               <Link
                 href={`/login${loginNext}`}
-                className="flex-1 h-[50px] rounded-[14px] bg-[var(--azul)] text-white font-bold text-[15px] inline-flex items-center justify-center"
+                className="flex-1 h-[40px] rounded-[8px] bg-[var(--pri)] text-[var(--prt)] font-medium text-[13px] inline-flex items-center justify-center"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="flex-1 h-[50px] rounded-[14px] bg-[var(--paper)] text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)] font-bold text-[15px] inline-flex items-center justify-center"
+                className="flex-1 h-[40px] rounded-[8px] bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] font-medium text-[13px] inline-flex items-center justify-center"
               >
                 Create account
               </Link>
@@ -234,25 +234,25 @@ export function AddToTripSheet({
                   setError(null);
                   setConflictLatest(null);
                 }}
-                className="inline-flex items-center gap-1 text-[13px] font-bold text-[var(--azul)]"
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--tx)]"
               >
                 <Icon name="back" size="xs" /> All itineraries
               </button>
-              <span className="text-[12px] text-[var(--ink3)]">v{selectedItinerary.version}</span>
+              <span className="text-[12px] text-[var(--mu)]">v{selectedItinerary.version}</span>
             </div>
 
-            <div className="rounded-2xl border border-[var(--line)] p-3.5 bg-[var(--salt)]">
-              <div className="font-[family-name:var(--f-d)] font-bold text-[16px]">
+            <div className="rounded-[var(--r)] border border-[var(--line)] p-3.5 bg-[var(--bg2)]">
+              <div className="font-semibold text-[15px] text-[var(--tx)]">
                 {selectedItinerary.title ?? 'Goa Itinerary'}
               </div>
-              <div className="text-[12.5px] text-[var(--ink2)] mt-0.5">
+              <div className="text-[12px] text-[var(--mu)] mt-0.5">
                 Starts {selectedItinerary.startDate} · {selectedItinerary.days.length}{' '}
                 {selectedItinerary.days.length === 1 ? 'day' : 'days'}
               </div>
             </div>
 
             <div>
-              <div className="text-[13px] font-semibold text-[var(--ink2)] mb-2">Choose a day</div>
+              <div className="text-[12px] font-medium text-[var(--mu)] mb-2">Choose a day</div>
               <div className="space-y-2">
                 {selectedItinerary.days.map((day) => {
                   const full = day.stops.length >= MAX_STOPS_PER_DAY;
@@ -265,25 +265,27 @@ export function AddToTripSheet({
                       type="button"
                       disabled={full}
                       onClick={() => setSelectedDayNo(day.dayNo)}
-                      className={`w-full text-left px-3.5 py-3 rounded-[14px] border transition-colors flex items-center justify-between gap-3 ${
+                      className={`w-full text-left px-3.5 py-2.5 rounded-[var(--r)] border transition-colors flex items-center justify-between gap-3 ${
                         active
-                          ? 'border-[var(--azul)] bg-[var(--azul-t)]/50'
-                          : 'border-[var(--line)] bg-white'
-                      } disabled:opacity-50 disabled:cursor-not-allowed`}
+                          ? 'border-[var(--tx)] bg-[var(--bg2)]'
+                          : 'border-[var(--line)] bg-[var(--bg)]'
+                      } disabled:opacity-40 disabled:cursor-not-allowed`}
                     >
                       <div>
-                        <div className="font-bold text-[14px] text-[var(--ink)]">
+                        <div className="font-medium text-[14px] text-[var(--tx)]">
                           Day {day.dayNo} · {day.date}
                         </div>
-                        <div className="text-[12px] text-[var(--ink2)]">
+                        <div className="text-[12px] text-[var(--mu)]">
                           {day.stops.length}/{MAX_STOPS_PER_DAY} stops
                           {alreadyInDay ? ' · Already in this day' : ''}
                           {full ? ' · Full' : ''}
                         </div>
                       </div>
                       <span
-                        className={`w-5 h-5 rounded-full border-2 grid place-items-center ${
-                          active ? 'border-[var(--azul)] bg-[var(--azul)] text-white' : 'border-[var(--line)]'
+                        className={`w-5 h-5 rounded-full border grid place-items-center ${
+                          active
+                            ? 'border-[var(--pri)] bg-[var(--pri)] text-[var(--prt)]'
+                            : 'border-[var(--line)]'
                         }`}
                       >
                         {active ? <Icon name="check" size="xs" /> : null}
@@ -304,7 +306,7 @@ export function AddToTripSheet({
         ) : loadingList || loadingDetail ? (
           <div className="space-y-2.5 py-2" aria-label="Loading itineraries">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-16 rounded-2xl bg-[var(--salt)] animate-pulse" />
+              <div key={n} className="h-16 rounded-[var(--r)] bg-[var(--bg2)] animate-pulse" />
             ))}
           </div>
         ) : itineraries.length === 0 ? (
@@ -315,7 +317,7 @@ export function AddToTripSheet({
             <Link
               href="/plan"
               onClick={onClose}
-              className="h-[50px] w-full rounded-[14px] bg-[var(--azul)] text-white font-bold text-[15px] inline-flex items-center justify-center"
+              className="h-[40px] w-full rounded-[8px] bg-[var(--pri)] text-[var(--prt)] font-medium text-[13px] inline-flex items-center justify-center"
             >
               Plan a trip
             </Link>
@@ -327,18 +329,18 @@ export function AddToTripSheet({
                 key={item.id}
                 type="button"
                 onClick={() => void handleSelectItinerary(item.id)}
-                className="w-full text-left px-4 py-3.5 rounded-2xl border border-[var(--line)] bg-white hover:bg-[var(--salt)] transition-colors flex items-center justify-between gap-3"
+                className="w-full text-left px-3.5 py-3 rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--bg2)] transition-colors flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <div className="font-[family-name:var(--f-d)] font-bold text-[15.5px] text-[var(--ink)] truncate">
+                  <div className="font-medium text-[14px] text-[var(--tx)] truncate">
                     {item.title ?? 'Goa Itinerary'}
                   </div>
-                  <div className="text-[12.5px] text-[var(--ink2)] mt-0.5">
+                  <div className="text-[12px] text-[var(--mu)] mt-0.5">
                     {item.startDate} · {item.dayCount} {item.dayCount === 1 ? 'day' : 'days'} ·{' '}
                     {item.stopCount} stops
                   </div>
                 </div>
-                <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+                <Icon name="next" size="sm" className="text-[var(--mu)]" />
               </button>
             ))}
 

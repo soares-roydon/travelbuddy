@@ -93,26 +93,26 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
 
   if (loading) {
     return (
-      <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)] p-5 space-y-4" aria-label="Loading trip summary">
-        <div className="h-10 w-1/2 rounded bg-[var(--line)] animate-pulse" />
-        <div className="grid grid-cols-3 gap-2.5">
+      <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] p-5 space-y-4" aria-label="Loading trip summary">
+        <div className="h-10 w-1/2 rounded bg-[var(--bg2)] animate-pulse" />
+        <div className="grid grid-cols-3 gap-2">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-20 rounded-[16px] bg-[var(--line)] animate-pulse" />
+            <div key={n} className="h-20 rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
           ))}
         </div>
-        <div className="h-44 rounded-[20px] bg-[var(--line)] animate-pulse" />
+        <div className="h-44 rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
       </div>
     );
   }
 
   if (error || !trip) {
     return (
-      <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
-        <header className="flex items-center gap-1 px-[10px] pl-[6px] min-h-[54px]">
+      <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
+        <header className="flex items-center gap-1 px-3 min-h-[52px] border-b border-[var(--line)]">
           <IconButton label="Back to trips" onClick={() => router.push('/trips')}>
             <Icon name="back" />
           </IconButton>
-          <h1 className="text-[20px] font-bold">Trip summary</h1>
+          <h1 className="text-[18px] font-semibold">Trip summary</h1>
         </header>
         <div className="p-5 space-y-4">
           <Note variant="err">{error?.message ?? 'Trip not found.'}</Note>
@@ -136,13 +136,15 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
   const isActive = trip.status === 'active';
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[var(--salt)]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
       {/* Top App Bar */}
-      <header className="flex items-center gap-1 px-[10px] pl-[6px] min-h-[54px] flex-none">
+      <header className="flex items-center gap-1 px-3 min-h-[52px] flex-none border-b border-[var(--line)]">
         <IconButton label="Back to trips" onClick={() => router.push('/trips')}>
           <Icon name="back" />
         </IconButton>
-        <h1 className="text-[20px] font-bold flex-1 leading-[1.1]">Trip summary</h1>
+        <h1 className="text-[18px] font-semibold tracking-[-0.015em] flex-1 leading-[1.1]">
+          Trip summary
+        </h1>
         {!isActive ? (
           <IconButton
             label="Delete trip history"
@@ -150,45 +152,45 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
               setDeleteError(null);
               setDeleteDialogOpen(true);
             }}
-            className="text-[var(--lat)]"
+            className="text-[var(--bad)]"
           >
             <Icon name="trash" size="sm" />
           </IconButton>
         ) : null}
       </header>
 
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pb-8 space-y-4">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-3 pb-8 space-y-3.5">
         {isActive ? (
           <Note variant="info">
             <div className="flex items-center justify-between gap-2">
               <span>This trip is still active.</span>
-              <Link href={`/trips/${trip.id}/live`} className="font-bold underline">
+              <Link href={`/trips/${trip.id}/live`} className="font-semibold underline">
                 Resume live trip
               </Link>
             </div>
           </Note>
         ) : null}
 
-        <div className="bg-white rounded-[20px] p-4 shadow-[0_0_0_1px_var(--line)]">
+        <div className="bg-[var(--bg)] rounded-[var(--r)] p-4 border border-[var(--line)]">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-[20px] font-bold leading-tight">
+              <h2 className="text-[18px] font-semibold tracking-[-0.015em] leading-tight">
                 {itineraryTitle || `Goa trip · Day ${trip.dayNo}`}
               </h2>
-              <p className="text-[13px] text-[var(--ink2)] tn mt-1">
+              <p className="text-[12.5px] text-[var(--mu)] tn mt-1">
                 Day {trip.dayNo} · Started {formatDateTimeShort(trip.startedAt)}
               </p>
               {trip.endedAt ? (
-                <p className="text-[12.5px] text-[var(--ink3)] tn">
+                <p className="text-[12px] text-[var(--mu)] tn">
                   Ended {formatDateTimeShort(trip.endedAt)}
                 </p>
               ) : null}
             </div>
             <span
-              className={`text-[11.5px] font-bold px-[9px] py-[3px] rounded-[9px] whitespace-nowrap ${
+              className={`text-[11px] font-medium px-[8px] py-[2px] rounded-full whitespace-nowrap ${
                 isActive
-                  ? 'bg-[var(--mango-t)] text-[var(--mango-d)]'
-                  : 'bg-[var(--palm-t)] text-[var(--palm)]'
+                  ? 'bg-[color-mix(in_srgb,var(--warn)_14%,var(--bg))] text-[var(--warn)]'
+                  : 'bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)]'
               }`}
             >
               {isActive ? 'Live now' : 'Completed'}
@@ -197,31 +199,31 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
         </div>
 
         {/* Summary Stats */}
-        <div className="flex gap-2.5">
-          <div className="flex-1 text-center py-3 px-1.5 rounded-[16px] bg-white shadow-[0_0_0_1px_var(--line)]">
-            <b className="block font-[family-name:var(--f-d)] text-[24px] font-bold text-[var(--azul-d)] tn">
+        <div className="grid grid-cols-3 gap-2">
+          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
+            <b className="block text-[20px] font-semibold tracking-[-0.02em] text-[var(--tx)] tn">
               {visitedCount}
             </b>
-            <small className="text-[12px] text-[var(--ink2)]">Visited</small>
+            <small className="text-[11px] text-[var(--mu)]">Visited</small>
           </div>
-          <div className="flex-1 text-center py-3 px-1.5 rounded-[16px] bg-white shadow-[0_0_0_1px_var(--line)]">
-            <b className="block font-[family-name:var(--f-d)] text-[24px] font-bold text-[var(--azul-d)] tn">
+          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
+            <b className="block text-[20px] font-semibold tracking-[-0.02em] text-[var(--tx)] tn">
               {skippedCount}
             </b>
-            <small className="text-[12px] text-[var(--ink2)]">Skipped</small>
+            <small className="text-[11px] text-[var(--mu)]">Skipped</small>
           </div>
-          <div className="flex-1 text-center py-3 px-1.5 rounded-[16px] bg-white shadow-[0_0_0_1px_var(--line)]">
-            <b className="block font-[family-name:var(--f-d)] text-[20px] font-bold text-[var(--azul-d)] tn leading-[28px]">
+          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
+            <b className="block text-[18px] font-semibold tracking-[-0.02em] text-[var(--tx)] tn leading-[28px]">
               {formatDurationBetween(trip.startedAt, trip.endedAt)}
             </b>
-            <small className="text-[12px] text-[var(--ink2)]">Duration</small>
+            <small className="text-[11px] text-[var(--mu)]">Duration</small>
           </div>
         </div>
 
         {/* Stops Status Timeline (no coordinates per FR-072) */}
         <div>
-          <h3 className="text-[16px] font-bold mb-2">Stops</h3>
-          <div className="bg-white rounded-[20px] shadow-[0_0_0_1px_var(--line)] divide-y divide-[var(--line)]">
+          <h3 className="text-[14px] font-semibold mb-2">Stops</h3>
+          <div className="bg-[var(--bg)] rounded-[var(--r)] border border-[var(--line)] divide-y divide-[var(--line)]">
             {trip.stops.map((stop) => {
               const statusText =
                 stop.status === 'visited'
@@ -237,25 +239,25 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
                       : 'Not visited';
 
               return (
-                <div key={stop.id} className="flex items-start gap-3 px-4 py-3.5">
+                <div key={stop.id} className="flex items-start gap-3 px-3.5 py-3">
                   <AzulejoTile position={stop.position} state={stop.status} />
                   <div className="flex-1 min-w-0">
                     <Link
                       href={`/places/${stop.placeId}`}
-                      className="font-[family-name:var(--f-d)] text-[16px] font-bold leading-[1.2] hover:underline block"
+                      className="text-[14px] font-semibold leading-[1.25] hover:underline block text-[var(--tx)]"
                     >
                       {stop.place.name}
                     </Link>
-                    <div className="text-[13px] text-[var(--ink2)] mt-0.5">
+                    <div className="text-[12px] text-[var(--mu)] mt-0.5">
                       {formatPlaceSubtitle(stop.place)}
                     </div>
                     <div
-                      className={`text-[12.5px] font-semibold mt-1 tn ${
+                      className={`text-[12px] font-medium mt-1 tn ${
                         stop.status === 'visited'
-                          ? 'text-[var(--palm)]'
+                          ? 'text-[var(--ok)]'
                           : stop.status === 'skipped'
-                            ? 'text-[var(--lat)]'
-                            : 'text-[var(--ink3)]'
+                            ? 'text-[var(--bad)]'
+                            : 'text-[var(--mu)]'
                       }`}
                     >
                       {statusText}
@@ -269,7 +271,7 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
 
         <Link
           href={`/itineraries/${trip.itineraryId}`}
-          className="inline-flex items-center justify-center w-full h-[46px] rounded-[14px] bg-white text-[var(--azul)] font-bold text-[14.5px] shadow-[inset_0_0_0_1.5px_var(--azul-m)]"
+          className="inline-flex items-center justify-center w-full h-[40px] rounded-[10px] bg-[var(--bg)] text-[var(--tx)] font-medium text-[13.5px] border border-[var(--line)] hover:bg-[var(--bg2)]"
         >
           View original itinerary
         </Link>
@@ -281,10 +283,10 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
         onClose={() => setDeleteDialogOpen(false)}
         mode="modal"
         ariaLabel="Confirm delete trip history"
-        header={<h2 className="text-[20px] font-bold">Delete trip history?</h2>}
+        header={<h2 className="text-[18px] font-semibold">Delete trip history?</h2>}
       >
         <div className="space-y-3 pb-2">
-          <p className="text-[14.5px] text-[var(--ink2)]">
+          <p className="text-[14px] text-[var(--mu)]">
             Permanently remove this trip record from your history?
           </p>
           {deleteError ? <Note variant="err">{deleteError}</Note> : null}

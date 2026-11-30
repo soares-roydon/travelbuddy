@@ -93,17 +93,17 @@ export function ReportReviewSheet({
       header={
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-[family-name:var(--f-d)] text-[20px] leading-[1.15] font-bold">
+            <h2 className="text-[17px] leading-[1.2] font-semibold text-[var(--tx)]">
               Report review
             </h2>
             {authorName ? (
-              <p className="text-[12.5px] text-[var(--ink2)] mt-0.5">
+              <p className="text-[12px] text-[var(--mu)] mt-0.5">
                 Review by {authorName}
               </p>
             ) : null}
           </div>
           <IconButton label="Close report dialog" onClick={onClose}>
-            <Icon name="x" size="md" />
+            <Icon name="x" size="sm" />
           </IconButton>
         </div>
       }
@@ -116,7 +116,7 @@ export function ReportReviewSheet({
             <Note variant="info">Sign in to report reviews for moderation.</Note>
             <Link
               href={`/login${loginNext}`}
-              className="h-[50px] w-full rounded-[14px] bg-[var(--azul)] text-white font-bold text-[15px] inline-flex items-center justify-center"
+              className="h-[40px] w-full rounded-[8px] bg-[var(--pri)] text-[var(--prt)] font-medium text-[13px] inline-flex items-center justify-center"
             >
               Sign in
             </Link>
@@ -124,7 +124,7 @@ export function ReportReviewSheet({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
             <fieldset className="space-y-2">
-              <legend className="text-[13px] font-semibold text-[var(--ink2)] mb-1.5">
+              <legend className="text-[12px] font-medium text-[var(--mu)] mb-1.5">
                 Why are you reporting this review?
               </legend>
               {REPORT_REASONS.map((opt) => {
@@ -132,10 +132,10 @@ export function ReportReviewSheet({
                 return (
                   <label
                     key={opt.value}
-                    className={`flex items-start gap-3 p-3 rounded-[14px] border cursor-pointer transition-colors ${
+                    className={`flex items-start gap-3 p-3 rounded-[var(--r)] border cursor-pointer transition-colors ${
                       checked
-                        ? 'border-[var(--azul)] bg-[var(--azul-t)]/45'
-                        : 'border-[var(--line)] bg-white'
+                        ? 'border-[var(--tx)] bg-[var(--bg2)]'
+                        : 'border-[var(--line)] bg-[var(--bg)]'
                     }`}
                   >
                     <input
@@ -144,11 +144,11 @@ export function ReportReviewSheet({
                       value={opt.value}
                       checked={checked}
                       onChange={() => setReason(opt.value)}
-                      className="mt-0.5 accent-[var(--azul)]"
+                      className="mt-0.5 accent-[var(--tx)]"
                     />
                     <div>
-                      <div className="font-bold text-[14px] text-[var(--ink)]">{opt.label}</div>
-                      <div className="text-[12px] text-[var(--ink2)]">{opt.hint}</div>
+                      <div className="font-medium text-[14px] text-[var(--tx)]">{opt.label}</div>
+                      <div className="text-[12px] text-[var(--mu)]">{opt.hint}</div>
                     </div>
                   </label>
                 );
@@ -156,7 +156,7 @@ export function ReportReviewSheet({
             </fieldset>
 
             <label className="block">
-              <span className="block text-[13px] font-semibold text-[var(--ink2)] mb-1.5">
+              <span className="block text-[12px] font-medium text-[var(--mu)] mb-1.5">
                 Additional details (optional)
               </span>
               <textarea
@@ -165,11 +165,11 @@ export function ReportReviewSheet({
                 maxLength={500}
                 rows={3}
                 placeholder="Add helpful context for moderators…"
-                className="w-full rounded-[14px] border-[1.5px] border-[var(--line)] bg-white px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[var(--azul)] focus:shadow-[0_0_0_3px_var(--azul-t)] resize-none"
+                className="w-full rounded-[10px] border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-[14px] text-[var(--tx)] focus:outline-none focus:border-[var(--tx)] resize-none"
               />
             </label>
 
-            <div className="flex gap-2.5 pt-1">
+            <div className="flex gap-2 pt-1">
               <Button variant="alt" onClick={onClose}>
                 Cancel
               </Button>

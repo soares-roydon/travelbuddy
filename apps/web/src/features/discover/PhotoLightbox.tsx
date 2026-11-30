@@ -2,8 +2,9 @@
 
 import type { Photo } from '@travelbuddy/contracts';
 import React from 'react';
-import { Icon } from '@/components/svg/Icon';
+import { Icon, type SceneName } from '@/components/svg/Icon';
 import { Button, IconButton } from '@/components/ui/Button';
+import { PlaceImage } from '@/components/ui/PlaceImage';
 
 export interface PhotoLightboxProps {
   photos: Photo[];
@@ -11,6 +12,7 @@ export interface PhotoLightboxProps {
   open: boolean;
   onClose: () => void;
   onSelectIndex: (index: number) => void;
+  fallbackScene?: SceneName;
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
@@ -25,6 +27,7 @@ export function PhotoLightbox({
   open,
   onClose,
   onSelectIndex,
+  fallbackScene = 'fort',
   hasMore = false,
   loadingMore = false,
   onLoadMore,
@@ -41,7 +44,7 @@ export function PhotoLightbox({
       role="dialog"
       aria-modal="true"
       aria-label="Place photo gallery"
-      className="fixed inset-0 z-50 bg-[#0E1730]/95 text-white flex flex-col justify-between p-4"
+      className="fixed inset-0 z-50 bg-black/95 text-white flex flex-col justify-between p-4"
     >
       <div className="flex items-center justify-between gap-2 max-w-[430px] w-full mx-auto">
         <div className="text-[13px] font-semibold text-white/80 tn">
@@ -59,11 +62,12 @@ export function PhotoLightbox({
 
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center max-w-[430px] w-full mx-auto my-3">
         <div className="relative w-full max-h-[65dvh] rounded-2xl overflow-hidden bg-black/40 flex items-center justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <PlaceImage
             src={current.urls.large}
             alt={current.credit ? `Photo by ${current.credit}` : `Place photo ${safeIndex + 1}`}
+            scene={fallbackScene}
             className="max-h-[65dvh] w-auto max-w-full object-contain"
+            fallbackClassName="w-full aspect-[16/10] !h-auto"
           />
         </div>
         {current.credit ? (
