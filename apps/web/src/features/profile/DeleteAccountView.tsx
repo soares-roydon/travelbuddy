@@ -70,15 +70,17 @@ function DeleteAccountContent() {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
-      <div className="flex items-center gap-[4px] py-[2px] pr-[10px] pl-[6px] min-h-[54px] flex-none">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
+      <div className="flex items-center gap-[4px] py-[4px] pr-[10px] pl-[6px] min-h-[52px] flex-none border-b border-[var(--line)]">
         <IconButton label="Back to profile" onClick={() => router.push('/profile')}>
           <Icon name="back" />
         </IconButton>
-        <h1 className="text-[20px] flex-1 leading-[1.1]">Delete account</h1>
+        <h1 className="text-[18px] font-semibold tracking-[-0.015em] flex-1 leading-[1.1]">
+          Delete account
+        </h1>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pt-[8px] pb-[28px]">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pt-[14px] pb-[28px]">
         <Note variant="err" className="mb-[18px]">
           <div>
             <b>This action is permanent.</b> Deleting <b>@{user.username}</b> removes your
@@ -122,7 +124,7 @@ function DeleteAccountContent() {
             </Note>
           )}
 
-          <label className="flex items-start gap-3 py-2 mb-[18px] cursor-pointer text-[14px] text-[var(--ink)]">
+          <label className="flex items-start gap-3 py-2 mb-[18px] cursor-pointer text-[13.5px] text-[var(--tx)]">
             <input
               type="checkbox"
               checked={acknowledged}
@@ -132,7 +134,7 @@ function DeleteAccountContent() {
                 setFormError(null);
                 setConfirming(false);
               }}
-              className="mt-[2px] w-4 h-4 accent-[var(--lat)]"
+              className="mt-[2px] w-4 h-4 accent-[var(--bad)]"
             />
             <span>I understand my account and all data will be permanently deleted.</span>
           </label>
@@ -141,9 +143,9 @@ function DeleteAccountContent() {
             <div
               role="dialog"
               aria-label="Confirm account deletion"
-              className="rounded-[16px] bg-white p-4 shadow-[0_0_0_1.5px_var(--lat)] space-y-3"
+              className="rounded-[var(--r)] bg-[var(--bg)] p-4 border-[1.5px] border-[var(--bad)] space-y-3"
             >
-              <p className="text-[14px] font-semibold text-[var(--ink)]">
+              <p className="text-[14px] font-semibold text-[var(--tx)]">
                 Are you sure you want to delete your account permanently?
               </p>
               <div className="flex gap-[10px]">

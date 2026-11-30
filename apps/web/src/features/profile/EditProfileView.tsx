@@ -186,12 +186,14 @@ function EditProfileContent() {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
-      <div className="flex items-center gap-[4px] py-[2px] pr-[10px] pl-[6px] min-h-[54px] flex-none">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
+      <div className="flex items-center gap-[4px] py-[4px] pr-[10px] pl-[6px] min-h-[52px] flex-none border-b border-[var(--line)]">
         <IconButton label="Close" onClick={() => router.push('/profile')}>
           <Icon name="x" />
         </IconButton>
-        <h1 className="text-[20px] flex-1 leading-[1.1]">Edit profile</h1>
+        <h1 className="text-[18px] font-semibold tracking-[-0.015em] flex-1 leading-[1.1]">
+          Edit profile
+        </h1>
         <TextButton
           disabled={saving || isUploadingPhoto}
           onClick={() => void handleSave()}
@@ -203,7 +205,7 @@ function EditProfileContent() {
       <form
         onSubmit={(e) => void handleSave(e)}
         noValidate
-        className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pb-[28px]"
+        className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pt-[12px] pb-[28px]"
       >
         <AvatarPicker
           variant="edit"
@@ -278,22 +280,22 @@ function EditProfileContent() {
           Your photo, display name and username show on the reviews you write.
         </Note>
 
-        <div className="mt-[20px] border-t border-[var(--line)]">
+        <div className="mt-[20px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] px-[14px]">
           {user.providers.includes('password') ? (
             <Link
               href="/profile/password"
-              className="flex items-center justify-between py-[14px] border-b border-[var(--line)] text-[15px]"
+              className="flex items-center justify-between py-[12px] border-b border-[var(--line)] text-[14px] text-[var(--tx)]"
             >
               <span>Change password</span>
-              <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+              <Icon name="next" size="sm" className="text-[var(--mu)]" />
             </Link>
           ) : null}
           <Link
             href="/profile/delete"
-            className="flex items-center justify-between py-[14px] text-[15px] text-[var(--lat)]"
+            className="flex items-center justify-between py-[12px] text-[14px] text-[var(--bad)]"
           >
             <span>Delete account</span>
-            <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+            <Icon name="next" size="sm" className="text-[var(--mu)]" />
           </Link>
         </div>
 

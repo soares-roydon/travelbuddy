@@ -4,12 +4,13 @@ import type { Review } from '@travelbuddy/contracts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AzulejoBackdrop, Icon } from '@/components/svg/Icon';
-import { Avatar, Button, Note, useToast } from '@/components/ui';
+import { Icon } from '@/components/svg/Icon';
+import { Avatar, Button, Note, SegmentedControl, useToast } from '@/components/ui';
 import { AuthGuard } from '@/features/auth/AuthGuard';
 import { normalizeApiError } from '@/features/auth/errors';
 import { api, type LiveTripSummary } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { type ThemePreference, useTheme } from '@/lib/theme';
 
 function formatTripDateRange(startedAt: string, endedAt: string | null): string {
   const start = new Date(startedAt);
@@ -74,6 +75,7 @@ function ProfileContent() {
   const [confirmDeleteReviewId, setConfirmDeleteReviewId] = useState<string | null>(null);
   const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   const loadTrips = useCallback(async (signal?: AbortSignal) => {
     setTripsLoading(true);
@@ -203,68 +205,78 @@ function ProfileContent() {
   const hasPasswordProvider = user.providers.includes('password');
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
-      <div className="relative h-[120px] flex-none">
-        <AzulejoBackdrop className="absolute inset-0" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: 'linear-gradient(to bottom, rgba(245,248,252,0.1), var(--salt) 96%)',
-          }}
-        />
-      </div>
+    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-[var(--bg)] text-[var(--tx)]">
+      <div
+        className="relative h-[72px] flex-none"
+        style={{ background: 'linear-gradient(135deg,#0891b2,#2563eb 55%,#9333ea)' }}
+      />
 
-      <div className="px-[20px] -mt-[46px] relative z-[3]">
+      <div className="px-[18px] -mt-[32px] relative z-[3]">
         <div className="flex items-end gap-[12px]">
           <Avatar
             src={user.avatarUrl}
             name={user.displayName}
             size="lg"
-            className="shadow-[0_0_0_4px_var(--salt)]"
+            className="border-[3px] border-[var(--bg)]"
           />
           <Link
             href="/profile/edit"
-            className="ml-auto inline-flex items-center justify-center gap-[6px] h-[40px] px-[10px] rounded-[12px] bg-[var(--paper)] text-[var(--azul)] shadow-[inset_0_0_0_1.5px_var(--azul-m)] font-bold text-[13.5px] whitespace-nowrap hover:bg-[var(--azul-t)]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)]"
+            className="ml-auto inline-flex items-center justify-center gap-[6px] h-[34px] px-[12px] rounded-[9px] bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] font-medium text-[12.5px] whitespace-nowrap hover:bg-[var(--bg2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)]"
           >
             <Icon name="pencil" size="xs" />
             Edit profile
           </Link>
         </div>
 
-        <h1 className="text-[27px] leading-[1.08] font-bold tracking-[-0.028em] mt-[12px]">
+        <h1 className="text-[20px] leading-[1.15] font-semibold tracking-[-0.02em] mt-[10px]">
           {user.displayName}
         </h1>
-        <div className="text-[13px] text-[var(--ink2)]">@{user.username}</div>
+        <div className="text-[13px] text-[var(--mu)]">@{user.username}</div>
 
-        <div className="flex items-center gap-[10px] mt-[18px] mb-[4px]">
-          <div className="flex-1 text-center py-[12px] px-[6px] rounded-[16px] bg-white shadow-[0_0_0_1px_var(--line)]">
-            <b className="block font-[family-name:var(--f-d)] font-bold text-[24px] tracking-[-0.02em] text-[var(--azul-d)] tn">
+        <div className="grid grid-cols-3 gap-[8px] mt-[14px] mb-[4px]">
+          <div className="text-center py-[11px] px-[6px] rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
+            <b className="block font-semibold text-[18px] tracking-[-0.02em] text-[var(--tx)] tn">
               {stats.trips}
             </b>
-            <small className="text-[12px] text-[var(--ink2)]">Trips</small>
+            <small className="text-[11px] text-[var(--mu)]">Trips</small>
           </div>
-          <div className="flex-1 text-center py-[12px] px-[6px] rounded-[16px] bg-white shadow-[0_0_0_1px_var(--line)]">
-            <b className="block font-[family-name:var(--f-d)] font-bold text-[24px] tracking-[-0.02em] text-[var(--azul-d)] tn">
+          <div className="text-center py-[11px] px-[6px] rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
+            <b className="block font-semibold text-[18px] tracking-[-0.02em] text-[var(--tx)] tn">
               {stats.visited}
             </b>
-            <small className="text-[12px] text-[var(--ink2)]">Places visited</small>
+            <small className="text-[11px] text-[var(--mu)]">Places visited</small>
           </div>
-          <div className="flex-1 text-center py-[12px] px-[6px] rounded-[16px] bg-white shadow-[0_0_0_1px_var(--line)]">
-            <b className="block font-[family-name:var(--f-d)] font-bold text-[24px] tracking-[-0.02em] text-[var(--azul-d)] tn">
+          <div className="text-center py-[11px] px-[6px] rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
+            <b className="block font-semibold text-[18px] tracking-[-0.02em] text-[var(--tx)] tn">
               {stats.reviews}
             </b>
-            <small className="text-[12px] text-[var(--ink2)]">Reviews</small>
+            <small className="text-[11px] text-[var(--mu)]">Reviews</small>
           </div>
         </div>
 
-        <h2 className="font-[family-name:var(--f-d)] font-bold text-[16px] mt-[22px] mb-[10px] tracking-[-0.015em]">
+        <div className="mt-[18px]">
+          <h2 className="font-semibold text-[13px] mb-[8px] text-[var(--tx)]">
+            Appearance
+          </h2>
+          <SegmentedControl<ThemePreference>
+            ariaLabel="Theme mode"
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'auto', label: 'Auto' },
+            ]}
+          />
+        </div>
+
+        <h2 className="font-semibold text-[14px] mt-[20px] mb-[8px] tracking-[-0.01em]">
           Trip history
         </h2>
         {tripsLoading ? (
           <div className="space-y-2 py-1" aria-busy="true" aria-label="Loading trip history">
-            <div className="h-[52px] rounded-xl bg-white/70 animate-pulse" />
-            <div className="h-[52px] rounded-xl bg-white/70 animate-pulse" />
+            <div className="h-[52px] rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
+            <div className="h-[52px] rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
           </div>
         ) : tripsError ? (
           <Note variant="err" className="mb-2">
@@ -273,21 +285,21 @@ function ProfileContent() {
               <button
                 type="button"
                 onClick={() => void loadTrips()}
-                className="font-bold underline shrink-0"
+                className="font-semibold underline shrink-0"
               >
                 Retry
               </button>
             </div>
           </Note>
         ) : trips.length === 0 ? (
-          <div className="py-[14px] border-b border-[var(--line)] text-[13.5px] text-[var(--ink2)] flex items-center justify-between gap-3">
+          <div className="px-[14px] py-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] text-[13px] text-[var(--mu)] flex items-center justify-between gap-3">
             <span>No trips recorded yet.</span>
-            <Link href="/plan" className="font-bold text-[var(--azul)] hover:underline shrink-0">
+            <Link href="/plan" className="font-semibold text-[var(--tx)] underline shrink-0">
               Plan a trip
             </Link>
           </div>
         ) : (
-          <div>
+          <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] px-[14px]">
             {trips.map((trip) => {
               const title = itineraryTitles[trip.itineraryId] ?? `Day ${trip.dayNo} trip`;
               const href = trip.status === 'active' ? `/trips/${trip.id}/live` : `/trips/${trip.id}`;
@@ -295,26 +307,26 @@ function ProfileContent() {
                 <Link
                   key={trip.id}
                   href={href}
-                  className="flex items-center justify-between py-[14px] border-b border-[var(--line)] last:border-b-0 text-[15px] hover:bg-white/50 rounded-lg px-1 -mx-1"
+                  className="flex items-center justify-between py-[12px] border-b border-[var(--line)] last:border-b-0 text-[14px] hover:opacity-80"
                 >
                   <span>
-                    <b className="font-bold">{title}</b>
+                    <b className="font-semibold text-[var(--tx)]">{title}</b>
                     {trip.status === 'active' ? (
-                      <span className="ml-2 inline-block px-2 py-[1px] rounded-md text-[11px] font-bold bg-[var(--mango-t)] text-[var(--mango-d)]">
+                      <span className="ml-2 inline-block px-2 py-[1px] rounded-full text-[11px] font-medium bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)]">
                         Live
                       </span>
                     ) : null}
-                    <div className="text-[12px] text-[var(--ink2)] tn mt-[1px]">
+                    <div className="text-[12px] text-[var(--mu)] tn mt-[1px]">
                       {formatTripDateRange(trip.startedAt, trip.endedAt)} · {trip.visitedCount} of{' '}
                       {trip.stopCount} visited
                     </div>
                   </span>
-                  <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+                  <Icon name="next" size="sm" className="text-[var(--mu)]" />
                 </Link>
               );
             })}
             {tripsNextCursor ? (
-              <div className="pt-2 pb-1">
+              <div className="pt-1 pb-3">
                 <Button
                   variant="alt"
                   size="sm"
@@ -328,12 +340,12 @@ function ProfileContent() {
           </div>
         )}
 
-        <h2 className="font-[family-name:var(--f-d)] font-bold text-[16px] mt-[22px] mb-[10px] tracking-[-0.015em]">
+        <h2 className="font-semibold text-[14px] mt-[20px] mb-[8px] tracking-[-0.01em]">
           Your reviews
         </h2>
         {reviewsLoading ? (
           <div className="space-y-2 py-1" aria-busy="true" aria-label="Loading your reviews">
-            <div className="h-[52px] rounded-xl bg-white/70 animate-pulse" />
+            <div className="h-[52px] rounded-[var(--r)] bg-[var(--bg2)] border border-[var(--line)] animate-pulse" />
           </div>
         ) : reviewsError ? (
           <Note variant="err" className="mb-2">
@@ -342,51 +354,51 @@ function ProfileContent() {
               <button
                 type="button"
                 onClick={() => void loadReviews()}
-                className="font-bold underline shrink-0"
+                className="font-semibold underline shrink-0"
               >
                 Retry
               </button>
             </div>
           </Note>
         ) : reviews.length === 0 ? (
-          <div className="py-[14px] border-b border-[var(--line)] text-[13.5px] text-[var(--ink2)] flex items-center justify-between gap-3">
+          <div className="px-[14px] py-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] text-[13px] text-[var(--mu)] flex items-center justify-between gap-3">
             <span>You haven&apos;t written any reviews yet.</span>
-            <Link href="/explore" className="font-bold text-[var(--azul)] hover:underline shrink-0">
+            <Link href="/explore" className="font-semibold text-[var(--tx)] underline shrink-0">
               Explore Goa
             </Link>
           </div>
         ) : (
-          <div>
+          <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] px-[14px]">
             {reviews.map((review) => {
               const isConfirming = confirmDeleteReviewId === review.id;
               const isDeleting = deletingReviewId === review.id;
               return (
                 <div
                   key={review.id}
-                  className="py-[14px] border-b border-[var(--line)] last:border-b-0"
+                  className="py-[12px] border-b border-[var(--line)] last:border-b-0"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Link
                       href={`/places/${review.placeId}`}
-                      className="flex-1 min-w-0 flex items-center justify-between gap-2 text-[15px]"
+                      className="flex-1 min-w-0 flex items-center justify-between gap-2 text-[14px]"
                     >
                       <span className="min-w-0">
-                        <b className="font-bold block truncate">
+                        <b className="font-semibold block truncate text-[var(--tx)]">
                           {review.body ? review.body : 'Rated place'}
                         </b>
-                        <div className="text-[12px] text-[var(--ink2)] mt-[1px]">
+                        <div className="text-[12px] text-[var(--mu)] mt-[1px]">
                           {review.rating} {review.rating === 1 ? 'star' : 'stars'} ·{' '}
                           {formatReviewDate(review.createdAt)}
                         </div>
                       </span>
-                      <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+                      <Icon name="next" size="sm" className="text-[var(--mu)]" />
                     </Link>
                   </div>
 
-                  <div className="flex items-center gap-4 mt-2 text-[12.5px] font-semibold">
+                  <div className="flex items-center gap-4 mt-2 text-[12px] font-medium">
                     <Link
                       href={`/places/${review.placeId}/review`}
-                      className="text-[var(--azul)] hover:underline"
+                      className="text-[var(--tx)] underline"
                     >
                       Edit review
                     </Link>
@@ -394,18 +406,18 @@ function ProfileContent() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteReviewId(review.id)}
-                        className="text-[var(--lat)] hover:underline"
+                        className="text-[var(--bad)] hover:underline"
                       >
                         Delete review
                       </button>
                     ) : (
                       <span className="inline-flex items-center gap-2">
-                        <span className="text-[var(--ink2)]">Delete?</span>
+                        <span className="text-[var(--mu)]">Delete?</span>
                         <button
                           type="button"
                           disabled={isDeleting}
                           onClick={() => void handleDeleteReview(review.id)}
-                          className="text-[var(--lat)] font-bold underline disabled:opacity-50"
+                          className="text-[var(--bad)] font-semibold underline disabled:opacity-50"
                         >
                           {isDeleting ? 'Deleting…' : 'Confirm'}
                         </button>
@@ -413,7 +425,7 @@ function ProfileContent() {
                           type="button"
                           disabled={isDeleting}
                           onClick={() => setConfirmDeleteReviewId(null)}
-                          className="text-[var(--ink2)] underline disabled:opacity-50"
+                          className="text-[var(--mu)] underline disabled:opacity-50"
                         >
                           Cancel
                         </button>
@@ -424,7 +436,7 @@ function ProfileContent() {
               );
             })}
             {reviewsNextCursor ? (
-              <div className="pt-2 pb-1">
+              <div className="pt-1 pb-3">
                 <Button
                   variant="alt"
                   size="sm"
@@ -443,45 +455,45 @@ function ProfileContent() {
           history keeps visit times, not places you walked.
         </Note>
 
-        <div className="mt-[8px]">
+        <div className="mt-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] px-[14px]">
           {hasPasswordProvider ? (
             <Link
               href="/profile/password"
-              className="flex items-center justify-between py-[14px] border-b border-[var(--line)] text-[15px] text-[var(--ink)]"
+              className="flex items-center justify-between py-[12px] border-b border-[var(--line)] text-[14px] text-[var(--tx)]"
             >
-              <span className="flex items-center gap-[12px]">
-                <Icon name="lock" size="sm" className="text-[var(--ink2)]" />
+              <span className="flex items-center gap-[10px]">
+                <Icon name="lock" size="sm" className="text-[var(--mu)]" />
                 Change password
               </span>
-              <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+              <Icon name="next" size="sm" className="text-[var(--mu)]" />
             </Link>
           ) : null}
 
           <Link
             href="/profile/delete"
-            className="flex items-center justify-between py-[14px] border-b border-[var(--line)] text-[15px] text-[var(--lat)]"
+            className="flex items-center justify-between py-[12px] border-b border-[var(--line)] text-[14px] text-[var(--bad)]"
           >
-            <span className="flex items-center gap-[12px]">
+            <span className="flex items-center gap-[10px]">
               <Icon name="trash" size="sm" />
               Delete account
             </span>
-            <Icon name="next" size="sm" className="text-[var(--ink3)]" />
+            <Icon name="next" size="sm" className="text-[var(--mu)]" />
           </Link>
 
           <button
             type="button"
             disabled={signingOut}
             onClick={() => void handleSignOut()}
-            className="w-full flex items-center justify-between py-[14px] text-[15px] text-[var(--lat)] disabled:opacity-50"
+            className="w-full flex items-center justify-between py-[12px] text-[14px] text-[var(--bad)] disabled:opacity-50"
           >
-            <span className="flex items-center gap-[12px]">
+            <span className="flex items-center gap-[10px]">
               <Icon name="out" size="sm" />
               {signingOut ? 'Signing out…' : 'Sign out'}
             </span>
           </button>
         </div>
 
-        <div className="h-[20px]" />
+        <div className="h-[24px]" />
       </div>
     </div>
   );

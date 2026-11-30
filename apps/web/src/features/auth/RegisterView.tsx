@@ -198,46 +198,65 @@ export function RegisterView() {
   const loginHref = rawNext ? `/login?next=${encodeURIComponent(nextPath)}` : '/login';
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
-      <div className="flex items-center gap-[4px] py-[2px] pr-[10px] pl-[6px] min-h-[54px] flex-none">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg2)] text-[var(--tx)]">
+      <div className="flex items-center justify-between py-[6px] px-[8px] min-h-[48px] flex-none bg-[var(--bg)] border-b border-[var(--line)]">
         <IconButton
           label="Back to sign in"
           onClick={() => router.push(loginHref)}
         >
           <Icon name="back" />
         </IconButton>
-        <h1 className="text-[20px] flex-1 leading-[1.1]">Create your account</h1>
+        <span className="text-[14px] font-medium text-[var(--mu)]">Sign up</span>
+        <span className="w-[36px]" aria-hidden="true" />
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pb-[30px]">
-        <AvatarPicker
-          variant="register"
-          name={displayName || username || 'Traveler'}
-          previewUrl={previewUrl}
-          stage={uploadStage}
-          error={avatarError}
-          disabled={submitting}
-          hasPhoto={Boolean(selectedFile)}
-          onSelectFile={handleSelectAvatar}
-          onRemove={handleRemoveAvatar}
-        />
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pt-[18px] pb-[30px]">
+        <div className="max-w-[400px] mx-auto">
+          <div className="flex flex-col items-center text-center mb-[18px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/favicon.svg"
+              alt=""
+              aria-hidden="true"
+              className="w-[58px] h-[58px] rounded-[14px] border border-[var(--line)] shadow-sm bg-white mb-[12px]"
+            />
+            <h1 className="text-[20px] font-semibold tracking-[-0.02em] leading-[1.2]">
+              Create your account
+            </h1>
+            <p className="text-[13px] text-[var(--mu)] mt-[3px]">
+              Save itineraries, track live trips, and review Goa places.
+            </p>
+          </div>
 
-        {accountCreated && avatarError ? (
-          <Note variant="warn" className="mb-[14px]">
-            <div>
-              <strong>Your account is ready!</strong> Your photo could not be uploaded. You can
-              choose another photo above or continue without one.
-            </div>
-          </Note>
-        ) : null}
+          <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] p-[16px]">
+            <AvatarPicker
+              variant="register"
+              name={displayName || username || 'Traveler'}
+              previewUrl={previewUrl}
+              stage={uploadStage}
+              error={avatarError}
+              disabled={submitting}
+              hasPhoto={Boolean(selectedFile)}
+              onSelectFile={handleSelectAvatar}
+              onRemove={handleRemoveAvatar}
+            />
 
-        {formError ? (
-          <Note variant="err" className="mb-[14px]">
-            {formError}
-          </Note>
-        ) : null}
+            {accountCreated && avatarError ? (
+              <Note variant="warn" className="mb-[14px]">
+                <div>
+                  <strong>Your account is ready!</strong> Your photo could not be uploaded. You can
+                  choose another photo above or continue without one.
+                </div>
+              </Note>
+            ) : null}
 
-        <form onSubmit={handleSubmit} noValidate>
+            {formError ? (
+              <Note variant="err" className="mb-[14px]">
+                {formError}
+              </Note>
+            ) : null}
+
+            <form onSubmit={handleSubmit} noValidate>
           <FormField
             label="Display name"
             htmlFor="register-display-name"
@@ -333,40 +352,44 @@ export function RegisterView() {
               </Button>
             </div>
           ) : (
-            <Button type="submit" loading={submitting} className="mt-[8px]">
-              {submitting ? 'Creating account…' : 'Create account'}
-            </Button>
-          )}
-        </form>
+              <Button type="submit" loading={submitting} className="mt-[8px]">
+                {submitting ? 'Creating account…' : 'Create account'}
+              </Button>
+            )}
+          </form>
 
-        {!accountCreated ? (
-          <>
-            <div className="flex items-center gap-[12px] text-[var(--ink3)] text-[13px] my-[16px] before:content-[''] before:flex-1 before:h-px before:bg-[var(--line)] after:content-[''] after:flex-1 after:h-px after:bg-[var(--line)]">
-              or
-            </div>
+          {!accountCreated ? (
+            <>
+              <div className="flex items-center gap-[12px] text-[var(--mu)] text-[12px] my-[14px] before:content-[''] before:flex-1 before:h-px before:bg-[var(--line)] after:content-[''] after:flex-1 after:h-px after:bg-[var(--line)]">
+                or
+              </div>
 
-            <GoogleSignInButton
-              label="Sign up with Google"
-              disabled={submitting}
-              onSuccess={(auth) => {
-                setSession(auth);
-                router.replace(nextPath);
-              }}
-              onError={(msg) => setFormError(msg)}
-            />
+              <GoogleSignInButton
+                label="Sign up with Google"
+                disabled={submitting}
+                onSuccess={(auth) => {
+                  setSession(auth);
+                  router.replace(nextPath);
+                }}
+                onError={(msg) => setFormError(msg)}
+              />
 
-            <p className="text-[12px] text-[var(--ink2)] text-center mt-[12px] mb-[14px]">
-              With Google we pick a username for you. You can change it later.
-            </p>
+              <p className="text-[12px] text-[var(--mu)] text-center mt-[10px]">
+                With Google we pick a username for you. You can change it later.
+              </p>
+            </>
+          ) : null}
+          </div>
 
-            <p className="text-[13px] text-[var(--ink2)] text-center mb-[16px]">
+          {!accountCreated ? (
+            <p className="text-[13px] text-[var(--mu)] text-center mt-[16px] mb-[8px]">
               Already have an account?{' '}
-              <Link href={loginHref} className="font-bold text-[var(--azul)] hover:underline">
+              <Link href={loginHref} className="font-semibold text-[var(--tx)] underline">
                 Sign in
               </Link>
             </p>
-          </>
-        ) : null}
+          ) : null}
+        </div>
       </div>
     </div>
   );

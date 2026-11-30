@@ -40,14 +40,14 @@ export function UsernameField({
     <div className="block mb-[14px]">
       <label
         htmlFor={id}
-        className="block font-semibold text-[13px] text-[var(--ink2)] mb-[6px]"
+        className="block font-medium text-[12px] text-[var(--mu)] mb-[6px]"
       >
         Username
       </label>
       <div className="relative">
         <span
           aria-hidden="true"
-          className="absolute left-[14px] top-0 h-[52px] grid place-items-center text-[var(--ink3)] font-medium text-[16px] pointer-events-none"
+          className="absolute left-[12px] top-0 h-[42px] grid place-items-center text-[var(--mu)] font-medium text-[14px] pointer-events-none"
         >
           @
         </span>
@@ -73,14 +73,14 @@ export function UsernameField({
         {hasError ? (
           <span
             aria-hidden="true"
-            className="absolute right-[12px] top-0 h-[52px] grid place-items-center text-[var(--lat)] pointer-events-none"
+            className="absolute right-[12px] top-0 h-[42px] grid place-items-center text-[var(--bad)] pointer-events-none"
           >
             <Icon name="x" />
           </span>
         ) : isValidFormat ? (
           <span
             aria-hidden="true"
-            className="absolute right-[12px] top-0 h-[52px] grid place-items-center text-[var(--palm)] pointer-events-none"
+            className="absolute right-[12px] top-0 h-[42px] grid place-items-center text-[var(--ok)] pointer-events-none"
           >
             <Icon name="check" />
           </span>
@@ -91,7 +91,7 @@ export function UsernameField({
         <div
           id={`${id}-help`}
           role="alert"
-          className="flex gap-[6px] items-start text-[12.5px] mt-[6px] leading-[1.35] text-[var(--lat)]"
+          className="flex gap-[6px] items-start text-[12px] mt-[6px] leading-[1.35] text-[var(--bad)]"
         >
           <Icon name="info" size="xs" className="mt-[2px]" />
           <span>{activeError}</span>
@@ -99,14 +99,14 @@ export function UsernameField({
       ) : isValidFormat && showFormatHint ? (
         <div
           id={`${id}-help`}
-          className="flex gap-[6px] items-start text-[12.5px] mt-[6px] leading-[1.35] text-[var(--palm)]"
+          className="flex gap-[6px] items-start text-[12px] mt-[6px] leading-[1.35] text-[var(--ok)]"
         >
           <span>@{value} looks good. Letters, numbers and underscores only.</span>
         </div>
       ) : (
         <div
           id={`${id}-help`}
-          className="flex gap-[6px] items-start text-[12.5px] mt-[6px] leading-[1.35] text-[var(--ink2)]"
+          className="flex gap-[6px] items-start text-[12px] mt-[6px] leading-[1.35] text-[var(--mu)]"
         >
           <span>3–30 lowercase letters, numbers, or underscores.</span>
         </div>

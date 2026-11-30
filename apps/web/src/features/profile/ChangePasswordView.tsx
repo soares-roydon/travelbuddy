@@ -76,15 +76,17 @@ function ChangePasswordContent() {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
-      <div className="flex items-center gap-[4px] py-[2px] pr-[10px] pl-[6px] min-h-[54px] flex-none">
+    <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
+      <div className="flex items-center gap-[4px] py-[4px] pr-[10px] pl-[6px] min-h-[52px] flex-none border-b border-[var(--line)]">
         <IconButton label="Back to profile" onClick={() => router.push('/profile')}>
           <Icon name="back" />
         </IconButton>
-        <h1 className="text-[20px] flex-1 leading-[1.1]">Change password</h1>
+        <h1 className="text-[18px] font-semibold tracking-[-0.015em] flex-1 leading-[1.1]">
+          Change password
+        </h1>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pt-[8px] pb-[28px]">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pt-[14px] pb-[28px]">
         {!hasPassword ? (
           <div className="space-y-4">
             <Note variant="info">

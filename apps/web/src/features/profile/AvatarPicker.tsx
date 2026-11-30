@@ -90,26 +90,28 @@ export function AvatarPicker({
         {fileInput}
         <div className="flex items-center gap-[12px] my-[6px]">
           <div className="relative flex-none">
-            <Avatar
-              src={previewUrl}
-              name={name || 'Traveler'}
-              className="!w-[76px] !h-[76px] !text-[28px]"
-            />
+            <div onClick={triggerPick} className="cursor-pointer">
+              <Avatar
+                src={previewUrl}
+                name={name || 'Traveler'}
+                className="!w-[76px] !h-[76px] !text-[28px]"
+              />
+            </div>
             <button
               type="button"
               onClick={triggerPick}
               disabled={disabled || isBusy}
               aria-label={hasPhoto ? 'Change profile photo' : 'Upload profile photo'}
-              className="absolute right-[-2px] bottom-[-2px] w-[28px] h-[28px] rounded-full bg-[var(--azul)] text-white grid place-items-center shadow-[0_0_0_2px_#fff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)] disabled:opacity-50"
+              className="absolute right-[-2px] bottom-[-2px] w-[28px] h-[28px] rounded-full bg-[var(--pri)] text-[var(--prt)] grid place-items-center shadow-[0_0_0_2px_var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)] disabled:opacity-50"
             >
               <Icon name="camera" size="xs" />
             </button>
           </div>
           <div className="flex-1 min-w-0">
-            <div className="font-[family-name:var(--f-d)] font-bold text-[16px] leading-[1.2] tracking-[-0.015em]">
+            <div className="font-semibold text-[15px] leading-[1.2] tracking-[-0.015em] text-[var(--tx)]">
               Profile photo
             </div>
-            <p className="text-[12px] text-[var(--ink2)] mt-[2px]">
+            <p className="text-[12px] text-[var(--mu)] mt-[2px]">
               Optional. JPEG, PNG or WebP, up to 5 MB.
             </p>
             <div className="flex items-center gap-2 mt-1">
@@ -117,7 +119,7 @@ export function AvatarPicker({
                 type="button"
                 onClick={triggerPick}
                 disabled={disabled || isBusy}
-                className="text-[12.5px] font-bold text-[var(--azul)] hover:underline disabled:opacity-50"
+                className="text-[12.5px] font-medium text-[var(--tx)] underline disabled:opacity-50"
               >
                 {hasPhoto ? 'Change photo' : 'Choose photo'}
               </button>
@@ -126,7 +128,7 @@ export function AvatarPicker({
                   type="button"
                   onClick={onRemove}
                   disabled={disabled || isBusy}
-                  className="text-[12.5px] font-bold text-[var(--lat)] hover:underline disabled:opacity-50"
+                  className="text-[12.5px] font-medium text-[var(--bad)] hover:underline disabled:opacity-50"
                 >
                   Remove
                 </button>
@@ -159,7 +161,7 @@ export function AvatarPicker({
           onClick={triggerPick}
           disabled={disabled || isBusy}
           aria-label="Change profile photo"
-          className="absolute right-[-2px] bottom-[-2px] w-[34px] h-[34px] rounded-full bg-[var(--azul)] text-white grid place-items-center shadow-[0_0_0_3px_var(--salt)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mango)] disabled:opacity-50"
+          className="absolute right-[-2px] bottom-[-2px] w-[32px] h-[32px] rounded-full bg-[var(--pri)] text-[var(--prt)] grid place-items-center shadow-[0_0_0_3px_var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)] disabled:opacity-50"
         >
           <Icon name="camera" size="sm" />
         </button>
@@ -176,7 +178,7 @@ export function AvatarPicker({
         ) : null}
       </div>
 
-      <p className="text-[12px] text-[var(--ink2)]">
+      <p className="text-[12px] text-[var(--mu)]">
         JPEG, PNG or WebP, up to 5 MB. Location details are removed.
       </p>
 

@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { AzulejoBackdrop, Icon } from '@/components/svg/Icon';
 import { Button, Note } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -76,103 +75,95 @@ export function LoginView() {
     : '/register';
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
-      <div className="relative h-[276px] flex-none">
-        <AzulejoBackdrop className="absolute inset-0" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[120px] pointer-events-none"
-          style={{
-            background: 'linear-gradient(to bottom, rgba(245,248,252,0), var(--salt) 88%)',
-          }}
-        />
-        <div className="absolute left-[20px] bottom-[6px] z-[2] flex items-center gap-[12px]">
-          <span className="w-[48px] h-[48px] rounded-[14px] bg-[var(--azul)] text-white grid place-items-center shadow-[inset_0_0_0_2px_var(--azul),inset_0_0_0_3.5px_var(--azul-m)]">
-            <Icon name="compass" size="lg" />
-          </span>
-          <b className="font-[family-name:var(--f-d)] font-bold text-[34px] leading-none tracking-[-0.035em] text-[var(--azul-d)]">
-            TravelBuddy
-          </b>
-        </div>
-      </div>
-
-      <div className="px-[20px] pt-[6px] pb-[28px]">
-        <h1 className="text-[27px] leading-[1.08] font-bold tracking-[-0.028em]">
-          Welcome back
-        </h1>
-        <p className="text-[15px] leading-[1.45] text-[var(--ink2)] mt-[6px] mb-[20px]">
-          Sign in to plan around what you love in Goa.
-        </p>
-
-        {sessionExpired && !formError ? (
-          <Note variant="info" className="mb-[16px]">
-            Your session expired. Sign in again to continue.
-          </Note>
-        ) : null}
-
-        {formError ? (
-          <Note variant="err" className="mb-[16px]">
-            {formError}
-          </Note>
-        ) : null}
-
-        <form onSubmit={handleSubmit} noValidate>
-          <FormField label="Email" htmlFor="login-email" error={fieldErrors.email}>
-            <input
-              id="login-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              disabled={submitting}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setFieldErrors((prev) => ({ ...prev, email: '' }));
-              }}
-              aria-invalid={Boolean(fieldErrors.email)}
-              className={getInputClassName({ invalid: Boolean(fieldErrors.email) })}
-            />
-          </FormField>
-
-          <FormField label="Password" htmlFor="login-password" error={fieldErrors.password}>
-            <input
-              id="login-password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              disabled={submitting}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setFieldErrors((prev) => ({ ...prev, password: '' }));
-              }}
-              aria-invalid={Boolean(fieldErrors.password)}
-              className={getInputClassName({ invalid: Boolean(fieldErrors.password) })}
-            />
-          </FormField>
-
-          <Button type="submit" loading={submitting} className="mt-[6px]">
-            {submitting ? 'Signing in…' : 'Sign in'}
-          </Button>
-        </form>
-
-        <div className="flex items-center gap-[12px] text-[var(--ink3)] text-[13px] my-[16px] before:content-[''] before:flex-1 before:h-px before:bg-[var(--line)] after:content-[''] after:flex-1 after:h-px after:bg-[var(--line)]">
-          or
+    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-[var(--bg2)] text-[var(--tx)]">
+      <div className="px-[20px] pt-[36px] pb-[28px] max-w-[400px] mx-auto">
+        <div className="flex flex-col items-center text-center mb-[22px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/favicon.svg"
+            alt=""
+            aria-hidden="true"
+            className="w-[68px] h-[68px] rounded-[16px] border border-[var(--line)] shadow-sm bg-white mb-[14px]"
+          />
+          <h1 className="text-[22px] leading-[1.2] font-semibold tracking-[-0.02em]">
+            Welcome back
+          </h1>
+          <p className="text-[13.5px] leading-[1.45] text-[var(--mu)] mt-[4px]">
+            Sign in to plan around what you love in Goa.
+          </p>
         </div>
 
-        <GoogleSignInButton
-          label="Continue with Google"
-          disabled={submitting}
-          onSuccess={(auth) => {
-            setSession(auth);
-            router.replace(nextPath);
-          }}
-          onError={(msg) => setFormError(msg)}
-        />
+        <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] p-[16px]">
+          {sessionExpired && !formError ? (
+            <Note variant="info" className="mb-[14px]">
+              Your session expired. Sign in again to continue.
+            </Note>
+          ) : null}
 
-        <p className="text-[13px] text-[var(--ink2)] text-center mt-[18px] mb-[28px]">
+          {formError ? (
+            <Note variant="err" className="mb-[14px]">
+              {formError}
+            </Note>
+          ) : null}
+
+          <form onSubmit={handleSubmit} noValidate>
+            <FormField label="Email" htmlFor="login-email" error={fieldErrors.email}>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                disabled={submitting}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, email: '' }));
+                }}
+                aria-invalid={Boolean(fieldErrors.email)}
+                className={getInputClassName({ invalid: Boolean(fieldErrors.email) })}
+              />
+            </FormField>
+
+            <FormField label="Password" htmlFor="login-password" error={fieldErrors.password}>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                disabled={submitting}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, password: '' }));
+                }}
+                aria-invalid={Boolean(fieldErrors.password)}
+                className={getInputClassName({ invalid: Boolean(fieldErrors.password) })}
+              />
+            </FormField>
+
+            <Button type="submit" loading={submitting} className="mt-[6px]">
+              {submitting ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </form>
+
+          <div className="flex items-center gap-[12px] text-[var(--mu)] text-[12px] my-[14px] before:content-[''] before:flex-1 before:h-px before:bg-[var(--line)] after:content-[''] after:flex-1 after:h-px after:bg-[var(--line)]">
+            or
+          </div>
+
+          <GoogleSignInButton
+            label="Continue with Google"
+            disabled={submitting}
+            onSuccess={(auth) => {
+              setSession(auth);
+              router.replace(nextPath);
+            }}
+            onError={(msg) => setFormError(msg)}
+          />
+        </div>
+
+        <p className="text-[13px] text-[var(--mu)] text-center mt-[18px] mb-[16px]">
           New here?{' '}
-          <Link href={registerHref} className="font-bold text-[var(--azul)] hover:underline">
+          <Link href={registerHref} className="font-semibold text-[var(--tx)] underline">
             Create an account
           </Link>
         </p>

@@ -26,18 +26,18 @@ export function FormField({
     <div className={`block mb-[14px] ${className}`.trim()}>
       <label
         htmlFor={htmlFor}
-        className="block font-semibold text-[13px] text-[var(--ink2)] mb-[6px]"
+        className="block font-medium text-[12px] text-[var(--mu)] mb-[6px]"
       >
         {label}
       </label>
       {children}
       {error ? (
-        <div role="alert" className="flex gap-[6px] items-start text-[12.5px] mt-[6px] leading-[1.35] text-[var(--lat)]">
+        <div role="alert" className="flex gap-[6px] items-start text-[12px] mt-[6px] leading-[1.35] text-[var(--bad)]">
           <Icon name="info" size="xs" className="mt-[2px]" />
           <span>{error}</span>
         </div>
       ) : hint ? (
-        <div className="flex gap-[6px] items-start text-[12.5px] mt-[6px] leading-[1.35] text-[var(--ink2)]">
+        <div className="flex gap-[6px] items-start text-[12px] mt-[6px] leading-[1.35] text-[var(--mu)]">
           <span>{hint}</span>
         </div>
       ) : null}
@@ -53,12 +53,12 @@ export function getInputClassName(options?: {
 }): string {
   const { invalid = false, readOnly = false, withPrefix = false, withTrailing = false } = options ?? {};
   const stateClasses = invalid
-    ? 'border-[var(--lat)] shadow-[0_0_0_3px_var(--lat-t)] bg-white text-[var(--ink)]'
+    ? 'border-[var(--bad)] bg-[var(--bg)] text-[var(--tx)]'
     : readOnly
-      ? 'border-[var(--line)] bg-[#EEF2F8] text-[var(--ink2)]'
-      : 'border-[var(--line)] bg-white text-[var(--ink)] focus:outline-none focus:border-[var(--azul)] focus:shadow-[0_0_0_3px_var(--azul-t)]';
+      ? 'border-[var(--line)] bg-[var(--bg2)] text-[var(--mu)]'
+      : 'border-[var(--line)] bg-[var(--bg)] text-[var(--tx)] focus:outline-none focus:border-[var(--tx)]';
 
-  return `w-full h-[52px] rounded-[14px] border-[1.5px] text-[16px] font-medium ${
-    withPrefix ? 'pl-[30px]' : 'pl-[14px]'
-  } ${withTrailing ? 'pr-[42px]' : 'pr-[14px]'} ${stateClasses}`.trim();
+  return `w-full h-[42px] rounded-[8px] border text-[14px] ${
+    withPrefix ? 'pl-[30px]' : 'pl-[12px]'
+  } ${withTrailing ? 'pr-[42px]' : 'pr-[12px]'} ${stateClasses}`.trim();
 }
