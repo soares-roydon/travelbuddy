@@ -385,6 +385,111 @@ describe('Auth routes: /login & /register (FR-001..003, FR-104, FR-105, NFR-005,
       expect(mockReplace).toHaveBeenCalledWith('/explore');
     });
   });
+
+  it('uses GIS renderButton on /register when NEXT_PUBLIC_GOOGLE_CLIENT_ID is set (FR-003)', async () => {
+    const user = userEvent.setup();
+    const prevClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID = 'test-google-client-id.apps.googleusercontent.com';
+
+    const promptMock = vi.fn();
+    const renderButtonMock = vi.fn((parent: HTMLElement) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Sign up with Google (GIS)';
+      btn.addEventListener('click', () => {
+        window.__testGoogleCallback?.({ credential: 'gis-rendered-id-token' });
+      });
+      parent.appendChild(btn);
+    });
+
+    window.google = {
+      accounts: {
+        id: {
+          initialize: ({ callback, client_id }) => {
+            expect(client_id).toBe('test-google-client-id.apps.googleusercontent.com');
+            window.__testGoogleCallback = callback;
+          },
+          prompt: promptMock,
+          renderButton: renderButtonMock,
+        },
+      },
+    };
+
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === '/v1/auth/refresh') {
+        return new Response(null, { status: 401 });
+      }
+      if (url === '/v1/auth/google') {
+        expect(JSON.parse(String(init?.body))).toEqual({ idToken: 'gis-rendered-id-token' });
+        return new Response(
+          JSON.stringify({
+            user: { ...MOCK_USER, providers: ['google'], username: 'roydon_gis' },
+            accessToken: 'jwt-google-rendered',
+            expiresInS: 900,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      throw new Error(`Unexpected fetch: ${url}`);
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    try {
+      renderWithProviders(<RegisterPage />);
+
+      await waitFor(() => {
+        expect(renderButtonMock).toHaveBeenCalledTimes(1);
+      });
+      expect(screen.getByRole('button', { name: 'Sign up with Google' })).toBeInTheDocument();
+      const gisButton = screen.getByText('Sign up with Google (GIS)');
+      await user.click(gisButton);
+
+      await waitFor(() => {
+        expect(mockReplace).toHaveBeenCalledWith('/explore');
+      });
+      expect(promptMock).not.toHaveBeenCalled();
+      expect(getAccessToken()).toBe('jwt-google-rendered');
+    } finally {
+      if (prevClientId === undefined) {
+        delete process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+      } else {
+        process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID = prevClientId;
+      }
+    }
+  });
+
+  it('surfaces actionable error reasons when GIS prompt fallback is suppressed or unauthorized (FR-003)', async () => {
+    const user = userEvent.setup();
+    window.google = {
+      accounts: {
+        id: {
+          initialize: () => undefined,
+          prompt: (listener) => {
+            listener?.({
+              isNotDisplayed: () => true,
+              getNotDisplayedReason: () => 'unregistered_origin',
+            });
+          },
+        },
+      },
+    };
+
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      if (String(input) === '/v1/auth/refresh') {
+        return new Response(null, { status: 401 });
+      }
+      throw new Error(`Unexpected fetch: ${String(input)}`);
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    renderWithProviders(<RegisterPage />);
+
+    await user.click(screen.getByRole('button', { name: /Sign up with Google/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Google sign-in is not authorized for this origin',
+    );
+  });
 });
 
 declare global {
