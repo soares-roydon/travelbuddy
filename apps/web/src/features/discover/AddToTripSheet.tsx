@@ -267,8 +267,8 @@ export function AddToTripSheet({
                       onClick={() => setSelectedDayNo(day.dayNo)}
                       className={`w-full text-left px-3.5 py-2.5 rounded-[var(--r)] border transition-colors flex items-center justify-between gap-3 ${
                         active
-                          ? 'border-[var(--tx)] bg-[var(--bg2)]'
-                          : 'border-[var(--line)] bg-[var(--bg)]'
+                          ? 'border-[var(--pri)] bg-[var(--pri-s)]'
+                          : 'border-[var(--line)] bg-[var(--surf)]'
                       } disabled:opacity-40 disabled:cursor-not-allowed`}
                     >
                       <div>
@@ -329,7 +329,7 @@ export function AddToTripSheet({
                 key={item.id}
                 type="button"
                 onClick={() => void handleSelectItinerary(item.id)}
-                className="w-full text-left px-3.5 py-3 rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--bg2)] transition-colors flex items-center justify-between gap-3"
+                className="w-full text-left px-3.5 py-3 rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)] hover:bg-[var(--sub)] transition-colors flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <div className="font-medium text-[14px] text-[var(--tx)] truncate">

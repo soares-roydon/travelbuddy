@@ -306,14 +306,14 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)]">
       {/* Top App Bar */}
-      <header className="flex items-center gap-1 px-3 py-1 min-h-[52px] flex-none border-b border-[var(--line)] bg-[var(--bg)]">
+      <header className="flex items-center gap-1 px-3 py-1 min-h-[54px] flex-none border-b border-[var(--line)] bg-[var(--surf)]">
         <IconButton
           label="Close review editor"
           onClick={() => router.push(`/places/${encodeURIComponent(placeId)}`)}
         >
           <Icon name="x" size="sm" />
         </IconButton>
-        <h1 className="text-[17px] leading-[1.2] font-semibold text-[var(--tx)] flex-1 truncate">
+        <h1 className="text-[17px] leading-[1.2] font-bold text-[var(--tx)] flex-1 truncate">
           {loadingPlace ? 'Review place' : titleText}
         </h1>
         {authStatus === 'authenticated' ? (
@@ -378,7 +378,7 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                           name="star"
                           filled
                           className={`w-[30px] h-[30px] transition-colors ${
-                            filled ? 'text-[#f59e0b]' : 'text-[var(--line)]'
+                            filled ? 'text-[var(--amb)]' : 'text-[var(--line)]'
                           }`}
                         />
                       </button>
@@ -405,7 +405,7 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={MAX_REVIEW_BODY_LEN}
                 placeholder="What was it like? (optional)"
-                className="w-full min-h-[108px] rounded-[10px] border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-[14px] leading-[1.45] text-[var(--tx)] resize-none focus:outline-none focus:border-[var(--tx)]"
+                className="w-full min-h-[112px] rounded-[12px] border border-[var(--line)] bg-[var(--surf)] px-3.5 py-2.5 text-[14px] leading-[1.5] text-[var(--tx)] resize-none focus:outline-none focus:border-[var(--pri)]"
               />
               <div className="text-[12px] text-[var(--mu)] text-right mt-1 tn">
                 {body.length} / {MAX_REVIEW_BODY_LEN}
@@ -526,7 +526,7 @@ export function ReviewFormView({ placeId, initialReviewId }: ReviewFormViewProps
       </div>
 
       {authStatus === 'authenticated' ? (
-        <footer className="flex-none px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[var(--bg)] border-t border-[var(--line)]">
+        <footer className="flex-none px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[var(--surf)] border-t border-[var(--line)]">
           <Button
             type="submit"
             form="review-form"

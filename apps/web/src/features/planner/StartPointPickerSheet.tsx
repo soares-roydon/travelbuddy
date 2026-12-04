@@ -1,7 +1,7 @@
 'use client';
 
 import type { PlaceSummary } from '@travelbuddy/contracts';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapView } from '@/components/map/MapView';
 import { Icon } from '@/components/svg/Icon';
 import { BottomSheet, Button, IconButton, Note } from '@/components/ui';
@@ -39,6 +39,8 @@ export function StartPointPickerSheet({
   const [searchError, setSearchError] = useState<string | null>(null);
   const [gpsStatus, setGpsStatus] = useState<'idle' | 'locating' | 'error'>('idle');
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const [mapRecenterTick, setMapRecenterTick] = useState(0);
+  const suppressNextSearchRef = useRef(false);
 
   useEffect(() => {
     if (open) {
@@ -46,8 +48,43 @@ export function StartPointPickerSheet({
       setSearchError(null);
       setGpsError(null);
       setGpsStatus('idle');
+      setMapRecenterTick((n) => n + 1);
     }
   }, [open, value]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (suppressNextSearchRef.current) {
+      suppressNextSearchRef.current = false;
+      return;
+    }
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < 2) {
+      if (trimmed.length === 0) {
+        setSearchResults([]);
+        setSearchError(null);
+      }
+      return;
+    }
+    const timer = setTimeout(() => {
+      void (async () => {
+        setSearching(true);
+        setSearchError(null);
+        try {
+          const page = await api.places.list({ q: trimmed, limit: 6 });
+          setSearchResults(page.items);
+          if (page.items.length === 0) {
+            setSearchError('No places matched that search in Goa.');
+          }
+        } catch (err) {
+          setSearchError(formatApiErrorMessage(err, 'Could not search places right now.'));
+        } finally {
+          setSearching(false);
+        }
+      })();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [open, searchQuery]);
 
   const handleUseGps = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -66,6 +103,7 @@ export function StartPointPickerSheet({
           label: 'Current location',
           sourceKind: 'gps',
         });
+        setMapRecenterTick((n) => n + 1);
       },
       (err) => {
         setGpsStatus('error');
@@ -119,10 +157,11 @@ export function StartPointPickerSheet({
       }
     >
       <div className="space-y-4 pb-2">
-        <div className="relative h-[230px] rounded-[var(--r)] overflow-hidden border border-[var(--line)]">
+        <div className="relative h-[220px] rounded-[var(--r)] overflow-hidden border border-[var(--line)]">
           <MapView
             center={{ lat: draft.lat, lng: draft.lng }}
-            zoom={12}
+            zoom={13}
+            recenterTrigger={mapRecenterTick}
             showControls
             hideAttribution
             markers={[
@@ -134,15 +173,15 @@ export function StartPointPickerSheet({
               },
             ]}
             onMapClick={(coords) => {
-              setDraft((prev) => ({
+              setDraft({
                 lat: coords.lat,
                 lng: coords.lng,
-                label: prev.sourceKind === 'map' ? prev.label : 'Pinned on map',
+                label: 'Pinned on map',
                 sourceKind: 'map',
-              }));
+              });
             }}
           />
-          <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-[var(--bg)]/95 border border-[var(--line)] px-2.5 py-1 text-[11px] font-medium text-[var(--mu)] shadow-sm">
+          <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-[var(--surf)]/95 border border-[var(--line)] px-2.5 py-1 text-[11px] font-medium text-[var(--mu)] shadow-sm">
             Tap anywhere on map to move pin
           </div>
         </div>
@@ -165,25 +204,6 @@ export function StartPointPickerSheet({
 
         {gpsError ? <Note variant="warn">{gpsError}</Note> : null}
 
-        <label className="block">
-          <span className="block text-[12px] font-medium text-[var(--mu)] mb-1.5">
-            Start label (optional)
-          </span>
-          <input
-            type="text"
-            maxLength={120}
-            value={draft.label ?? ''}
-            onChange={(e) =>
-              setDraft((prev) => ({
-                ...prev,
-                label: e.target.value,
-              }))
-            }
-            placeholder="e.g., Hotel in Panaji"
-            className="w-full h-[42px] rounded-[8px] border border-[var(--line)] bg-[var(--bg)] px-3 text-[14px] text-[var(--tx)] placeholder:text-[var(--mu)] focus:outline-none focus:border-[var(--tx)]"
-          />
-        </label>
-
         <div>
           <form onSubmit={handleSearch} className="flex gap-2">
             <input
@@ -192,9 +212,9 @@ export function StartPointPickerSheet({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search a Goa town or landmark…"
               aria-label="Search Goa start place"
-              className="flex-1 min-w-0 h-[40px] rounded-[8px] border border-[var(--line)] bg-[var(--bg)] px-3 text-[14px] text-[var(--tx)] placeholder:text-[var(--mu)] focus:outline-none focus:border-[var(--tx)]"
+              className="flex-1 min-w-0 h-[42px] rounded-[10px] border border-[var(--line)] bg-[var(--surf)] px-3 text-[14px] text-[var(--tx)] placeholder:text-[var(--mu)] focus:outline-none focus:border-[var(--pri)]"
             />
-            <Button type="submit" variant="alt" size="sm" fullWidth={false} loading={searching}>
+            <Button type="submit" variant="alt" size="md" fullWidth={false} loading={searching}>
               Search
             </Button>
           </form>
@@ -202,12 +222,15 @@ export function StartPointPickerSheet({
             <p className="mt-1.5 text-[12.5px] text-[var(--mu)]">{searchError}</p>
           ) : null}
           {searchResults.length > 0 ? (
-            <ul className="mt-2 divide-y divide-[var(--line)] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)]">
+            <ul className="mt-2 divide-y divide-[var(--line)] rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)]">
               {searchResults.map((place) => (
                 <li key={place.id}>
                   <button
                     type="button"
                     onClick={() => {
+                      suppressNextSearchRef.current = true;
+                      setSearchQuery(place.name);
+                      setSearchError(null);
                       setDraft({
                         lat: place.location.lat,
                         lng: place.location.lng,
@@ -215,8 +238,9 @@ export function StartPointPickerSheet({
                         sourceKind: 'place',
                       });
                       setSearchResults([]);
+                      setMapRecenterTick((n) => n + 1);
                     }}
-                    className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-[var(--bg2)]"
+                    className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-[var(--sub)]"
                   >
                     <div className="min-w-0">
                       <div className="text-[14px] font-medium truncate text-[var(--tx)]">
@@ -228,7 +252,7 @@ export function StartPointPickerSheet({
                         </div>
                       ) : null}
                     </div>
-                    <span className="font-medium text-[13px] text-[var(--tx)] px-2 py-1">
+                    <span className="font-semibold text-[13px] text-[var(--pri)] px-2 py-1">
                       Pick
                     </span>
                   </button>
@@ -239,7 +263,7 @@ export function StartPointPickerSheet({
         </div>
 
         <div>
-          <div className="text-[12px] font-medium text-[var(--mu)] mb-2">
+          <div className="text-[12px] font-semibold text-[var(--mu)] mb-2">
             Popular starting points
           </div>
           <div className="flex flex-wrap gap-2">
@@ -251,18 +275,19 @@ export function StartPointPickerSheet({
                 <button
                   key={preset.label}
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     setDraft({
                       lat: preset.lat,
                       lng: preset.lng,
                       label: preset.label,
                       sourceKind: 'preset',
-                    })
-                  }
-                  className={`h-[30px] px-3 rounded-full text-[12px] font-medium border transition-colors ${
+                    });
+                    setMapRecenterTick((n) => n + 1);
+                  }}
+                  className={`h-[32px] px-3 rounded-full text-[12px] font-medium border transition-colors ${
                     selected
-                      ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)]'
-                      : 'bg-[var(--bg)] text-[var(--tx)] border-[var(--line)] hover:bg-[var(--bg2)]'
+                      ? 'bg-[var(--tx)] text-[var(--bg)] border-[var(--tx)] font-semibold'
+                      : 'bg-[var(--surf)] text-[var(--tx)] border-[var(--line)] hover:bg-[var(--sub)]'
                   }`}
                 >
                   {preset.label}

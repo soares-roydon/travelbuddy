@@ -115,7 +115,54 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 export interface FormattedOpeningHours {
   todayText: string;
+  statusLabel: string;
+  isOpen: boolean | null;
   weekLines: Array<{ dayLabel: string; hoursText: string; isToday: boolean }>;
+}
+
+/**
+ * Computes concise live open/closed status string matching the redesign cards
+ * ("Open until 5:30 pm", "Open 24 hours", "Closed · opens 9:00 am").
+ */
+export function formatOpeningStatus(
+  openingHours?: { periods: Array<{ day: number; opens: string; closes: string }> } | null,
+  now = new Date(),
+): { isOpen: boolean | null; label: string } {
+  if (!openingHours || openingHours.periods.length === 0) {
+    return { isOpen: null, label: '' };
+  }
+
+  const todayDay = now.getDay();
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const todayPeriods = openingHours.periods
+    .filter((p) => p.day === todayDay)
+    .sort((a, b) => a.opens.localeCompare(b.opens));
+
+  for (const p of todayPeriods) {
+    if (p.opens === '00:00' && (p.closes === '23:59' || p.closes === '24:00')) {
+      return { isOpen: true, label: 'Open 24 hours' };
+    }
+    if (hhmm >= p.opens && hhmm < p.closes) {
+      return { isOpen: true, label: `Open until ${formatTime24to12(p.closes)}` };
+    }
+  }
+
+  const upcomingToday = todayPeriods.find((p) => p.opens > hhmm);
+  if (upcomingToday) {
+    return { isOpen: false, label: `Closed · opens ${formatTime24to12(upcomingToday.opens)}` };
+  }
+
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const nextDay = (todayDay + offset) % 7;
+    const nextPeriods = openingHours.periods
+      .filter((p) => p.day === nextDay)
+      .sort((a, b) => a.opens.localeCompare(b.opens));
+    if (nextPeriods.length > 0) {
+      return { isOpen: false, label: `Closed · opens ${formatTime24to12(nextPeriods[0].opens)}` };
+    }
+  }
+
+  return { isOpen: false, label: 'Closed now' };
 }
 
 /**
@@ -128,10 +175,13 @@ export function formatOpeningHours(
   if (!openingHours || openingHours.periods.length === 0) {
     return {
       todayText: 'Opening hours not listed',
+      statusLabel: '',
+      isOpen: null,
       weekLines: [],
     };
   }
 
+  const status = formatOpeningStatus(openingHours);
   const todayPeriods = openingHours.periods.filter((p) => p.day === todayDay);
   const todayText =
     todayPeriods.length > 0
@@ -155,7 +205,12 @@ export function formatOpeningHours(
     };
   });
 
-  return { todayText, weekLines };
+  return {
+    todayText,
+    statusLabel: status.label,
+    isOpen: status.isOpen,
+    weekLines,
+  };
 }
 
 /**

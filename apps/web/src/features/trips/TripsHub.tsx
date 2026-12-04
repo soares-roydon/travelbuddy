@@ -301,25 +301,25 @@ export function TripsHub() {
 
             {/* Active Live Trip Card */}
             {activeTrip && activeTripStats ? (
-              <div className="bg-[var(--bg)] rounded-[var(--r)] p-4 border-[1.5px] border-[var(--tx)]">
+              <div className="bg-[var(--surf)] rounded-[var(--r)] p-4 border-[1.5px] border-[var(--pri)] shadow-[0_2px_10px_#0f1c2e0a]">
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
-                    <div className="text-[16px] font-semibold leading-[1.25] truncate text-[var(--tx)]">
+                    <div className="text-[16px] font-bold leading-[1.25] truncate text-[var(--tx)]">
                       {titleByItineraryId[activeTrip.itineraryId] || 'Active Goa trip'}
                     </div>
                     <div className="text-[12.5px] text-[var(--mu)] tn mt-0.5">
                       {formatDateTimeShort(activeTrip.startedAt)} · {activeTripStats.total} stops
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-[9px] py-[3px] rounded-full bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)] whitespace-nowrap">
-                    <span className="w-[6px] h-[6px] rounded-full bg-[var(--ok)]" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--ok-t)] text-[var(--ok)] whitespace-nowrap">
+                    <span className="tb-dot" aria-hidden="true" />
                     Live now
                   </span>
                 </div>
 
                 <div className="h-[4px] rounded-[2px] bg-[var(--line)] overflow-hidden mt-3">
                   <div
-                    className="h-full bg-[var(--tx)] rounded-[2px] transition-all"
+                    className="h-full bg-[var(--pri)] rounded-[2px] transition-all"
                     style={{ width: `${activeTripStats.pct}%` }}
                   />
                 </div>
@@ -366,7 +366,7 @@ export function TripsHub() {
                   return (
                     <article
                       key={summary.id}
-                      className="bg-[var(--bg)] rounded-[var(--r)] p-3.5 border border-[var(--line)]"
+                      className="bg-[var(--surf)] rounded-[var(--r)] p-3.5 border border-[var(--line)]"
                     >
                       <div className="flex items-start gap-3">
                         <div className="flex-1 min-w-0">
@@ -379,7 +379,7 @@ export function TripsHub() {
                             {summary.stopCount} {summary.stopCount === 1 ? 'stop' : 'stops'}
                           </div>
                         </div>
-                        <span className="text-[11px] font-medium px-[8px] py-[2px] rounded-full bg-[var(--bg2)] text-[var(--mu)] border border-[var(--line)] whitespace-nowrap">
+                        <span className="text-[11px] font-semibold px-[9px] py-[2px] rounded-full bg-[var(--sub)] text-[var(--mu)] border border-[var(--line)] whitespace-nowrap">
                           Planned
                         </span>
                       </div>
@@ -388,14 +388,14 @@ export function TripsHub() {
                         <Button
                           variant="alt"
                           size="sm"
-                          className="flex-1"
+                          className="flex-1 !h-[40px] !rounded-[10px] !text-[13.5px]"
                           onClick={() => router.push(`/itineraries/${summary.id}`)}
                         >
                           View
                         </Button>
                         <Button
                           size="sm"
-                          className="flex-1"
+                          className="flex-1 !h-[40px] !rounded-[10px] !text-[13.5px]"
                           loading={startingItineraryId === summary.id}
                           onClick={() => {
                             if (summary.dayCount > 1) {
@@ -410,7 +410,7 @@ export function TripsHub() {
                         <IconButton
                           label={`More options for ${displayTitle}`}
                           onClick={() => setActionTarget(summary)}
-                          className="w-[34px] h-[34px] text-[var(--mu)]"
+                          className="!w-[40px] !h-[40px] text-[var(--mu)]"
                         >
                           <Icon name="more" size="sm" />
                         </IconButton>
@@ -468,7 +468,7 @@ export function TripsHub() {
                   return (
                     <article
                       key={trip.id}
-                      className="bg-[var(--bg)] rounded-[var(--r)] p-3.5 border border-[var(--line)]"
+                      className="bg-[var(--surf)] rounded-[var(--r)] p-3.5 border border-[var(--line)]"
                     >
                       <div className="flex items-start gap-3">
                         <div className="flex-1 min-w-0">
@@ -479,7 +479,7 @@ export function TripsHub() {
                             {formatDateTimeShort(trip.endedAt ?? trip.startedAt)} · Day {trip.dayNo}
                           </div>
                         </div>
-                        <span className="text-[11px] font-medium px-[8px] py-[2px] rounded-full bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)] whitespace-nowrap">
+                        <span className="text-[11px] font-semibold px-[9px] py-[2px] rounded-full bg-[var(--ok-t)] text-[var(--ok)] whitespace-nowrap">
                           Completed
                         </span>
                       </div>
@@ -493,7 +493,7 @@ export function TripsHub() {
                         <Button
                           variant="alt"
                           size="sm"
-                          className="flex-1"
+                          className="flex-1 !h-[40px] !rounded-[10px] !text-[13.5px]"
                           onClick={() => router.push(`/trips/${trip.id}`)}
                         >
                           View details
@@ -501,7 +501,7 @@ export function TripsHub() {
                         <IconButton
                           label={`Delete completed trip ${title}`}
                           onClick={() => setConfirmDeleteTrip(trip)}
-                          className="w-[34px] h-[34px] text-[var(--bad)]"
+                          className="!w-[40px] !h-[40px] text-[var(--bad)]"
                         >
                           <Icon name="trash" size="sm" />
                         </IconButton>

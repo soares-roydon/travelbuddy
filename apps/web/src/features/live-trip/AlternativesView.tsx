@@ -14,6 +14,7 @@ import {
   Button,
   Chip,
   IconButton,
+  mergePlaceRatings,
   Note,
   PlaceImage,
   RatingBadge,
@@ -548,17 +549,18 @@ export function AlternativesView({
                   : categoryLabel;
                 const estDurationS = estimateDurationFromMeters(alt.straightLineM * 1.4);
                 const isSelected = selectedPlaceId === alt.place.id;
+                const merged = mergePlaceRatings(alt.place.rating);
 
                 return (
                   <div
                     key={alt.place.id}
                     className={`flex gap-3 p-3 items-start rounded-[var(--r)] border transition-colors ${
                       isSelected
-                        ? 'border-[var(--tx)] bg-[var(--bg2)]'
-                        : 'border-[var(--line)] bg-[var(--bg)]'
+                        ? 'border-[var(--pri)] bg-[var(--pri-s)]'
+                        : 'border-[var(--line)] bg-[var(--surf)]'
                     }`}
                   >
-                    <div className="w-16 h-16 rounded-[10px] overflow-hidden flex-none bg-[var(--bg2)] border border-[var(--line)]">
+                    <div className="w-16 h-16 rounded-[10px] overflow-hidden flex-none bg-[var(--sub)] border border-[var(--line)]">
                       <PlaceImage
                         src={alt.place.thumbnailUrl}
                         alt={alt.place.name}
@@ -574,8 +576,8 @@ export function AlternativesView({
 
                       <div className="flex items-center gap-1.5 my-1 flex-wrap">
                         <RatingBadge
-                          average={alt.place.rating.travelbuddy.average}
-                          count={alt.place.rating.travelbuddy.count}
+                          average={merged.average}
+                          count={merged.count}
                         />
                         <span className="text-[12px] text-[var(--mu)] tn">
                           · ~{formatDistance(alt.straightLineM)} · ~{formatDuration(estDurationS)}{' '}

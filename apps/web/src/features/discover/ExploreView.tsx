@@ -11,13 +11,14 @@ import { Button, IconButton } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Note } from '@/components/ui/Note';
 import { PlaceImage } from '@/components/ui/PlaceImage';
+import { mergePlaceRatings } from '@/components/ui/RatingBadge';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useToast } from '@/components/ui/Toast';
 import { api, type PlaceMarker } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { AddToTripSheet } from './AddToTripSheet';
 import { PlaceCard } from './PlaceCard';
-import { formatApiError, formatDistanceM, GOA_DEFAULT_BBOX, pickPlaceScene } from './utils';
+import { formatApiError, formatDistanceM, formatOpeningStatus, GOA_DEFAULT_BBOX, pickPlaceScene } from './utils';
 
 type ExploreMode = 'map' | 'list';
 
@@ -37,6 +38,7 @@ function placeToSummary(place: Place): PlaceSummary {
     categories: place.categories,
     rating: place.rating,
     thumbnailUrl: place.thumbnailUrl,
+    openingHours: place.openingHours,
     straightLineM: place.straightLineM,
   };
 }
@@ -305,13 +307,13 @@ export function ExploreView() {
     const map = new Map<string, { average: number | null; count: number; category?: string }>();
     for (const p of places) {
       map.set(p.id, {
-        ...p.rating.travelbuddy,
+        ...mergePlaceRatings(p.rating),
         category: p.categories[0]?.groupName ?? p.categories[0]?.slug,
       });
     }
     if (selectedPlaceSpotlight) {
       map.set(selectedPlaceSpotlight.id, {
-        ...selectedPlaceSpotlight.rating.travelbuddy,
+        ...mergePlaceRatings(selectedPlaceSpotlight.rating),
         category:
           selectedPlaceSpotlight.categories[0]?.groupName ??
           selectedPlaceSpotlight.categories[0]?.slug,
@@ -366,12 +368,11 @@ export function ExploreView() {
   );
 
   const orderedPlaces = useMemo(() => {
-    if (!selectedPlaceId) return places;
-    const match = places.find((p) => p.id === selectedPlaceId);
-    if (match) {
-      return [match, ...places.filter((p) => p.id !== selectedPlaceId)];
-    }
-    if (selectedPlaceSpotlight && selectedPlaceSpotlight.id === selectedPlaceId) {
+    if (
+      selectedPlaceSpotlight &&
+      selectedPlaceSpotlight.id === selectedPlaceId &&
+      !places.some((p) => p.id === selectedPlaceId)
+    ) {
       return [selectedPlaceSpotlight, ...places];
     }
     return places;
@@ -398,7 +399,7 @@ export function ExploreView() {
     <div className="space-y-2.5">
       <div className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <h2 className="text-[14px] leading-[1.2] font-semibold text-[var(--tx)] truncate">
+          <h2 className="text-[15px] leading-[1.2] font-bold tracking-[-0.01em] text-[var(--tx)] truncate">
             <span>{sheetTitle}</span>
             {!loadingPlaces && orderedPlaces.length > 0 ? (
               <span className="text-[var(--mu)] font-normal tn"> · {orderedPlaces.length}</span>
@@ -413,17 +414,18 @@ export function ExploreView() {
           value={viewMode}
           onChange={setViewMode}
           ariaLabel="Explore view mode"
+          className="w-[120px] flex-none"
         />
       </div>
 
-      {/* Peek carousel matching docs/designs/new/travelbuddy.html (.car / .pc) */}
+      {/* Peek carousel matching docs/designs/travelbuddy-redesign.html (Explore bottom sheet) */}
       {viewMode === 'map' && sheetSnap === 'peek' && orderedPlaces.length > 0 ? (
-        <div className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
+        <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-2">
           {orderedPlaces.slice(0, 10).map((place) => {
-            const avg = place.rating.travelbuddy.average;
-            const count = place.rating.travelbuddy.count;
+            const merged = mergePlaceRatings(place.rating);
             const catName = place.categories[0]?.name ?? 'Place';
-            const distanceLabel = formatDistanceM(place.straightLineM);
+            const compactDistance = formatDistanceM(place.straightLineM)?.replace(' away', '');
+            const openStatus = formatOpeningStatus(place.openingHours);
             const isSel = selectedPlaceId === place.id;
             return (
               <button
@@ -437,31 +439,49 @@ export function ExploreView() {
                     setMapViewport((prev) => ({
                       lat: place.location.lat,
                       lng: place.location.lng,
-                      zoom: Math.max(prev.zoom, 13),
+                      zoom: Math.max(prev.zoom, 14),
                       revision: prev.revision + 1,
                     }));
                   }
                 }}
-                className={`relative flex-none w-[208px] h-[96px] rounded-[12px] overflow-hidden text-left text-white bg-[var(--bg2)] ${
-                  isSel ? 'outline-2 outline-[var(--tx)] outline-offset-1' : ''
-                }`}
+                className="flex-none w-[236px] text-left group rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pri)]"
               >
-                <PlaceImage
-                  src={place.thumbnailUrl}
-                  alt={place.name}
-                  scene={pickPlaceScene(place)}
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-b from-transparent via-black/25 to-black/75"
-                />
-                <span className="absolute left-2.5 right-2.5 bottom-2 flex flex-col">
-                  <b className="text-[14px] font-semibold leading-tight truncate">{place.name}</b>
-                  <span className="text-[11px] opacity-90 truncate tn">
-                    {catName} · ★ {avg !== null ? avg.toFixed(1) : 'New'} ({count})
-                    {distanceLabel ? ` · ${distanceLabel}` : ''}
-                  </span>
-                </span>
+                <div
+                  className={`w-full h-[100px] rounded-[14px] overflow-hidden bg-[var(--sub)] border border-[var(--line)] ${
+                    isSel ? 'ring-2 ring-[var(--pri)] ring-offset-1' : ''
+                  }`}
+                >
+                  <PlaceImage
+                    src={place.thumbnailUrl}
+                    alt={place.name}
+                    scene={pickPlaceScene(place)}
+                  />
+                </div>
+                <div className="mt-2">
+                  <div className="text-[15px] font-bold tracking-[-0.01em] leading-[1.25] text-[var(--tx)] truncate group-hover:underline">
+                    {place.name}
+                  </div>
+                  <div className="mt-[2px] flex items-center gap-1.5 text-[12px] leading-[1.3] truncate">
+                    <span className="inline-flex items-center gap-[3px] font-bold text-[var(--tx)] tn flex-none">
+                      <Icon name="star" size="xs" filled className="text-[var(--amb)] !w-[13px] !h-[13px]" />
+                      {merged.average !== null ? merged.average.toFixed(1) : 'New'}
+                    </span>
+                    <span className="text-[var(--mu)] truncate tn">
+                      ({merged.count.toLocaleString()}) · {catName}
+                    </span>
+                  </div>
+                  {compactDistance || openStatus.label ? (
+                    <div className="text-[12px] leading-[1.3] text-[var(--mu)] truncate tn mt-[1px]">
+                      {compactDistance ? <span>{compactDistance}</span> : null}
+                      {compactDistance && openStatus.label ? <span> · </span> : null}
+                      {openStatus.label ? (
+                        <span className={openStatus.isOpen ? 'text-[var(--ok)] font-semibold' : ''}>
+                          {openStatus.label}
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
               </button>
             );
           })}
@@ -566,9 +586,9 @@ export function ExploreView() {
       {viewMode === 'map' ? (
         <div className="absolute inset-0 z-0">
           <MapView
-            key={mapViewport.revision}
             center={{ lat: mapViewport.lat, lng: mapViewport.lng }}
             zoom={mapViewport.zoom}
+            recenterTrigger={mapViewport.revision}
             markers={mapMarkers}
             ignoreCategoryZoomGate={Boolean(selectedGroupId || debouncedQuery)}
             onBoundsChange={(nextBbox) => setBbox(nextBbox)}
@@ -576,10 +596,10 @@ export function ExploreView() {
         </div>
       ) : null}
 
-      {/* Floating Search & Category Chips matching travelbuddy.html (.top) */}
+      {/* Floating Search & Category Chips matching docs/designs/travelbuddy-redesign.html (.top) */}
       <header
-        className={`relative z-10 pt-3.5 space-y-2 flex-none ${
-          viewMode === 'list' ? 'bg-[var(--bg)] pb-2 border-b border-[var(--line)]' : ''
+        className={`relative z-10 pt-3.5 space-y-2.5 flex-none ${
+          viewMode === 'list' ? 'bg-[var(--surf)] pb-2.5 border-b border-[var(--line)]' : ''
         }`}
       >
         <div className="px-4">
@@ -588,7 +608,7 @@ export function ExploreView() {
               e.preventDefault();
               setDebouncedQuery(searchInput.trim());
             }}
-            className="h-[40px] rounded-[10px] border border-[var(--line)] bg-[var(--bg)] shadow-[0_2px_8px_#0000000d] flex items-center gap-2 px-3 text-[var(--mu)]"
+            className="h-[44px] rounded-[12px] border border-[var(--line)] bg-[var(--surf)] shadow-[0_4px_14px_#0f1c2e14] flex items-center gap-2.5 px-3.5 text-[var(--mu)]"
           >
             <Icon name="search" size="sm" className="text-[var(--mu)] flex-none" />
             <input
@@ -607,7 +627,7 @@ export function ExploreView() {
                   setSearchInput('');
                   setDebouncedQuery('');
                 }}
-                className="w-6 h-6 rounded-full grid place-items-center text-[var(--mu)] hover:bg-[var(--bg2)]"
+                className="w-6 h-6 rounded-full grid place-items-center text-[var(--mu)] hover:bg-[var(--sub)]"
               >
                 <Icon name="x" size="xs" />
               </button>
@@ -651,7 +671,7 @@ export function ExploreView() {
       {viewMode === 'map' ? (
         <div
           ref={stageRef}
-          className="relative z-[6] flex-1 min-h-0 flex flex-col justify-end pointer-events-none"
+          className="relative z-[6] flex-1 min-h-0 w-full flex flex-col justify-end pointer-events-none"
         >
           <div
             style={{ opacity: fabOpacity }}
@@ -662,7 +682,7 @@ export function ExploreView() {
             {activeTrip && activeCurrentStop ? (
               <Link
                 href={`/trips/${activeTrip.id}/live`}
-                className="h-[36px] px-3 rounded-full border border-[var(--line)] bg-[var(--bg)] shadow-[0_2px_8px_#0000000d] inline-flex items-center gap-2 text-[13px] text-[var(--tx)] max-w-[calc(100%-56px)]"
+                className="h-[38px] px-3.5 rounded-full border border-[var(--line)] bg-[var(--surf)] shadow-[0_2px_10px_#0f1c2e14] inline-flex items-center gap-2 text-[13px] font-medium text-[var(--tx)] max-w-[calc(100%-56px)]"
               >
                 <span className="tb-dot" aria-hidden="true" />
                 <span className="truncate">Up next · {activeCurrentStop.place.name}</span>

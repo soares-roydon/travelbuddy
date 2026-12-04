@@ -453,7 +453,7 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
         </div>
 
         {/* Rounded Sheet Body */}
-        <div className="relative z-[3] -mt-[20px] bg-[var(--bg)] border-t border-[var(--line)] rounded-t-[20px] pt-5 pb-6">
+        <div className="relative z-[3] -mt-[22px] bg-[var(--bg)] border-t border-[var(--line)] rounded-t-[24px] pt-5 pb-6">
           <div className="px-5">
             {titleEditing ? (
               <div className="flex items-center gap-2 mb-1">
@@ -576,10 +576,10 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                   role="tab"
                   aria-selected={on}
                   onClick={() => setActiveDayNo(day.dayNo)}
-                  className={`flex-1 min-w-[110px] py-2 px-3 rounded-[10px] text-left border transition-colors ${
+                  className={`flex-1 min-w-[110px] py-2 px-3 rounded-[11px] text-left border transition-colors ${
                     on
                       ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)]'
-                      : 'bg-[var(--bg)] text-[var(--tx)] border-[var(--line)]'
+                      : 'bg-[var(--surf)] text-[var(--tx)] border-[var(--line)]'
                   }`}
                 >
                   <div className="text-[13px] font-semibold">Day {day.dayNo}</div>
@@ -599,10 +599,6 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
           {/* Stops Timeline (.stop / .rail) */}
           {activeDay ? (
             <div className="relative mt-2">
-              <div
-                aria-hidden="true"
-                className="absolute left-[33.5px] top-[32px] bottom-[48px] border-l border-[var(--line)]"
-              />
               {activeDay.stops.map((stop, idx) => {
                 const nextStop = activeDay.stops[idx + 1];
                 const savedLeg =
@@ -613,15 +609,18 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                     : undefined;
                 const leg = savedLeg ?? stop.legToNext;
                 const isEstimated = leg?.source === 'estimated';
+                const isLast = idx === activeDay.stops.length - 1;
 
                 return (
                   <React.Fragment key={`${stop.place.id}-${stop.position}`}>
-                    <div className="grid grid-cols-[28px_1fr_auto] gap-3 px-5 py-3 items-start relative">
-                      <AzulejoTile position={stop.position} />
+                    <div className="grid grid-cols-[30px_1fr_auto] gap-3 px-5 py-3 items-start relative">
+                      <div className="relative flex flex-col items-center">
+                        <AzulejoTile position={stop.position} />
+                      </div>
                       <div className="min-w-0">
                         <Link
                           href={`/places/${stop.place.id}`}
-                          className="text-[14.5px] font-medium leading-[1.3] text-[var(--tx)] hover:underline block"
+                          className="text-[15px] font-semibold leading-[1.3] text-[var(--tx)] hover:underline block"
                         >
                           {stop.place.name}
                         </Link>
@@ -640,14 +639,30 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
                       ) : null}
                     </div>
 
-                    {idx < activeDay.stops.length - 1 && leg ? (
-                      <div className="pl-[60px] pr-5 h-[28px] flex items-center gap-1.5 text-[12px] text-[var(--mu)] relative z-[1] tn">
-                        <Icon name="route" size="xs" />
+                    {!isLast && leg ? (
+                      <div className="relative pl-[62px] pr-5 h-[30px] flex items-center gap-1.5 text-[12px] text-[var(--mu)] tn">
+                        <span
+                          aria-hidden="true"
+                          className={`absolute left-[34px] -top-2 -bottom-2 ${
+                            isEstimated
+                              ? 'border-l-2 border-dashed border-[var(--amb)]'
+                              : 'border-l border-[var(--line)]'
+                          }`}
+                        />
+                        <Icon
+                          name="route"
+                          size="xs"
+                          className={isEstimated ? 'text-[var(--amb)]' : ''}
+                        />
                         {isEstimated ? (
-                          <span>
-                            ~{formatLegDurationMin(leg.durationS)} min · ~
-                            {formatDistanceKm(leg.distanceM)}{' '}
-                            <em className="italic">estimated</em>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span>
+                              ~{formatLegDurationMin(leg.durationS)} min · ~
+                              {formatDistanceKm(leg.distanceM)}
+                            </span>
+                            <span className="text-[11px] font-semibold px-1.5 py-[1px] rounded bg-[var(--warn-t)] text-[var(--warn)]">
+                              ≈ estimate
+                            </span>
                           </span>
                         ) : (
                           <span>
@@ -666,7 +681,7 @@ export function ItineraryView({ mode, itineraryId }: ItineraryViewProps) {
       </div>
 
       {/* Sticky Footer Actions (.bar) */}
-      <div className="flex-none px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[var(--bg)] border-t border-[var(--line)] flex gap-2">
+      <div className="flex-none px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[var(--surf)] border-t border-[var(--line)] flex gap-2.5">
         {mode === 'draft' ? (
           <>
             <Button variant="alt" onClick={() => setEditingDraft(true)}>

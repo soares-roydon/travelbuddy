@@ -514,7 +514,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
       <div className="relative flex-1 min-h-[320px]">
         <MapView
           center={mapCenter}
-          zoom={12}
+          zoom={14}
           markers={mapMarkers}
           routes={routeLines}
         />
@@ -552,7 +552,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
 
           <div className="flex items-center justify-between gap-2">
             {isSharingActive ? (
-              <span className="inline-flex items-center gap-2 h-[34px] pl-3 pr-1.5 rounded-full bg-[var(--bg)] border border-[var(--line)] shadow-[0_2px_8px_rgba(0,0,0,0.08)] font-medium text-[12px] text-[var(--tx)]">
+              <span className="inline-flex items-center gap-2 h-[36px] pl-3 pr-1.5 rounded-full bg-[var(--surf)] border border-[var(--line)] shadow-[0_2px_10px_#0f1c2e14] font-semibold text-[12px] text-[var(--tx)]">
                 <span className="tb-dot" aria-hidden="true" />
                 <span>Sharing location</span>
                 <span className="w-[1px] h-[14px] bg-[var(--line)]" aria-hidden="true" />
@@ -566,7 +566,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                 </TextButton>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-2 h-[34px] px-3 rounded-full bg-[var(--bg)] border border-[var(--line)] shadow-[0_2px_8px_rgba(0,0,0,0.08)] font-medium text-[12px] text-[var(--tx)]">
+              <span className="inline-flex items-center gap-2 h-[36px] px-3 rounded-full bg-[var(--surf)] border border-[var(--line)] shadow-[0_2px_10px_#0f1c2e14] font-semibold text-[12px] text-[var(--tx)]">
                 <span className="tb-dot off" aria-hidden="true" />
                 <span>Location paused</span>
                 {location.status === 'paused' || location.status === 'denied' || location.status === 'unavailable' ? (
@@ -584,7 +584,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
               </span>
             )}
 
-            <span className="inline-flex items-center h-[34px] px-3 rounded-full bg-[var(--bg)] border border-[var(--line)] shadow-[0_2px_8px_rgba(0,0,0,0.08)] font-medium text-[12px] text-[var(--tx)] tn">
+            <span className="inline-flex items-center h-[36px] px-3 rounded-full bg-[var(--surf)] border border-[var(--line)] shadow-[0_2px_10px_#0f1c2e14] font-semibold text-[12px] text-[var(--tx)] tn">
               {resolvedCount} of {sortedStops.length} done
             </span>
           </div>
@@ -608,7 +608,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
 
           <div className="h-[4px] rounded-[2px] bg-[var(--line)] overflow-hidden mb-3">
             <div
-              className="h-full bg-[var(--tx)] rounded-[2px] transition-all"
+              className="h-full bg-[var(--pri)] rounded-[2px] transition-all"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -624,8 +624,8 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
               </Button>
             </div>
           ) : (
-            <div className="rounded-[var(--r)] border-[1.5px] border-[var(--tx)] bg-[var(--bg)] p-3.5">
-              <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--mu)] mb-1.5">
+            <div className="rounded-[var(--r)] border-[1.5px] border-[var(--pri)] bg-[var(--surf)] p-3.5 shadow-[0_2px_10px_#0f1c2e0a]">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--pri)] mb-1.5">
                 {isReconnecting ? 'Current stop' : 'Next stop'}
               </div>
 
@@ -673,7 +673,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                 <Button
                   variant="primary"
                   size="sm"
-                  className="flex-1"
+                  className="flex-1 !h-[40px] !rounded-[10px] !text-[13.5px]"
                   loading={pendingStopAction === `${currentStop.id}:visited`}
                   disabled={pendingStopAction !== null}
                   onClick={() => void markStop(currentStop, 'visited')}
@@ -684,7 +684,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                 <Button
                   variant="alt"
                   size="sm"
-                  className="flex-1"
+                  className="flex-1 !h-[40px] !rounded-[10px] !text-[13.5px]"
                   loading={pendingStopAction === `${currentStop.id}:skipped`}
                   disabled={pendingStopAction !== null}
                   onClick={() => void markStop(currentStop, 'skipped')}
@@ -699,7 +699,7 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                 onClick={() =>
                   setAlternativesMode(hasGpsFix ? 'results' : 'picker')
                 }
-                className="w-full flex items-center justify-between px-3 py-2.5 mt-2.5 rounded-[10px] border border-dashed border-[var(--line)] bg-[var(--bg2)] text-[13px] text-[var(--tx)] text-left hover:bg-[var(--line)]/40 transition-colors"
+                className="w-full flex items-center justify-between px-3 py-2.5 mt-2.5 rounded-[10px] border border-dashed border-[var(--line)] bg-[var(--sub)] text-[13px] text-[var(--tx)] text-left hover:bg-[var(--line)]/40 transition-colors"
               >
                 <span className="flex items-center gap-2 font-medium">
                   <Icon
@@ -742,15 +742,16 @@ export function LiveTripScreen({ tripId }: LiveTripScreenProps) {
                         </span>
                       ) : stop.status === 'skipped' ? (
                         <div className="flex items-center gap-1">
-                          <span className="text-[12px] text-[var(--bad)]">Skipped</span>
+                          <span className="text-[12px] text-[var(--bad)] font-medium">Skipped</span>
                           <TextButton
                             size="sm"
-                            className="!px-2 !text-[12px]"
+                            className="!px-2 !text-[12px] gap-1"
                             disabled={pendingStopAction !== null}
                             onClick={() =>
                               void markStop(stop, 'upcoming', { showUndoForSkip: false })
                             }
                           >
+                            <Icon name="restore" size="xs" />
                             Restore
                           </TextButton>
                         </div>

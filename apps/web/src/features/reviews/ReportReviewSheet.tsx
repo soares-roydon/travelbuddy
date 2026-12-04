@@ -134,8 +134,8 @@ export function ReportReviewSheet({
                     key={opt.value}
                     className={`flex items-start gap-3 p-3 rounded-[var(--r)] border cursor-pointer transition-colors ${
                       checked
-                        ? 'border-[var(--tx)] bg-[var(--bg2)]'
-                        : 'border-[var(--line)] bg-[var(--bg)]'
+                        ? 'border-[var(--pri)] bg-[var(--pri-s)]'
+                        : 'border-[var(--line)] bg-[var(--surf)]'
                     }`}
                   >
                     <input
@@ -144,7 +144,7 @@ export function ReportReviewSheet({
                       value={opt.value}
                       checked={checked}
                       onChange={() => setReason(opt.value)}
-                      className="mt-0.5 accent-[var(--tx)]"
+                      className="mt-0.5 accent-[var(--pri)]"
                     />
                     <div>
                       <div className="font-medium text-[14px] text-[var(--tx)]">{opt.label}</div>

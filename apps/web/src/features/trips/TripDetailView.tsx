@@ -187,10 +187,10 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
               ) : null}
             </div>
             <span
-              className={`text-[11px] font-medium px-[8px] py-[2px] rounded-full whitespace-nowrap ${
+              className={`text-[11px] font-semibold px-[9px] py-[2px] rounded-full whitespace-nowrap ${
                 isActive
-                  ? 'bg-[color-mix(in_srgb,var(--warn)_14%,var(--bg))] text-[var(--warn)]'
-                  : 'bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)]'
+                  ? 'bg-[var(--warn-t)] text-[var(--warn)]'
+                  : 'bg-[var(--ok-t)] text-[var(--ok)]'
               }`}
             >
               {isActive ? 'Live now' : 'Completed'}
@@ -200,20 +200,20 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
 
         {/* Summary Stats */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
-            <b className="block text-[20px] font-semibold tracking-[-0.02em] text-[var(--tx)] tn">
+          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--surf)] border border-[var(--line)]">
+            <b className="block text-[20px] font-bold tracking-[-0.02em] text-[var(--tx)] tn">
               {visitedCount}
             </b>
             <small className="text-[11px] text-[var(--mu)]">Visited</small>
           </div>
-          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
-            <b className="block text-[20px] font-semibold tracking-[-0.02em] text-[var(--tx)] tn">
+          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--surf)] border border-[var(--line)]">
+            <b className="block text-[20px] font-bold tracking-[-0.02em] text-[var(--tx)] tn">
               {skippedCount}
             </b>
             <small className="text-[11px] text-[var(--mu)]">Skipped</small>
           </div>
-          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
-            <b className="block text-[18px] font-semibold tracking-[-0.02em] text-[var(--tx)] tn leading-[28px]">
+          <div className="text-center py-3 px-2 rounded-[var(--r)] bg-[var(--surf)] border border-[var(--line)]">
+            <b className="block text-[18px] font-bold tracking-[-0.02em] text-[var(--tx)] tn leading-[28px]">
               {formatDurationBetween(trip.startedAt, trip.endedAt)}
             </b>
             <small className="text-[11px] text-[var(--mu)]">Duration</small>
@@ -222,8 +222,10 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
 
         {/* Stops Status Timeline (no coordinates per FR-072) */}
         <div>
-          <h3 className="text-[14px] font-semibold mb-2">Stops</h3>
-          <div className="bg-[var(--bg)] rounded-[var(--r)] border border-[var(--line)] divide-y divide-[var(--line)]">
+          <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--mu)] mb-2">
+            Stops
+          </h3>
+          <div className="bg-[var(--surf)] rounded-[var(--r)] border border-[var(--line)] divide-y divide-[var(--line)]">
             {trip.stops.map((stop) => {
               const statusText =
                 stop.status === 'visited'

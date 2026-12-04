@@ -3,7 +3,7 @@
 import type { Pick as TaxonomyPick, Taxonomy } from '@travelbuddy/contracts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapView } from '@/components/map/MapView';
 import { resolveCategoryPinTheme } from '@/components/map/categoryPins';
 import { Icon, resolveGroupIconName } from '@/components/svg/Icon';
@@ -61,6 +61,7 @@ export function PlannerWizard() {
   >({});
 
   const [generating, setGenerating] = useState(false);
+  const dateInputRef = useRef<HTMLInputElement | null>(null);
   const [generateError, setGenerateError] = useState<{
     message: string;
     action?: 'step1' | 'login' | 'retry';
@@ -249,11 +250,11 @@ export function PlannerWizard() {
         </div>
 
         {/* Progress steps (.step) */}
-        <div className="flex gap-1 mt-3.5 mb-5" aria-hidden="true">
-          <i className="flex-1 h-[3px] rounded-[2px] bg-[var(--tx)]" />
+        <div className="flex gap-1.5 mt-3.5 mb-5" aria-hidden="true">
+          <i className="flex-1 h-[3px] rounded-[2px] bg-[var(--pri)]" />
           <i
             className={`flex-1 h-[3px] rounded-[2px] ${
-              step >= 2 ? 'bg-[var(--tx)]' : 'bg-[var(--line)]'
+              step >= 2 ? 'bg-[var(--pri)]' : 'bg-[var(--line)]'
             }`}
           />
           <i className="flex-1 h-[3px] rounded-[2px] bg-[var(--line)]" />
@@ -261,7 +262,7 @@ export function PlannerWizard() {
 
         {step === 1 ? (
           <div>
-            <div className="rounded-[var(--r)] overflow-hidden border border-[var(--line)] bg-[var(--bg)]">
+            <div className="rounded-[var(--r)] overflow-hidden border border-[var(--line)] bg-[var(--surf)]">
               <div
                 className="h-[190px] w-full relative cursor-pointer"
                 onClick={() => setPickerOpen(true)}
@@ -269,7 +270,7 @@ export function PlannerWizard() {
                 <MapView
                   key={`${startPoint.lat}-${startPoint.lng}`}
                   center={{ lat: startPoint.lat, lng: startPoint.lng }}
-                  zoom={12}
+                  zoom={13}
                   hideAttribution
                   markers={[
                     {
@@ -281,10 +282,10 @@ export function PlannerWizard() {
                   ]}
                 />
               </div>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-t border-[var(--line)]">
-                <Icon name="pin" size="sm" className="text-[var(--tx)]" />
+              <div className="flex items-center gap-2.5 px-3.5 py-3 border-t border-[var(--line)]">
+                <Icon name="pin" size="sm" className="text-[var(--pri)]" />
                 <div className="flex-1 min-w-0">
-                  <div className="text-[14px] font-medium text-[var(--tx)] truncate">
+                  <div className="text-[14px] font-semibold text-[var(--tx)] truncate">
                     {startPoint.label || 'Pinned location'}
                   </div>
                   <div className="text-[12px] text-[var(--mu)] truncate">{startSubtitle}</div>
@@ -293,26 +294,57 @@ export function PlannerWizard() {
               </div>
             </div>
 
-            <h2 className="text-[12px] font-medium text-[var(--mu)] mt-6 mb-2.5">When</h2>
-            <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] divide-y divide-[var(--line)]">
-              <label className="relative flex items-center justify-between px-3.5 min-h-[44px] py-2 cursor-pointer">
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--mu)] mt-6 mb-2.5">
+              When
+            </h2>
+            <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)] divide-y divide-[var(--line)]">
+              <div
+                onClick={() => {
+                  const input = dateInputRef.current;
+                  if (!input) return;
+                  input.focus();
+                  if (typeof input.showPicker === 'function') {
+                    try {
+                      input.showPicker();
+                    } catch {
+                      input.click();
+                    }
+                  } else {
+                    input.click();
+                  }
+                }}
+                className="relative flex items-center justify-between px-3.5 min-h-[48px] py-2 cursor-pointer"
+              >
                 <span className="text-[14px] text-[var(--tx)]">Start date</span>
-                <span className="inline-flex items-center gap-2 text-[14px] text-[var(--tx)] tn">
+                <span className="relative inline-flex items-center gap-2 border border-[var(--line)] bg-[var(--sub)] rounded-[10px] px-2.5 py-1.5 text-[13px] font-semibold text-[var(--pri)] tn">
+                  <Icon name="cal" size="xs" />
                   <span>{formatShortDate(startDate)}</span>
-                  <Icon name="cal" size="xs" className="text-[var(--mu)]" />
+                  <Icon name="down" size="xs" />
+                  <input
+                    ref={dateInputRef}
+                    type="date"
+                    aria-label="Start date"
+                    value={startDate}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const input = e.currentTarget as HTMLInputElement & { showPicker?: () => void };
+                      if (typeof input.showPicker === 'function') {
+                        try {
+                          input.showPicker();
+                        } catch {
+                          // Ignore NotAllowedError when triggered programmatically
+                        }
+                      }
+                    }}
+                    onChange={(e) => {
+                      if (e.target.value) setStartDate(e.target.value);
+                    }}
+                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                  />
                 </span>
-                <input
-                  type="date"
-                  aria-label="Start date"
-                  value={startDate}
-                  onChange={(e) => {
-                    if (e.target.value) setStartDate(e.target.value);
-                  }}
-                  className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                />
-              </label>
+              </div>
 
-              <div className="flex items-center justify-between px-3.5 min-h-[44px] py-2">
+              <div className="flex items-center justify-between px-3.5 min-h-[46px] py-2">
                 <span className="text-[14px] text-[var(--tx)]">Days</span>
                 <div className="flex items-center gap-3">
                   <button
@@ -320,7 +352,7 @@ export function PlannerWizard() {
                     aria-label="Fewer days"
                     disabled={days <= 1}
                     onClick={() => setDays((d) => Math.max(1, d - 1))}
-                    className="w-[32px] h-[32px] rounded-[8px] border border-[var(--line)] grid place-items-center text-[var(--tx)] disabled:opacity-40"
+                    className="w-[32px] h-[32px] rounded-[8px] border border-[var(--line)] bg-[var(--sub)] grid place-items-center text-[var(--tx)] disabled:opacity-40"
                   >
                     −
                   </button>
@@ -332,7 +364,7 @@ export function PlannerWizard() {
                     aria-label="More days"
                     disabled={days >= 14}
                     onClick={() => setDays((d) => Math.min(14, d + 1))}
-                    className="w-[32px] h-[32px] rounded-[8px] border border-[var(--line)] grid place-items-center text-[var(--tx)] disabled:opacity-40"
+                    className="w-[32px] h-[32px] rounded-[8px] border border-[var(--line)] bg-[var(--sub)] grid place-items-center text-[var(--tx)] disabled:opacity-40"
                   >
                     +
                   </button>
@@ -341,8 +373,10 @@ export function PlannerWizard() {
             </div>
 
             <div className="flex items-center justify-between mt-6 mb-1">
-              <h2 className="text-[12px] font-medium text-[var(--mu)]">Travel radius</h2>
-              <b className="text-[13px] font-semibold text-[var(--tx)] tn">{radiusKm} km</b>
+              <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--mu)]">
+                Travel radius
+              </h2>
+              <b className="text-[13px] font-semibold text-[var(--pri)] tn">{radiusKm} km</b>
             </div>
             <input
               type="range"
@@ -351,7 +385,7 @@ export function PlannerWizard() {
               value={radiusKm}
               onChange={(e) => setRadiusKm(Number(e.target.value))}
               aria-label="Maximum distance in kilometres"
-              className="w-full accent-[var(--tx)] my-1.5"
+              className="w-full accent-[var(--pri)] my-1.5"
             />
             <div className="flex justify-between text-[11px] text-[var(--mu)] tn">
               <span>1 km</span>
@@ -361,11 +395,13 @@ export function PlannerWizard() {
               Straight line from your start. Road distance is checked per day.
             </p>
 
-            <h2 className="text-[12px] font-medium text-[var(--mu)] mt-6 mb-2.5">Stops per day</h2>
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--mu)] mt-6 mb-2.5">
+              Stops per day
+            </h2>
             <div
               role="group"
               aria-label="Stops per day"
-              className="flex p-[3px] rounded-[10px] bg-[var(--bg2)] border border-[var(--line)]"
+              className="flex p-[3px] rounded-[10px] bg-[var(--sub)]"
             >
               {([3, 4, 5] as const).map((count) => {
                 const active = stopsPerDay === count;
@@ -375,10 +411,10 @@ export function PlannerWizard() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setStopsPerDay(count)}
-                    className={`flex-1 h-[32px] text-center px-3 rounded-[7px] text-[13px] whitespace-nowrap transition-all ${
+                    className={`flex-1 h-[34px] text-center px-3 rounded-[8px] text-[13px] whitespace-nowrap transition-all ${
                       active
-                        ? 'bg-[var(--bg)] text-[var(--tx)] font-medium shadow-[0_0_0_1px_var(--line)]'
-                        : 'text-[var(--mu)] hover:text-[var(--tx)]'
+                        ? 'bg-[var(--surf)] text-[var(--tx)] font-semibold shadow-[0_1px_3px_#0f1c2e22]'
+                        : 'text-[var(--mu)] font-medium hover:text-[var(--tx)]'
                     }`}
                   >
                     {count} stops
@@ -435,10 +471,10 @@ export function PlannerWizard() {
                     return (
                       <label
                         key={group.id}
-                        className={`relative flex items-center gap-2.5 p-2.5 rounded-[var(--r)] border cursor-pointer transition-colors ${
+                        className={`relative flex items-center gap-2.5 p-3 rounded-[var(--r)] border cursor-pointer transition-colors ${
                           checked
-                            ? 'border-[var(--tx)] bg-[var(--bg2)]'
-                            : 'border-[var(--line)] bg-[var(--bg)]'
+                            ? 'border-[var(--pri)] bg-[var(--pri-s)]'
+                            : 'border-[var(--line)] bg-[var(--surf)]'
                         }`}
                       >
                         <input
@@ -493,7 +529,7 @@ export function PlannerWizard() {
                       return (
                         <section
                           key={group.id}
-                          className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] p-3 mb-2"
+                          className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)] p-3.5 mb-2.5"
                         >
                           <h4
                             className="flex items-center gap-2 text-[13.5px] font-medium mb-2.5"
@@ -564,7 +600,7 @@ export function PlannerWizard() {
       </div>
 
       {/* Sticky Footer (.cta2) */}
-      <div className="flex-none px-5 py-3 bg-[var(--bg)] border-t border-[var(--line)] space-y-2">
+      <div className="flex-none px-4 py-3 bg-[var(--surf)] border-t border-[var(--line)] space-y-2">
         <div className="text-[12px] text-[var(--mu)] tn text-center">
           {step === 1
             ? `${days} ${days === 1 ? 'day' : 'days'} · ${stopsPerDay} stops a day · ${radiusKm} km radius`
