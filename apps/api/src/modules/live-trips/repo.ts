@@ -3,6 +3,7 @@ import type {
   CategoryRefSchema,
   LiveTrip,
   LiveTripStop,
+  OpeningHours,
   PlaceSummary,
   StopStatus,
 } from '@travelbuddy/contracts';
@@ -55,6 +56,7 @@ interface PlaceSummaryDbRow {
   external_rating_count: number | null;
   external_rating_source: string | null;
   external_rating_as_of: string | null;
+  opening_hours: OpeningHours | null;
 }
 
 function normalizeCdnBase(cdnBaseUrl: string): string {
@@ -104,7 +106,8 @@ export async function hydratePlaceSummaries(
       p.external_rating_avg,
       p.external_rating_count,
       p.external_rating_source,
-      p.external_rating_as_of::text AS external_rating_as_of
+      p.external_rating_as_of::text AS external_rating_as_of,
+      p.opening_hours
     FROM places p
     WHERE p.id = ANY($1::uuid[])
     `,
@@ -215,6 +218,7 @@ export async function hydratePlaceSummaries(
           : null,
       },
       thumbnailUrl: thumbnailsByPlace.get(row.id) ?? null,
+      openingHours: row.opening_hours ?? null,
     });
   }
 

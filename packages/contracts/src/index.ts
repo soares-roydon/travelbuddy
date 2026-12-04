@@ -281,21 +281,6 @@ export const PhotoSchema = Type.Object(
 );
 export type Photo = Static<typeof PhotoSchema>;
 
-export const PlaceSummarySchema = Type.Object(
-  {
-    id: UUIDSchema,
-    name: Type.String(),
-    location: CoordinatesSchema,
-    locality: Type.Union([Type.String(), Type.Null()]),
-    categories: Type.Array(CategoryRefSchema),
-    rating: RatingSummarySchema,
-    thumbnailUrl: Type.Union([Type.String({ format: 'uri' }), Type.Null()]),
-    straightLineM: Type.Optional(Type.Number({ minimum: 0 })),
-  },
-  { additionalProperties: false }
-);
-export type PlaceSummary = Static<typeof PlaceSummarySchema>;
-
 export const OpeningHoursSchema = Type.Object(
   {
     periods: Type.Array(
@@ -311,6 +296,23 @@ export const OpeningHoursSchema = Type.Object(
   },
   { additionalProperties: false }
 );
+export type OpeningHours = Static<typeof OpeningHoursSchema>;
+
+export const PlaceSummarySchema = Type.Object(
+  {
+    id: UUIDSchema,
+    name: Type.String(),
+    location: CoordinatesSchema,
+    locality: Type.Union([Type.String(), Type.Null()]),
+    categories: Type.Array(CategoryRefSchema),
+    rating: RatingSummarySchema,
+    thumbnailUrl: Type.Union([Type.String({ format: 'uri' }), Type.Null()]),
+    openingHours: Type.Optional(Type.Union([OpeningHoursSchema, Type.Null()])),
+    straightLineM: Type.Optional(Type.Number({ minimum: 0 })),
+  },
+  { additionalProperties: false }
+);
+export type PlaceSummary = Static<typeof PlaceSummarySchema>;
 
 export const PlaceSchema = Type.Composite(
   [

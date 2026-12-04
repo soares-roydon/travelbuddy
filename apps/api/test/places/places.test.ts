@@ -287,7 +287,13 @@ describe('Places routes (FR-008..025, FR-052..060, AC-002, AC-003, AC-018)', () 
 
       expect(res.statusCode).toBe(200);
       expect(res.headers['cache-control']).toBe('no-store');
-      const body = res.json<{ items: Array<{ id: string }>; nextCursor: string | null }>();
+      const body = res.json<{
+        items: Array<{
+          id: string;
+          openingHours?: { periods: Array<{ day: number; opens: string; closes: string }> } | null;
+        }>;
+        nextCursor: string | null;
+      }>();
       const ids = body.items.map((p) => p.id);
 
       expect(ids).toContain(placeAId);
@@ -296,6 +302,8 @@ describe('Places routes (FR-008..025, FR-052..060, AC-002, AC-003, AC-018)', () 
       expect(ids).toContain(photoHeavyPlaceId);
       expect(ids).not.toContain(inactivePlaceId);
       expect(body.nextCursor).toBeNull();
+      const placeAItem = body.items.find((p) => p.id === placeAId);
+      expect(placeAItem?.openingHours?.periods).toHaveLength(1);
     });
 
     it('paginates deterministically with cursor across multiple pages (name sort & q sort)', async () => {

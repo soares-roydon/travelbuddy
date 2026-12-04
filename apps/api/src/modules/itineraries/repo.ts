@@ -271,6 +271,7 @@ async function hydratePlacesFromRows(
       categories,
       rating: buildRatingSummary(row),
       thumbnailUrl: thumbnailsMap.get(row.id) ?? null,
+      openingHours: row.opening_hours ?? null,
     };
     if (row.straight_line_m !== undefined) {
       summary.straightLineM = Number(row.straight_line_m);

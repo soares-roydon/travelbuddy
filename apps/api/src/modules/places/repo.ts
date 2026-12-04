@@ -256,6 +256,7 @@ export async function findPlaces(
     'p.external_rating_count',
     'p.external_rating_source',
     "to_char(p.external_rating_as_of, 'YYYY-MM-DD') AS external_rating_as_of",
+    'p.opening_hours',
   ];
 
   const whereClauses: string[] = ['p.is_active = true'];
@@ -398,6 +399,7 @@ export async function findPlaces(
       categories: categoriesMap.get(row.id) ?? [],
       rating: buildRatingSummary(row),
       thumbnailUrl: thumbnailsMap.get(row.id) ?? null,
+      openingHours: row.opening_hours ?? null,
     };
     if (row.straight_line_m !== undefined) {
       summary.straightLineM = row.straight_line_m;
