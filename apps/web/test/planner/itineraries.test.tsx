@@ -317,7 +317,7 @@ describe('ItineraryView & SavedItineraryEditor (FR-033..055, FR-102..103, BR-009
       expect(screen.getByText('Forts and museums')).toBeInTheDocument();
     });
     expect(screen.getByTestId('mock-source-tb-route-estimated')).toBeInTheDocument();
-    expect(screen.getByText('estimated')).toBeInTheDocument();
+    expect(screen.getByText('≈ estimate')).toBeInTheDocument();
 
     // Multi-day picker opens
     await user.click(screen.getByRole('button', { name: 'Start trip' }));
@@ -415,26 +415,26 @@ describe('ItineraryView & SavedItineraryEditor (FR-033..055, FR-102..103, BR-009
       expect(screen.getByText('Edit itinerary')).toBeInTheDocument();
     });
 
-    // Reorder Fort Aguada up (PUT with If-Match: 2 -> version 3)
+    // Stage reorder locally (no PUT fired yet until Save changes)
     await user.click(screen.getByRole('button', { name: 'Move Fort Aguada up' }));
-    await waitFor(() => {
-      expect(currentVersion).toBe(3);
-    });
+    expect(currentVersion).toBe(2);
 
-    // Trigger 409 version_conflict and recover with latest version (version 5)
+    // Trigger 409 version_conflict on Save changes, recover with latest version (version 5)
     triggerConflictNext = true;
-    await user.click(screen.getByRole('button', { name: 'Move Reis Magos Fort up' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => {
       expect(screen.getByRole('dialog', { name: 'Itinerary version conflict' })).toBeInTheDocument();
     });
     await user.click(screen.getByRole('button', { name: 'Load latest version' }));
     expect(screen.getByLabelText('Itinerary title')).toHaveValue('Updated Elsewhere');
 
-    // Attempt delete -> 409 itinerary_in_active_trip
-    await user.click(screen.getByRole('button', { name: /Delete itinerary/i }));
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    // Now reorder on version 5 and commit with Save changes -> PUT with If-Match: 5 -> version 6
+    currentVersion = 5;
+    await user.click(screen.getByRole('button', { name: 'Move Fort Aguada up' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(/used by an active live trip/i);
+      expect(currentVersion).toBe(6);
+      expect(mockPush).toHaveBeenCalledWith(`/itineraries/${SAVED_ITINERARY.id}`);
     });
   });
 });

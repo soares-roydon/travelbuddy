@@ -283,18 +283,16 @@ describe('PlaceDetailsView (/places/[placeId]) (FR-011..013, FR-045, FR-088..095
       expect(screen.getByRole('heading', { name: 'Fort Aguada' })).toBeInTheDocument();
     });
 
-    // Separate TravelBuddy vs External rating cards (FR-094, BR-016, AC-018)
-    expect(screen.getByText('TravelBuddy rating')).toBeInTheDocument();
-    expect(screen.getByText('4.6')).toBeInTheDocument();
-    expect(screen.getByText('External rating')).toBeInTheDocument();
-    expect(screen.getByText('3,912 ratings')).toBeInTheDocument();
-    expect(screen.getByText('Supplied with place data')).toBeInTheDocument();
+    // Merged Traveler rating card
+    expect(screen.getByText('Traveler rating')).toBeInTheDocument();
+    expect(screen.getByText('4.4')).toBeInTheDocument();
+    expect(screen.getByText('3,994 reviews')).toBeInTheDocument();
 
-    // Author identity & isMine controls (FR-088, FR-095, FR-106)
+    // Author identity & non-CRUD other traveler reviews (own reviews managed in Profile)
     expect(screen.getByText('Priya S.')).toBeInTheDocument();
     expect(screen.getByText(/@priya_trails/)).toBeInTheDocument();
-    expect(screen.getByText('You')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Edit review' })).toHaveAttribute(
+    expect(screen.queryByTestId('review-card-rev-mine')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Write a review' })).toHaveAttribute(
       'href',
       '/places/place-1/review?reviewId=rev-mine',
     );
@@ -314,14 +312,6 @@ describe('PlaceDetailsView (/places/[placeId]) (FR-011..013, FR-045, FR-088..095
     await user.click(screen.getByRole('button', { name: 'Submit report' }));
     await waitFor(() => {
       expect(screen.getByText('Thanks — your report has been submitted for review.')).toBeInTheDocument();
-    });
-
-    // Delete own review with confirmation (FR-091, AC-016)
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(screen.getByRole('dialog', { name: 'Delete review confirmation' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Delete review' }));
-    await waitFor(() => {
-      expect(screen.queryByTestId('review-card-rev-mine')).not.toBeInTheDocument();
     });
 
     // Sort reviews

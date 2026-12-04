@@ -71,7 +71,7 @@ function DeleteAccountContent() {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-[var(--bg)] text-[var(--tx)]">
-      <div className="flex items-center gap-[4px] py-[4px] pr-[10px] pl-[6px] min-h-[52px] flex-none border-b border-[var(--line)]">
+      <div className="flex items-center gap-[4px] py-[4px] pr-[10px] pl-[6px] min-h-[54px] flex-none bg-[var(--surf)] border-b border-[var(--line)]">
         <IconButton label="Back to profile" onClick={() => router.push('/profile')}>
           <Icon name="back" />
         </IconButton>
@@ -143,7 +143,7 @@ function DeleteAccountContent() {
             <div
               role="dialog"
               aria-label="Confirm account deletion"
-              className="rounded-[var(--r)] bg-[var(--bg)] p-4 border-[1.5px] border-[var(--bad)] space-y-3"
+              className="rounded-[var(--r)] bg-[var(--surf)] p-4 border-[1.5px] border-[var(--bad)] space-y-3"
             >
               <p className="text-[14px] font-semibold text-[var(--tx)]">
                 Are you sure you want to delete your account permanently?

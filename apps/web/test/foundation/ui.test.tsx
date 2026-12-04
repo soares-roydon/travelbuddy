@@ -136,8 +136,9 @@ describe('Foundation shell, UI primitives, and MapView', () => {
     expect(screen.getByLabelText('Stop 2: current')).toHaveTextContent('2');
     expect(screen.getByLabelText('Stop 3: visited')).toBeInTheDocument();
     expect(screen.getByLabelText('Stop 4: skipped')).toBeInTheDocument();
-    expect(screen.getByText('TravelBuddy rating')).toBeInTheDocument();
-    expect(screen.getByText('External rating')).toBeInTheDocument();
+    expect(screen.getByText('Traveler rating')).toBeInTheDocument();
+    expect(screen.getByText('4.4')).toBeInTheDocument();
+    expect(screen.getByText('3,994 reviews')).toBeInTheDocument();
     expect(screen.getByText('Matches your interest: Fort')).toBeInTheDocument();
     expect(screen.getByText('Any Historical place')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Connection lost. Reconnecting.');
@@ -383,12 +384,12 @@ describe('Foundation shell, UI primitives, and MapView', () => {
       },
       'dark',
     );
-    expect((darkCleaned.layers[0] as { paint?: Record<string, unknown> }).paint?.['background-color']).toBe('#12151B');
-    expect((darkCleaned.layers[1] as { paint?: Record<string, unknown> }).paint?.['fill-color']).toBe('#0B1B2E');
+    expect((darkCleaned.layers[0] as { paint?: Record<string, unknown> }).paint?.['background-color']).toBe('#14212C');
+    expect((darkCleaned.layers[1] as { paint?: Record<string, unknown> }).paint?.['fill-color']).toBe('#0C2231');
     expect((darkCleaned.layers[2] as { paint?: Record<string, unknown> }).paint?.['line-color']).toBe('#D99B38');
-    expect((darkCleaned.layers[3] as { paint?: Record<string, unknown> }).paint?.['line-color']).toBe('#475569');
-    expect((darkCleaned.layers[4] as { paint?: Record<string, unknown> }).paint?.['line-color']).toBe('#07090C');
-    expect((darkCleaned.layers[5] as { paint?: Record<string, unknown> }).paint?.['text-color']).toBe('#F1F5F9');
+    expect((darkCleaned.layers[3] as { paint?: Record<string, unknown> }).paint?.['line-color']).toBe('#3E5266');
+    expect((darkCleaned.layers[4] as { paint?: Record<string, unknown> }).paint?.['line-color']).toBe('#0A131C');
+    expect((darkCleaned.layers[5] as { paint?: Record<string, unknown> }).paint?.['text-color']).toBe('#F0F5FA');
 
     expect(resolveCategoryPinTheme('historical').glyph).toBe('fort');
     expect(resolveCategoryPinTheme('food').glyph).toBe('food');

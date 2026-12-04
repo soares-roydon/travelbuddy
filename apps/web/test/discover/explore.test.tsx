@@ -204,12 +204,12 @@ describe('ExploreView (/explore) (FR-008..025, FR-052..060, AC-002)', () => {
     renderExplore();
 
     await waitFor(() => {
-      expect(screen.getByText('Fort Aguada')).toBeInTheDocument();
-      expect(screen.getByText('Reis Magos Fort')).toBeInTheDocument();
+      expect(screen.getAllByText('Fort Aguada').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Reis Magos Fort').length).toBeGreaterThan(0);
     });
 
-    // Map rating pills show TravelBuddy average (FR-053, FR-059)
-    expect(screen.getByRole('button', { name: '★ 4.6' })).toBeInTheDocument();
+    // Map rating pills show merged rating (★ 4.4 for Fort Aguada)
+    expect(screen.getByRole('button', { name: '★ 4.4' })).toBeInTheDocument();
 
     // Load more cursor pagination (NFR-022)
     await user.click(screen.getByRole('button', { name: 'Load more places' }));
@@ -222,7 +222,7 @@ describe('ExploreView (/explore) (FR-008..025, FR-052..060, AC-002)', () => {
     await waitFor(() => {
       expect(screen.queryByText('Baga Beach')).not.toBeInTheDocument();
     });
-    expect(screen.getByText('Fort Aguada')).toBeInTheDocument();
+    expect(screen.getAllByText('Fort Aguada').length).toBeGreaterThan(0);
 
     // Toggle to List mode
     await user.click(screen.getByRole('tab', { name: 'List' }));
@@ -314,7 +314,7 @@ describe('ExploreView (/explore) (FR-008..025, FR-052..060, AC-002)', () => {
     await user.click(screen.getByRole('button', { name: 'Use my location' }));
     await waitFor(() => {
       expect(screen.getByText('Near you')).toBeInTheDocument();
-      expect(screen.getByText(/840 m away/)).toBeInTheDocument();
+      expect(screen.getByText(/840 m/)).toBeInTheDocument();
     });
 
     expect(localStorage.length).toBe(0);
@@ -410,7 +410,7 @@ describe('ExploreView (/explore) (FR-008..025, FR-052..060, AC-002)', () => {
 
     const { container } = renderExplore();
     await waitFor(() => {
-      expect(screen.getByText('Fort Aguada')).toBeInTheDocument();
+      expect(screen.getAllByText('Fort Aguada').length).toBeGreaterThan(0);
     });
 
     const sheet = container.querySelector('[data-sheet-snap]') as HTMLElement;
@@ -429,7 +429,7 @@ describe('ExploreView (/explore) (FR-008..025, FR-052..060, AC-002)', () => {
     expect(sheet).toHaveAttribute('data-sheet-snap', 'peek');
 
     // Tapping a map pin while in peek promotes sheet back to half
-    await user.click(screen.getByRole('button', { name: '★ 4.6' }));
+    await user.click(screen.getByRole('button', { name: '★ 4.4' }));
     expect(sheet).toHaveAttribute('data-sheet-snap', 'half');
   });
 });

@@ -26,7 +26,7 @@ export function FormField({
     <div className={`block mb-[14px] ${className}`.trim()}>
       <label
         htmlFor={htmlFor}
-        className="block font-medium text-[12px] text-[var(--mu)] mb-[6px]"
+        className="block font-semibold text-[12px] text-[var(--mu)] mb-[6px]"
       >
         {label}
       </label>
@@ -53,12 +53,12 @@ export function getInputClassName(options?: {
 }): string {
   const { invalid = false, readOnly = false, withPrefix = false, withTrailing = false } = options ?? {};
   const stateClasses = invalid
-    ? 'border-[var(--bad)] bg-[var(--bg)] text-[var(--tx)]'
+    ? 'border-[var(--bad)] bg-[var(--surf)] text-[var(--tx)]'
     : readOnly
-      ? 'border-[var(--line)] bg-[var(--bg2)] text-[var(--mu)]'
-      : 'border-[var(--line)] bg-[var(--bg)] text-[var(--tx)] focus:outline-none focus:border-[var(--tx)]';
+      ? 'border-[var(--line)] bg-[var(--sub)] text-[var(--mu)]'
+      : 'border-[var(--line)] bg-[var(--surf)] text-[var(--tx)] focus:outline-none focus:border-[var(--pri)]';
 
-  return `w-full h-[42px] rounded-[8px] border text-[14px] ${
-    withPrefix ? 'pl-[30px]' : 'pl-[12px]'
-  } ${withTrailing ? 'pr-[42px]' : 'pr-[12px]'} ${stateClasses}`.trim();
+  return `w-full h-[44px] rounded-[10px] border text-[14px] ${
+    withPrefix ? 'pl-[30px]' : 'pl-[13px]'
+  } ${withTrailing ? 'pr-[42px]' : 'pr-[13px]'} ${stateClasses}`.trim();
 }

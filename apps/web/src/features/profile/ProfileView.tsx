@@ -206,48 +206,45 @@ function ProfileContent() {
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-[var(--bg)] text-[var(--tx)]">
-      <div
-        className="relative h-[72px] flex-none"
-        style={{ background: 'linear-gradient(135deg,#0891b2,#2563eb 55%,#9333ea)' }}
-      />
+      <div className="tb-band relative h-[92px] flex-none border-b border-[var(--line)]" />
 
-      <div className="px-[18px] -mt-[32px] relative z-[3]">
+      <div className="px-[18px] -mt-[34px] relative z-[3]">
         <div className="flex items-end gap-[12px]">
           <Avatar
             src={user.avatarUrl}
             name={user.displayName}
             size="lg"
-            className="border-[3px] border-[var(--bg)]"
+            className="border-[3px] border-[var(--bg)] shadow-sm"
           />
           <Link
             href="/profile/edit"
-            className="ml-auto inline-flex items-center justify-center gap-[6px] h-[34px] px-[12px] rounded-[9px] bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] font-medium text-[12.5px] whitespace-nowrap hover:bg-[var(--bg2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)]"
+            className="ml-auto inline-flex items-center justify-center gap-[6px] h-[36px] px-[13px] rounded-[10px] bg-[var(--surf)] text-[var(--tx)] border border-[var(--line)] font-semibold text-[12.5px] whitespace-nowrap hover:bg-[var(--sub)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pri)]"
           >
             <Icon name="pencil" size="xs" />
             Edit profile
           </Link>
         </div>
 
-        <h1 className="text-[20px] leading-[1.15] font-semibold tracking-[-0.02em] mt-[10px]">
+        <h1 className="text-[22px] leading-[1.15] font-bold tracking-[-0.02em] mt-[10px]">
           {user.displayName}
         </h1>
         <div className="text-[13px] text-[var(--mu)]">@{user.username}</div>
 
         <div className="grid grid-cols-3 gap-[8px] mt-[14px] mb-[4px]">
-          <div className="text-center py-[11px] px-[6px] rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
-            <b className="block font-semibold text-[18px] tracking-[-0.02em] text-[var(--tx)] tn">
+          <div className="text-center py-[12px] px-[6px] rounded-[var(--r)] bg-[var(--surf)] border border-[var(--line)]">
+            <b className="block font-bold text-[19px] tracking-[-0.02em] text-[var(--tx)] tn">
               {stats.trips}
             </b>
             <small className="text-[11px] text-[var(--mu)]">Trips</small>
           </div>
-          <div className="text-center py-[11px] px-[6px] rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
-            <b className="block font-semibold text-[18px] tracking-[-0.02em] text-[var(--tx)] tn">
+          <div className="text-center py-[12px] px-[6px] rounded-[var(--r)] bg-[var(--surf)] border border-[var(--line)]">
+            <b className="block font-bold text-[19px] tracking-[-0.02em] text-[var(--tx)] tn">
               {stats.visited}
             </b>
             <small className="text-[11px] text-[var(--mu)]">Places visited</small>
           </div>
-          <div className="text-center py-[11px] px-[6px] rounded-[var(--r)] bg-[var(--bg)] border border-[var(--line)]">
-            <b className="block font-semibold text-[18px] tracking-[-0.02em] text-[var(--tx)] tn">
+          <div className="text-center py-[12px] px-[6px] rounded-[var(--r)] bg-[var(--surf)] border border-[var(--line)]">
+            <b className="block font-bold text-[19px] tracking-[-0.02em] text-[var(--tx)] tn">
               {stats.reviews}
             </b>
             <small className="text-[11px] text-[var(--mu)]">Reviews</small>
@@ -292,14 +289,14 @@ function ProfileContent() {
             </div>
           </Note>
         ) : trips.length === 0 ? (
-          <div className="px-[14px] py-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] text-[13px] text-[var(--mu)] flex items-center justify-between gap-3">
+          <div className="px-[14px] py-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)] text-[13px] text-[var(--mu)] flex items-center justify-between gap-3">
             <span>No trips recorded yet.</span>
-            <Link href="/plan" className="font-semibold text-[var(--tx)] underline shrink-0">
+            <Link href="/plan" className="font-semibold text-[var(--pri)] hover:underline shrink-0">
               Plan a trip
             </Link>
           </div>
         ) : (
-          <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] px-[14px]">
+          <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)] px-[14px]">
             {trips.map((trip) => {
               const title = itineraryTitles[trip.itineraryId] ?? `Day ${trip.dayNo} trip`;
               const href = trip.status === 'active' ? `/trips/${trip.id}/live` : `/trips/${trip.id}`;
@@ -312,7 +309,7 @@ function ProfileContent() {
                   <span>
                     <b className="font-semibold text-[var(--tx)]">{title}</b>
                     {trip.status === 'active' ? (
-                      <span className="ml-2 inline-block px-2 py-[1px] rounded-full text-[11px] font-medium bg-[color-mix(in_srgb,var(--ok)_12%,var(--bg))] text-[var(--ok)]">
+                      <span className="ml-2 inline-block px-2 py-[1px] rounded-full text-[11px] font-semibold bg-[var(--ok-t)] text-[var(--ok)]">
                         Live
                       </span>
                     ) : null}
@@ -361,14 +358,14 @@ function ProfileContent() {
             </div>
           </Note>
         ) : reviews.length === 0 ? (
-          <div className="px-[14px] py-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] text-[13px] text-[var(--mu)] flex items-center justify-between gap-3">
+          <div className="px-[14px] py-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)] text-[13px] text-[var(--mu)] flex items-center justify-between gap-3">
             <span>You haven&apos;t written any reviews yet.</span>
-            <Link href="/explore" className="font-semibold text-[var(--tx)] underline shrink-0">
+            <Link href="/explore" className="font-semibold text-[var(--pri)] hover:underline shrink-0">
               Explore Goa
             </Link>
           </div>
         ) : (
-          <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] px-[14px]">
+          <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)] px-[14px]">
             {reviews.map((review) => {
               const isConfirming = confirmDeleteReviewId === review.id;
               const isDeleting = deletingReviewId === review.id;
@@ -455,7 +452,7 @@ function ProfileContent() {
           history keeps visit times, not places you walked.
         </Note>
 
-        <div className="mt-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] px-[14px]">
+        <div className="mt-[12px] rounded-[var(--r)] border border-[var(--line)] bg-[var(--surf)] px-[14px]">
           {hasPasswordProvider ? (
             <Link
               href="/profile/password"

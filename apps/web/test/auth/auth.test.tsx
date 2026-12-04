@@ -292,7 +292,7 @@ describe('Auth routes: /login & /register (FR-001..003, FR-104, FR-105, NFR-005,
     expect(getAccessToken()).toBe('jwt-register-1');
   });
 
-  it('validates profile photo <= 5 MB on /register and attaches ready upload via PATCH /v1/me (FR-105, NFR-008, AC-025)', async () => {
+  it('registers with email on /register without inline photo upload step and reminds user to add avatar later (FR-001)', async () => {
     const user = userEvent.setup();
 
     const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -301,64 +301,15 @@ describe('Auth routes: /login & /register (FR-001..003, FR-104, FR-105, NFR-005,
         return new Response(null, { status: 401 });
       }
       if (url === '/v1/auth/register') {
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        expect(body.username).toBe('roydon');
         return new Response(
           JSON.stringify({
-            user: MOCK_USER,
-            accessToken: 'jwt-reg-avatar',
+            user: { ...MOCK_USER, avatarUrl: null },
+            accessToken: 'jwt-new',
             expiresInS: 900,
           }),
           { status: 201, headers: { 'Content-Type': 'application/json' } },
-        );
-      }
-      if (url === '/v1/media/uploads' && init?.method === 'POST') {
-        return new Response(
-          JSON.stringify({
-            upload: {
-              id: '00000000-0000-4000-8000-000000000099',
-              purpose: 'profile_image',
-              status: 'pending_upload',
-              rejectionReason: null,
-              photo: null,
-              avatarUrls: null,
-            },
-            put: {
-              url: 'https://s3.example.test/raw/99',
-              headers: { 'Content-Type': 'image/png' },
-              expiresAt: '2026-11-26T12:15:00Z',
-            },
-          }),
-          { status: 201, headers: { 'Content-Type': 'application/json' } },
-        );
-      }
-      if (url.startsWith('https://s3.example.test/')) {
-        return new Response(null, { status: 200 });
-      }
-      if (url === '/v1/media/uploads/00000000-0000-4000-8000-000000000099/complete') {
-        return new Response(
-          JSON.stringify({
-            id: '00000000-0000-4000-8000-000000000099',
-            purpose: 'profile_image',
-            status: 'ready',
-            rejectionReason: null,
-            photo: null,
-            avatarUrls: {
-              thumb: 'https://cdn.example.test/avatars/99/thumb.webp',
-              medium: 'https://cdn.example.test/avatars/99/medium.webp',
-            },
-          }),
-          { status: 202, headers: { 'Content-Type': 'application/json' } },
-        );
-      }
-      if (url === '/v1/me' && init?.method === 'PATCH') {
-        expect(JSON.parse(String(init.body))).toEqual({
-          avatarUploadId: '00000000-0000-4000-8000-000000000099',
-        });
-        return new Response(
-          JSON.stringify({
-            ...MOCK_USER,
-            avatarUrl: 'https://cdn.example.test/avatars/99/medium.webp',
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
         );
       }
       throw new Error(`Unexpected fetch: ${url}`);
@@ -367,13 +318,8 @@ describe('Auth routes: /login & /register (FR-001..003, FR-104, FR-105, NFR-005,
 
     renderWithProviders(<RegisterPage />);
 
-    const fileInput = screen.getByLabelText('Choose profile photo');
-    const oversized = new File([new Uint8Array(5_242_881)], 'huge.png', { type: 'image/png' });
-    await user.upload(fileInput, oversized);
-    expect(await screen.findByRole('alert')).toHaveTextContent('smaller than 5 MB');
-
-    const validFile = new File([new Uint8Array(512)], 'avatar.png', { type: 'image/png' });
-    await user.upload(fileInput, validFile);
+    expect(screen.queryByLabelText('Choose profile photo')).not.toBeInTheDocument();
+    expect(screen.getByText('Add a profile photo later in Profile.')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Display name'), 'Roydon');
     await user.type(screen.getByLabelText('Username'), 'roydon');
@@ -395,7 +341,7 @@ describe('Auth routes: /login & /register (FR-001..003, FR-104, FR-105, NFR-005,
     const renderButtonMock = vi.fn((parent: HTMLElement) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = 'Sign up with Google (GIS)';
+      btn.textContent = 'Continue with Google (GIS)';
       btn.addEventListener('click', () => {
         window.__testGoogleCallback?.({ credential: 'gis-rendered-id-token' });
       });
@@ -441,8 +387,8 @@ describe('Auth routes: /login & /register (FR-001..003, FR-104, FR-105, NFR-005,
       await waitFor(() => {
         expect(renderButtonMock).toHaveBeenCalledTimes(1);
       });
-      expect(screen.getByRole('button', { name: 'Sign up with Google' })).toBeInTheDocument();
-      const gisButton = screen.getByText('Sign up with Google (GIS)');
+      expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
+      const gisButton = screen.getByText('Continue with Google (GIS)');
       await user.click(gisButton);
 
       await waitFor(() => {
@@ -485,7 +431,7 @@ describe('Auth routes: /login & /register (FR-001..003, FR-104, FR-105, NFR-005,
 
     renderWithProviders(<RegisterPage />);
 
-    await user.click(screen.getByRole('button', { name: /Sign up with Google/i }));
+    await user.click(screen.getByRole('button', { name: /Continue with Google/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Google sign-in is not authorized for this origin',
     );

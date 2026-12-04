@@ -75,17 +75,18 @@ export function LoginView() {
     : '/register';
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-[var(--bg2)] text-[var(--tx)]">
-      <div className="px-[20px] pt-[36px] pb-[28px] max-w-[400px] mx-auto">
-        <div className="flex flex-col items-center text-center mb-[22px]">
+    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-[var(--bg)] text-[var(--tx)] relative">
+      <div className="tb-band h-[148px] w-full absolute inset-x-0 top-0 pointer-events-none" aria-hidden="true" />
+      <div className="relative z-[1] px-[20px] pt-[34px] pb-[28px] max-w-[400px] mx-auto">
+        <div className="flex flex-col items-center text-center mb-[20px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/favicon.svg"
             alt=""
             aria-hidden="true"
-            className="w-[68px] h-[68px] rounded-[16px] border border-[var(--line)] shadow-sm bg-white mb-[14px]"
+            className="w-[64px] h-[64px] rounded-[16px] border border-[var(--line)] shadow-[0_4px_14px_#0f1c2e14] bg-white mb-[14px]"
           />
-          <h1 className="text-[22px] leading-[1.2] font-semibold tracking-[-0.02em]">
+          <h1 className="text-[24px] leading-[1.15] font-bold tracking-[-0.02em]">
             Welcome back
           </h1>
           <p className="text-[13.5px] leading-[1.45] text-[var(--mu)] mt-[4px]">
@@ -93,7 +94,7 @@ export function LoginView() {
           </p>
         </div>
 
-        <div className="rounded-[var(--r)] border border-[var(--line)] bg-[var(--bg)] p-[16px]">
+        <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surf)] p-[18px] shadow-[0_2px_12px_#0f1c2e08]">
           {sessionExpired && !formError ? (
             <Note variant="info" className="mb-[14px]">
               Your session expired. Sign in again to continue.
@@ -141,7 +142,7 @@ export function LoginView() {
               />
             </FormField>
 
-            <Button type="submit" loading={submitting} className="mt-[6px]">
+            <Button type="submit" size="lg" loading={submitting} className="mt-[6px]">
               {submitting ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>
@@ -163,7 +164,7 @@ export function LoginView() {
 
         <p className="text-[13px] text-[var(--mu)] text-center mt-[18px] mb-[16px]">
           New here?{' '}
-          <Link href={registerHref} className="font-semibold text-[var(--tx)] underline">
+          <Link href={registerHref} className="font-semibold text-[var(--pri)] hover:underline">
             Create an account
           </Link>
         </p>
