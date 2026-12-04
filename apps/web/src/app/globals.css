@@ -3,6 +3,8 @@
 @theme {
   --color-bg: var(--bg);
   --color-bg2: var(--bg2);
+  --color-surf: var(--surf);
+  --color-sub: var(--sub);
   --color-line: var(--line);
   --color-tx: var(--tx);
   --color-mu: var(--mu);
@@ -11,89 +13,96 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
-  --font-display: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-schibsted), "Schibsted Grotesk", system-ui, sans-serif;
+  --font-body: var(--font-schibsted), "Schibsted Grotesk", system-ui, sans-serif;
 }
 
-/* Design tokens from docs/designs/new/travelbuddy.html */
+/* Redesign tokens from docs/designs/travelbuddy-redesign.html */
 :root {
-  --bg: #ffffff;
-  --bg2: #fafafa;
-  --line: #e8e8e8;
-  --tx: #0a0a0a;
-  --mu: #737373;
-  --pri: #0a0a0a;
+  --bg: #F6F9FB;
+  --surf: #ffffff;
+  --sub: #EDF2F6;
+  --bg2: var(--sub);
+  --line: #DCE4EA;
+  --ink: #0F1C2E;
+  --tx: var(--ink);
+  --mu: #5B6B7C;
+  --pri: #1F46B5;
   --prt: #ffffff;
-  --ok: #16a34a;
-  --ok-t: #16a34a1a;
-  --warn: #d97706;
-  --warn-t: #d9770614;
-  --bad: #dc2626;
-  --bad-t: #dc262614;
-  --sea: #e9f0f7;
-  --land: #f6f6f3;
-  --road: #dedcd6;
+  --pri-t: #1F46B51A;
+  --ok: #0F7B5F;
+  --ok-t: #0F7B5F1A;
+  --warn: #9A5B00;
+  --warn-t: #E8A33D26;
+  --amb: #E8A33D;
+  --bad: #C2362B;
+  --bad-t: #C2362B1A;
+  --sea: #CFE6EE;
+  --land: #EEF1EA;
+  --road: #ffffff;
+  --board: #E4EBF0;
+  --sh: 0 10px 30px #0f1c2e22;
   --r: 12px;
 
-  /* Compatibility token aliases mapped to the new minimal monochrome palette */
-  --azul: var(--pri);
-  --azul-d: var(--tx);
-  --azul-t: var(--bg2);
-  --azul-m: var(--line);
-  --salt: var(--bg2);
-  --paper: var(--bg);
-  --ink: var(--tx);
-  --ink2: var(--mu);
-  --ink3: var(--mu);
-  --mango: #f59e0b;
-  --mango-t: #f59e0b1a;
-  --mango-d: #b45309;
-  --star: #f59e0b;
+  /* Compatibility aliases */
+  --star: var(--amb);
+  --mango: var(--amb);
+  --mango-t: var(--warn-t);
+  --mango-d: var(--warn);
   --palm: var(--ok);
   --palm-t: var(--ok-t);
   --lat: var(--bad);
   --lat-t: var(--bad-t);
-
-  --f-d: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-b: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-d: var(--font-schibsted), "Schibsted Grotesk", system-ui, sans-serif;
+  --f-b: var(--font-schibsted), "Schibsted Grotesk", system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a0a0a;
-    --bg2: #141414;
-    --line: #262626;
-    --tx: #fafafa;
-    --mu: #a3a3a3;
-    --pri: #fafafa;
-    --prt: #0a0a0a;
-    --ok-t: #16a34a26;
-    --warn-t: #d977061f;
-    --bad-t: #dc262624;
-    --sea: #0d1620;
-    --land: #171717;
-    --road: #2a2a2a;
-    --mango-t: #f59e0b24;
-    --mango-d: #fbbf24;
+    --bg: #0B1420;
+    --surf: #121E2D;
+    --sub: #192737;
+    --line: #243548;
+    --ink: #EAF1F7;
+    --mu: #93A5B8;
+    --pri: #7FA2FF;
+    --prt: #0B1420;
+    --pri-t: #7FA2FF26;
+    --ok: #4FD1A5;
+    --ok-t: #4FD1A526;
+    --warn: #F0B658;
+    --warn-t: #E8A33D26;
+    --bad: #FF8A80;
+    --bad-t: #C2362B1A;
+    --sea: #0C2231;
+    --land: #14212C;
+    --road: #2A3B4C;
+    --board: #060B12;
+    --sh: 0 10px 30px #0008;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0a0a0a;
-  --bg2: #141414;
-  --line: #262626;
-  --tx: #fafafa;
-  --mu: #a3a3a3;
-  --pri: #fafafa;
-  --prt: #0a0a0a;
-  --ok-t: #16a34a26;
-  --warn-t: #d977061f;
-  --bad-t: #dc262624;
-  --sea: #0d1620;
-  --land: #171717;
-  --road: #2a2a2a;
-  --mango-t: #f59e0b24;
-  --mango-d: #fbbf24;
+  --bg: #0B1420;
+  --surf: #121E2D;
+  --sub: #192737;
+  --line: #243548;
+  --ink: #EAF1F7;
+  --mu: #93A5B8;
+  --pri: #7FA2FF;
+  --prt: #0B1420;
+  --pri-t: #7FA2FF26;
+  --ok: #4FD1A5;
+  --ok-t: #4FD1A526;
+  --warn: #F0B658;
+  --warn-t: #E8A33D26;
+  --bad: #FF8A80;
+  --bad-t: #C2362B1A;
+  --sea: #0C2231;
+  --land: #14212C;
+  --road: #2A3B4C;
+  --board: #060B12;
+  --sh: 0 10px 30px #0008;
 }
 
 @layer base {
@@ -105,7 +114,8 @@
   body {
     font: 400 14px/1.45 var(--f-b);
     color: var(--tx);
-    background: var(--bg2);
+    background: var(--board);
+    font-variant-numeric: tabular-nums;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -114,7 +124,7 @@
   h3,
   h4 {
     font-family: var(--f-d);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
 
@@ -127,6 +137,11 @@
 
   button {
     cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--pri);
+    outline-offset: 2px;
   }
 }
 
@@ -146,11 +161,11 @@
   .tb-pulse {
     transform-box: fill-box;
     transform-origin: center;
-    animation: tb-pulse 2.4s ease-out infinite;
+    animation: tb-pulse 2s ease-out infinite;
   }
 
-  .tb-dot::after {
-    animation: tb-pulse 2.4s ease-out infinite;
+  .tb-dot {
+    animation: tb-pu 2s infinite;
   }
 
   .tb-spin {
@@ -160,12 +175,18 @@
 
 @keyframes tb-pulse {
   0% {
-    transform: scale(0.6);
-    opacity: 0.6;
+    transform: scale(0.7);
+    opacity: 0.55;
   }
   100% {
     transform: scale(1.7);
     opacity: 0;
+  }
+}
+
+@keyframes tb-pu {
+  70% {
+    box-shadow: 0 0 0 7px transparent;
   }
 }
 
@@ -175,76 +196,82 @@
   }
 }
 
-/* Minimal circular stop rail marker matching travelbuddy.html (.rail b) */
+/* Azulejo tile stop marker (.tile) from travelbuddy-redesign.html */
 .tb-tile {
+  --d: var(--pri);
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
   flex: none;
-  border-radius: 9999px;
+  border-radius: 8px;
   font-family: var(--f-d);
-  font-weight: 600;
-  background: var(--bg);
-  color: var(--tx);
-  border: 1px solid var(--line);
+  font-weight: 700;
+  background-color: var(--surf);
+  background-image:
+    radial-gradient(circle at 5px 5px, var(--d) 1.6px, transparent 2px),
+    radial-gradient(circle at calc(100% - 5px) 5px, var(--d) 1.6px, transparent 2px),
+    radial-gradient(circle at 5px calc(100% - 5px), var(--d) 1.6px, transparent 2px),
+    radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), var(--d) 1.6px, transparent 2px);
+  color: var(--pri);
+  border: 1.5px solid var(--pri);
 }
 
 .tb-tile.cur {
-  background: var(--bg);
-  color: var(--tx);
-  border: 2px solid var(--tx);
+  background-color: var(--pri);
+  color: var(--prt);
+  --d: var(--prt);
+  border-color: var(--pri);
+  border-radius: 9px;
 }
 
 .tb-tile.done {
-  background: var(--ok);
-  color: #ffffff;
-  border: 1px solid var(--ok);
+  --d: var(--ok);
+  border-color: var(--ok);
+  color: var(--ok);
+  background-color: var(--ok-t);
 }
 
 .tb-tile.skip {
-  background: var(--bg);
+  --d: var(--mu);
+  border-color: var(--line);
   color: var(--mu);
-  border: 1px dashed var(--line);
+  background-color: var(--surf);
 }
 
 .tb-tile.lg {
-  border-radius: 9999px;
+  border-radius: 9px;
 }
 
-/* Pulsing live-location indicator dot (.dotl) */
+/* Dotted Azulejo header band (.band) */
+.tb-band {
+  height: 76px;
+  background-color: var(--pri-t);
+  background-image: radial-gradient(circle, var(--pri) 1.4px, transparent 1.8px);
+  background-size: 16px 16px;
+}
+
+/* Live-location indicator dot (.dot) */
 .tb-dot {
   position: relative;
   width: 8px;
   height: 8px;
   border-radius: 9999px;
   background: var(--ok);
-  box-shadow: 0 0 0 4px #16a34a22;
+  box-shadow: 0 0 0 0 var(--ok);
   flex: none;
 }
 
-.tb-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: var(--ok);
-  opacity: 0;
-}
-
 .tb-dot.off {
-  background: var(--mu);
+  background: var(--amb);
   box-shadow: none;
-}
-
-.tb-dot.off::after {
-  display: none;
+  animation: none;
 }
 
 /* MapLibre control & attribution contrast in dark mode */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .maplibregl-ctrl-group {
-    background: var(--bg2);
+    background: var(--surf);
     border: 1px solid var(--line);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   }
@@ -255,7 +282,7 @@
     filter: invert(1) brightness(1.1);
   }
   :root:not([data-theme="light"]) .maplibregl-ctrl-attrib {
-    background: rgba(18, 21, 27, 0.78);
+    background: rgba(11, 20, 32, 0.82);
     color: var(--mu);
   }
   :root:not([data-theme="light"]) .maplibregl-ctrl-attrib a {
@@ -264,7 +291,7 @@
 }
 
 :root[data-theme="dark"] .maplibregl-ctrl-group {
-  background: var(--bg2);
+  background: var(--surf);
   border: 1px solid var(--line);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
@@ -275,7 +302,7 @@
   filter: invert(1) brightness(1.1);
 }
 :root[data-theme="dark"] .maplibregl-ctrl-attrib {
-  background: rgba(18, 21, 27, 0.78);
+  background: rgba(11, 20, 32, 0.82);
   color: var(--mu);
 }
 :root[data-theme="dark"] .maplibregl-ctrl-attrib a {

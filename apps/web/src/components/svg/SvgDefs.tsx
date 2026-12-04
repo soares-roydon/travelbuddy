@@ -87,7 +87,7 @@ export function SvgDefs() {
           <path d="M6 6l12 12M18 6 6 18" />
         </symbol>
         <symbol id="i-star" viewBox="0 0 24 24">
-          <path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z" />
+          <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" />
         </symbol>
         <symbol id="i-pin" viewBox="0 0 24 24">
           <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
@@ -113,7 +113,10 @@ export function SvgDefs() {
           <path d="m9 5 7 7-7 7" />
         </symbol>
         <symbol id="i-down" viewBox="0 0 24 24">
-          <path d="m5 9 7 7 7-7" />
+          <path d="m6 9 6 6 6-6" />
+        </symbol>
+        <symbol id="i-up" viewBox="0 0 24 24">
+          <path d="m18 15-6-6-6 6" />
         </symbol>
         <symbol id="i-grip" viewBox="0 0 24 24">
           <path
@@ -122,7 +125,7 @@ export function SvgDefs() {
           />
         </symbol>
         <symbol id="i-nav" viewBox="0 0 24 24">
-          <path d="M12 3 4.5 20l7.5-4 7.5 4z" />
+          <path d="M3 11l19-9-9 19-2-8z" />
         </symbol>
         <symbol id="i-swap" viewBox="0 0 24 24">
           <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
@@ -131,13 +134,22 @@ export function SvgDefs() {
           <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
         </symbol>
         <symbol id="i-pencil" viewBox="0 0 24 24">
-          <path d="M4 20l1-4L16 5l3 3L8 19z" />
+          <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
         </symbol>
         <symbol id="i-flag" viewBox="0 0 24 24">
           <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
         </symbol>
         <symbol id="i-skip" viewBox="0 0 24 24">
-          <path d="M5 5l9 7-9 7zM18 5v14" />
+          <path d="M5 4l10 8-10 8zM19 5v14" />
+        </symbol>
+        <symbol id="i-restore" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
+        </symbol>
+        <symbol id="i-share" viewBox="0 0 24 24">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="m8.6 13.5 6.8 3.9M15.4 6.6l-6.8 3.9" />
         </symbol>
         <symbol id="i-lock" viewBox="0 0 24 24">
           <rect x="5" y="11" width="14" height="9" rx="2" />

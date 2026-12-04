@@ -14,7 +14,7 @@ export interface SegmentedControlProps<T extends string> {
 }
 
 /**
- * Segmented toggle matching docs/designs/new/travelbuddy.html (.seg).
+ * Segmented toggle matching docs/designs/travelbuddy-redesign.html (.seg).
  */
 export function SegmentedControl<T extends string>({
   options,
@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`flex p-[3px] rounded-[10px] bg-[var(--bg2)] border border-[var(--line)] ${className}`.trim()}
+      className={`flex p-[3px] rounded-[10px] bg-[var(--sub)] ${className}`.trim()}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -38,10 +38,10 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-selected={active}
             onClick={() => onChange(option.value)}
-            className={`flex-1 h-[32px] text-center px-3 rounded-[7px] text-[13px] whitespace-nowrap transition-all ${
+            className={`flex-1 h-[34px] text-center px-3 rounded-[8px] text-[13px] whitespace-nowrap transition-all ${
               active
-                ? 'bg-[var(--bg)] text-[var(--tx)] font-medium shadow-[0_0_0_1px_var(--line)]'
-                : 'text-[var(--mu)] hover:text-[var(--tx)]'
+                ? 'bg-[var(--surf)] text-[var(--tx)] font-semibold shadow-[0_1px_3px_#0f1c2e22]'
+                : 'text-[var(--mu)] font-medium hover:text-[var(--tx)]'
             }`}
           >
             {option.label}

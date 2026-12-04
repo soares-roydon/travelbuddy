@@ -24,7 +24,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'auto',
+  theme: 'light',
   resolvedTheme: 'light',
   setTheme: () => undefined,
 });
@@ -50,21 +50,21 @@ function applyThemeToDocument(pref: ThemePreference): void {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemePreference>('auto');
+  const [theme, setThemeState] = useState<ThemePreference>('light');
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
 
   useIsomorphicLayoutEffect(() => {
-    let initial: ThemePreference = 'auto';
+    let initial: ThemePreference = 'light';
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === 'light' || saved === 'dark' || saved === 'auto') {
         initial = saved;
-        setThemeState(saved);
-        applyThemeToDocument(saved);
       }
     } catch {
       // Ignore storage access failures
     }
+    setThemeState(initial);
+    applyThemeToDocument(initial);
     setResolvedTheme(resolveThemePreference(initial));
   }, []);
 

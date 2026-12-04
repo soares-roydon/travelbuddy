@@ -6,7 +6,7 @@ export interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 /**
- * Filter / selection pill chip matching docs/designs/new/travelbuddy.html (.chip).
+ * Filter / selection pill chip matching docs/designs/travelbuddy-redesign.html (.chip / .chip.on).
  */
 export function Chip({
   active = false,
@@ -20,11 +20,11 @@ export function Chip({
     <button
       type={type}
       aria-pressed={active}
-      className={`h-[30px] px-3 rounded-full inline-flex items-center gap-[6px] text-[13px] whitespace-nowrap flex-none border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tx)] ${
+      className={`h-[36px] px-[14px] rounded-full inline-flex items-center gap-[6px] text-[13px] whitespace-nowrap flex-none border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pri)] ${
         active
-          ? 'bg-[var(--pri)] text-[var(--prt)] border-[var(--pri)] font-medium'
-          : 'bg-[var(--bg)] text-[var(--mu)] border-[var(--line)] hover:text-[var(--tx)]'
-      } ${floating ? 'shadow-[0_2px_8px_#0000000d]' : ''} ${className}`.trim()}
+          ? 'bg-[var(--tx)] text-[var(--bg)] border-[var(--tx)] font-semibold'
+          : 'bg-[var(--surf)] text-[var(--tx)] border-[var(--line)] font-medium hover:border-[var(--mu)]'
+      } ${floating ? 'shadow-[0_2px_8px_#0f1c2e14]' : ''} ${className}`.trim()}
       {...rest}
     >
       {children}
@@ -38,15 +38,15 @@ export interface SelectChipProps extends Omit<React.InputHTMLAttributes<HTMLInpu
 }
 
 /**
- * Accessible checkbox chip matching docs/designs/new/travelbuddy.html (.chip / .chip.on).
+ * Accessible checkbox chip matching docs/designs/travelbuddy-redesign.html (.chip / .chip.on).
  */
 export function SelectChip({ label, sub = false, className = '', ...inputProps }: SelectChipProps) {
   return (
     <label className={`relative inline-block cursor-pointer ${className}`.trim()}>
       <input type="checkbox" className="peer sr-only" {...inputProps} />
       <span
-        className={`inline-flex items-center gap-[6px] rounded-full px-3 text-[13px] border border-[var(--line)] bg-[var(--bg)] text-[var(--mu)] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--tx)] peer-focus-visible:outline-offset-2 peer-checked:bg-[var(--pri)] peer-checked:text-[var(--prt)] peer-checked:border-[var(--pri)] peer-checked:font-medium ${
-          sub ? 'h-[30px]' : 'h-[34px] text-[14px]'
+        className={`inline-flex items-center gap-[6px] rounded-full px-[14px] text-[13px] font-medium border border-[var(--line)] bg-[var(--surf)] text-[var(--tx)] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--pri)] peer-focus-visible:outline-offset-2 peer-checked:bg-[var(--tx)] peer-checked:text-[var(--bg)] peer-checked:border-[var(--tx)] peer-checked:font-semibold ${
+          sub ? 'h-[32px]' : 'h-[36px] text-[14px]'
         }`}
       >
         {label}

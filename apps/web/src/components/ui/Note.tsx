@@ -4,10 +4,10 @@ import { Icon, type IconName } from '@/components/svg/Icon';
 export type NoteVariant = 'info' | 'warn' | 'err' | 'ok';
 
 const VARIANT_CLASSES: Record<NoteVariant, string> = {
-  info: 'border-[var(--line)] bg-[var(--bg2)] text-[var(--mu)]',
-  warn: 'border-[#d9770655] bg-[var(--warn-t)] text-[var(--warn)]',
-  err: 'border-[#dc262655] bg-[var(--bad-t)] text-[var(--bad)]',
-  ok: 'border-[#16a34a44] bg-[var(--ok-t)] text-[var(--ok)]',
+  info: 'border-[var(--line)] bg-[var(--sub)] text-[var(--mu)]',
+  warn: 'border-[#D9770633] bg-[var(--warn-t)] text-[var(--warn)]',
+  err: 'border-[#B4231833] bg-[var(--bad-t)] text-[var(--bad)]',
+  ok: 'border-[#0F7B5F33] bg-[var(--ok-t)] text-[var(--ok)]',
 };
 
 const DEFAULT_ICONS: Record<NoteVariant, IconName> = {

@@ -5,9 +5,9 @@ export type AzulejoTileState = 'upcoming' | 'current' | 'visited' | 'skipped';
 export type AzulejoTileSize = 'sm' | 'md' | 'lg';
 
 const SIZE_CLASSES: Record<AzulejoTileSize, string> = {
-  sm: 'w-[28px] h-[28px] text-[12px]',
-  md: 'w-[28px] h-[28px] text-[12px]',
-  lg: 'w-[36px] h-[36px] text-[14px]',
+  sm: 'w-[30px] h-[30px] text-[13px]',
+  md: 'w-[30px] h-[30px] text-[13px]',
+  lg: 'w-[36px] h-[36px] text-[15px]',
 };
 
 const STATE_CLASSES: Record<AzulejoTileState, string> = {

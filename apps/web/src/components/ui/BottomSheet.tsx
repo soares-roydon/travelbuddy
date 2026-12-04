@@ -379,10 +379,10 @@ export function BottomSheet({
             }
           : undefined
       }
-      className={`bg-[var(--bg)] border-t border-[var(--line)] rounded-t-[18px] shadow-[0_-4px_16px_#0000000d] pt-2 flex flex-col ${
+      className={`w-full min-w-0 overflow-hidden bg-[var(--surf)] border-t border-[var(--line)] rounded-t-[24px] shadow-[0_-8px_24px_#0f1c2e1f] pt-2.5 flex flex-col ${
         mode === 'modal'
-          ? 'w-full max-w-[430px] max-h-[85dvh] pb-5'
-          : 'relative z-[6]'
+          ? 'max-w-[430px] max-h-[85dvh] pb-5'
+          : 'relative z-[6] mx-0'
       } ${
         isDraggable && !isDragging
           ? 'transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
@@ -417,12 +417,12 @@ export function BottomSheet({
                 setSnap(stepSnap(currentSnap, 'down'));
               }
             }}
-            className="w-full flex justify-center pt-0.5 pb-2.5 -mt-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tx)] rounded-t-[18px]"
+            className="w-full flex justify-center pt-0.5 pb-2.5 -mt-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pri)] rounded-t-[24px]"
           >
-            <span className="w-[32px] h-[4px] rounded-[2px] bg-[var(--line)] block" />
+            <span className="w-[36px] h-[4px] rounded-full bg-[var(--line)] block" />
           </button>
         ) : (
-          <div className="w-[32px] h-[4px] rounded-[2px] bg-[var(--line)] mx-auto mb-3" />
+          <div className="w-[36px] h-[4px] rounded-full bg-[var(--line)] mx-auto mb-3" />
         )}
         {header ? <div className="px-4 pb-2">{header}</div> : null}
       </div>
@@ -443,7 +443,7 @@ export function BottomSheet({
   if (mode === 'modal') {
     return (
       <div
-        className="fixed inset-0 z-40 flex items-end justify-center bg-black/45"
+        className="fixed inset-0 z-40 flex items-end justify-center bg-[#0b1420a6]"
         onClick={(e) => {
           if (e.target === e.currentTarget && onClose) onClose();
         }}

@@ -27,7 +27,7 @@ export { cleanBasemapStyle, resolveCategoryPinTheme };
 export const GOA_DEFAULT_CENTER = {
   lat: 15.4909,
   lng: 73.8278,
-  zoom: 10.5,
+  zoom: 14,
 } as const;
 
 /** Zoom level at which District/Activity POIs (Tier 2) unlock alongside landmarks */
@@ -294,6 +294,8 @@ type LineStringFeature = {
 export interface MapViewProps {
   center?: { lat: number; lng: number };
   zoom?: number;
+  /** Increment to smoothly pan/zoom an already-mounted map to the updated center/zoom */
+  recenterTrigger?: number;
   markers?: MapMarkerItem[];
   routes?: MapRouteLine[];
   mapStyle?: string | StyleSpecification;
@@ -316,6 +318,7 @@ export interface MapViewProps {
 export function MapView({
   center = { lat: GOA_DEFAULT_CENTER.lat, lng: GOA_DEFAULT_CENTER.lng },
   zoom = GOA_DEFAULT_CENTER.zoom,
+  recenterTrigger,
   markers = [],
   routes = [],
   mapStyle,
@@ -345,9 +348,30 @@ export function MapView({
   const [mapError, setMapError] = useState<string | null>(null);
   const [currentZoom, setCurrentZoom] = useState<number>(zoom);
 
+  const lastRecenterTriggerRef = useRef<number | undefined>(recenterTrigger);
+
   useEffect(() => {
     setCurrentZoom(zoom);
   }, [zoom]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (
+      !map ||
+      recenterTrigger === undefined ||
+      recenterTrigger === lastRecenterTriggerRef.current
+    ) {
+      return;
+    }
+    lastRecenterTriggerRef.current = recenterTrigger;
+    if (typeof map.easeTo === 'function') {
+      map.easeTo({
+        center: [center.lng, center.lat],
+        zoom,
+        duration: 350,
+      });
+    }
+  }, [recenterTrigger, center.lat, center.lng, zoom, mapLoaded, styleReady]);
 
   useEffect(() => {
     if ((mapLoaded || styleReady) && mapInstanceRef.current) {
@@ -454,6 +478,18 @@ export function MapView({
             setStyleReady(true);
             styleAppliedThemeRef.current = activeMapThemeRef.current;
             applyCleanBasemapToMap(evt.target, activeMapThemeRef.current, rawBaseStyleRef.current);
+            if (onBoundsChange) {
+              const bounds = evt.target.getBounds();
+              if (bounds) {
+                const bbox = [
+                  bounds.getWest().toFixed(6),
+                  bounds.getSouth().toFixed(6),
+                  bounds.getEast().toFixed(6),
+                  bounds.getNorth().toFixed(6),
+                ].join(',');
+                onBoundsChange(bbox);
+              }
+            }
           }}
           onZoom={(evt) => setCurrentZoom(evt.viewState.zoom)}
           onMoveEnd={handleMoveEnd}
@@ -478,7 +514,7 @@ export function MapView({
                 id="tb-route-completed-layer"
                 type="line"
                 paint={{
-                  'line-color': activeMapTheme === 'dark' ? '#22c55e' : '#16a34a',
+                  'line-color': activeMapTheme === 'dark' ? '#4FD1A5' : '#0F7B5F',
                   'line-width': 3.5,
                 }}
                 layout={{ 'line-cap': 'round', 'line-join': 'round' }}
@@ -492,7 +528,7 @@ export function MapView({
                 id="tb-route-road-layer"
                 type="line"
                 paint={{
-                  'line-color': activeMapTheme === 'dark' ? '#f5f5f5' : '#0a0a0a',
+                  'line-color': activeMapTheme === 'dark' ? '#7FA2FF' : '#1F46B5',
                   'line-width': 3.5,
                 }}
                 layout={{ 'line-cap': 'round', 'line-join': 'round' }}
@@ -506,7 +542,7 @@ export function MapView({
                 id="tb-route-estimated-layer"
                 type="line"
                 paint={{
-                  'line-color': activeMapTheme === 'dark' ? '#a3a3a3' : '#525252',
+                  'line-color': activeMapTheme === 'dark' ? '#FBBF24' : '#D97706',
                   'line-width': 2.5,
                   'line-dasharray': [2, 2],
                 }}
@@ -517,12 +553,15 @@ export function MapView({
 
           {markers
             .filter((marker) => marker.kind !== 'place' || visiblePlaceIds.has(marker.id))
-            .map((marker) => (
+            .map((marker) => {
+              const isPromotedPlace =
+                marker.kind === 'place' && promotedPlaceIds.has(marker.id);
+              return (
             <Marker
               key={marker.id}
               longitude={marker.lng}
               latitude={marker.lat}
-              anchor="center"
+              anchor={isPromotedPlace ? 'bottom' : 'center'}
               onClick={(e) => {
                 if (marker.onClick) {
                   e.originalEvent.stopPropagation();
@@ -550,39 +589,32 @@ export function MapView({
                     className={`w-[14px] h-[14px] rounded-full border-[3px] border-white ${
                       marker.paused
                         ? 'bg-[var(--mu)] shadow-[0_0_0_6px_rgba(115,115,115,0.2)]'
-                        : 'bg-[#2563eb] shadow-[0_0_0_8px_#2563eb33]'
+                        : 'bg-[var(--pri)] shadow-[0_0_0_8px_color-mix(in_srgb,var(--pri)_22%,transparent)]'
                     }`}
                   />
                 </div>
               ) : marker.kind === 'start' ? (
                 <div className="relative flex items-center justify-center">
-                  <span className="w-[14px] h-[14px] rounded-full bg-[#2563eb] border-[2.5px] border-white shadow-[0_0_0_8px_#2563eb26]" />
+                  <span className="w-[14px] h-[14px] rounded-full bg-[var(--pri)] border-[2.5px] border-white shadow-[0_0_0_8px_color-mix(in_srgb,var(--pri)_20%,transparent)]" />
                 </div>
-              ) : promotedPlaceIds.has(marker.id) ? (
+              ) : isPromotedPlace ? (
                 marker.active ? (
                   <button
                     type="button"
                     data-marker-mode="pill"
                     aria-label={marker.label ?? marker.name ?? 'Place marker'}
                     onClick={marker.onClick}
-                    className="relative inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full text-[11px] font-semibold max-w-[170px] bg-[var(--bg)] text-[var(--tx)] border border-[var(--line)] scale-110 shadow-[0_2px_8px_rgba(0,0,0,0.22)] transition-transform"
+                    className="relative inline-grid place-items-center w-[32px] h-[36px] pb-[4px] scale-105 transition-transform focus-visible:outline-none"
                   >
-                    <CategoryPinBadge category={marker.category} size="sm" active />
-                    {marker.label?.startsWith('★ ') ? (
-                      <>
-                        <span aria-hidden="true" className="text-[#f59e0b]">
-                          ★
-                        </span>
-                        <span className="tn">{marker.label.slice(2)}</span>
-                        {marker.name ? (
-                          <span className="truncate font-medium text-[var(--mu)]">
-                            · {marker.name}
-                          </span>
-                        ) : null}
-                      </>
-                    ) : (
+                    <CategoryPinBadge category={marker.category} size="md" teardrop active />
+                    <span className="absolute left-[38px] top-[3px] inline-flex items-center gap-1 bg-[var(--surf)] text-[var(--tx)] rounded-[8px] px-2 py-[3px] text-[12px] font-semibold shadow-[0_2px_8px_#00000033] max-w-[160px] whitespace-nowrap">
                       <span className="truncate">{marker.name ?? marker.label ?? '•'}</span>
-                    )}
+                      {marker.label?.startsWith('★ ') ? (
+                        <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--amb)] tn flex-none">
+                          ★ {marker.label.slice(2)}
+                        </span>
+                      ) : null}
+                    </span>
                   </button>
                 ) : (
                   <button
@@ -590,45 +622,11 @@ export function MapView({
                     data-marker-mode="pill"
                     aria-label={marker.label ?? marker.name ?? 'Place marker'}
                     onClick={marker.onClick}
-                    className="group relative inline-flex items-center gap-1.5 text-left focus-visible:outline-none"
+                    className="group relative inline-grid place-items-center w-[32px] h-[36px] pb-[4px] text-left focus-visible:outline-none"
                   >
-                    <CategoryPinBadge category={marker.category} size="md" />
-                    <span
-                      className={`flex flex-col leading-tight max-w-[116px] ${
-                        activeMapTheme === 'dark'
-                          ? '[text-shadow:0_1px_3px_#090b0f,0_-1px_3px_#090b0f,1px_0_3px_#090b0f,-1px_0_3px_#090b0f]'
-                          : '[text-shadow:0_1px_2px_#fff,0_-1px_2px_#fff,1px_0_2px_#fff,-1px_0_2px_#fff]'
-                      }`}
-                    >
-                      {marker.name ? (
-                        <span
-                          className={`text-[11px] font-semibold truncate ${
-                            activeMapTheme === 'dark' ? 'text-[#f8fafc]' : 'text-[#0a0a0a]'
-                          }`}
-                        >
-                          {marker.name}
-                        </span>
-                      ) : null}
-                      {marker.label?.startsWith('★ ') ? (
-                        <span
-                          className={`inline-flex items-center gap-0.5 text-[10.5px] font-semibold tn ${
-                            activeMapTheme === 'dark' ? 'text-[#e2e8f0]' : 'text-[#0a0a0a]'
-                          }`}
-                        >
-                          <span aria-hidden="true" className="text-[#f59e0b]">
-                            ★
-                          </span>
-                          <span>{marker.label.slice(2)}</span>
-                        </span>
-                      ) : !marker.name ? (
-                        <span
-                          className={`text-[11px] font-semibold truncate ${
-                            activeMapTheme === 'dark' ? 'text-[#f8fafc]' : 'text-[#0a0a0a]'
-                          }`}
-                        >
-                          {marker.label ?? '•'}
-                        </span>
-                      ) : null}
+                    <CategoryPinBadge category={marker.category} size="md" teardrop />
+                    <span className="absolute left-[38px] top-[3px] bg-[var(--surf)] text-[var(--tx)] rounded-[8px] px-2 py-[3px] text-[12px] font-semibold shadow-[0_2px_8px_#00000026] max-w-[140px] truncate whitespace-nowrap">
+                      {marker.name ?? marker.label ?? '•'}
                     </span>
                   </button>
                 )
@@ -649,7 +647,8 @@ export function MapView({
                 </button>
               )}
             </Marker>
-          ))}
+              );
+            })}
         </Map>
       )}
     </div>

@@ -28,8 +28,8 @@ export interface BottomNavProps {
 }
 
 /**
- * Minimal 4-tab bottom navigation bar matching docs/designs/new/travelbuddy.html (<nav>).
- * Only renders on the 4 top-level tab routes (/explore, /plan, /trips, /profile).
+ * 4-tab bottom navigation bar matching docs/designs/travelbuddy-redesign.html (.tabs).
+ * Renders on top-level tab routes (/explore, /plan, /trips, /profile).
  */
 export function BottomNav({ className = '' }: BottomNavProps) {
   const pathname = normalizePathname(usePathname() ?? '');
@@ -42,7 +42,7 @@ export function BottomNav({ className = '' }: BottomNavProps) {
   return (
     <nav
       aria-label="Primary"
-      className={`flex-none bg-[var(--bg)] border-t border-[var(--line)] flex px-2 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] relative z-[8] ${className}`.trim()}
+      className={`flex-none bg-[var(--surf)] border-t border-[var(--line)] flex px-2 pt-2 pb-[max(14px,env(safe-area-inset-bottom))] relative z-[8] ${className}`.trim()}
     >
       {APP_TABS.map((tab) => {
         const isActive = pathname === tab.href;
@@ -52,10 +52,10 @@ export function BottomNav({ className = '' }: BottomNavProps) {
             key={tab.href}
             href={tab.href}
             aria-current={isActive ? 'page' : undefined}
-            className={`relative flex-1 h-[44px] flex flex-col items-center justify-center gap-[2px] text-[10px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--tx)] rounded-lg ${
+            className={`relative flex-1 grid justify-items-center gap-[2px] py-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--pri)] rounded-lg ${
               isActive
-                ? 'text-[var(--tx)] font-medium'
-                : 'text-[var(--mu)] hover:text-[var(--tx)]'
+                ? 'text-[var(--pri)] font-bold'
+                : 'text-[var(--mu)] font-medium hover:text-[var(--tx)]'
             }`}
           >
             <Icon name={tab.icon} className="!w-[20px] !h-[20px]" />

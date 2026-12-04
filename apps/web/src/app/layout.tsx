@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Schibsted_Grotesk } from 'next/font/google';
 import React from 'react';
 import { MobileShell } from '@/components/shell/MobileShell';
 import { SvgDefs } from '@/components/svg/SvgDefs';
@@ -8,10 +8,10 @@ import { AuthProvider } from '@/lib/auth';
 import { ThemeProvider } from '@/lib/theme';
 import './globals.css';
 
-const inter = Inter({
+const schibstedGrotesk = Schibsted_Grotesk({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
+  variable: '--font-schibsted',
   display: 'swap',
 });
 
@@ -32,11 +32,11 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('tb_theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(s==='light'||s==='dark'){document.documentElement.dataset.theme=s;}else if(d){document.documentElement.dataset.theme='dark';}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('tb_theme');if(s==='light'||s==='dark'){document.documentElement.dataset.theme=s;}else if(s==='auto'){if(window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.dataset.theme='dark';}}else{document.documentElement.dataset.theme='light';}}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={schibstedGrotesk.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

@@ -17,13 +17,13 @@ export function computeSnapHeights(
   containerHeight: number,
   headerHeight = 84,
 ): SheetSnapHeights {
-  const safeHeader = Math.max(76, Math.min(196, Math.round(headerHeight)));
+  const safeHeader = Math.max(76, Math.min(300, Math.round(headerHeight)));
 
   if (!Number.isFinite(containerHeight) || containerHeight <= 0) {
     return {
       peek: safeHeader,
-      half: 360,
-      full: 600,
+      half: Math.max(safeHeader + 64, 360),
+      full: Math.max(safeHeader + 140, 600),
     };
   }
 

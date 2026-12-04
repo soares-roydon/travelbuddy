@@ -20,9 +20,11 @@ export { Chip, SelectChip, type ChipProps, type SelectChipProps } from './Chip';
 export { Note, type NoteProps, type NoteVariant } from './Note';
 export { PlaceImage, type PlaceImageProps } from './PlaceImage';
 export {
+  mergePlaceRatings,
   RatingBadge,
   RatingComparison,
   StarRating,
+  type MergedRatingSummary,
   type RatingBadgeProps,
   type RatingComparisonProps,
   type StarRatingProps,

@@ -20,21 +20,21 @@ export interface CategoryPinTheme {
 }
 
 const GROUP_THEMES: Record<string, CategoryPinTheme> = {
-  historical: { color: '#b45309', glyph: 'fort' },
-  heritage: { color: '#9333ea', glyph: 'museum' },
-  food: { color: '#ea580c', glyph: 'food' },
-  drink: { color: '#be185d', glyph: 'drink' },
-  entertainment: { color: '#c026d3', glyph: 'entertainment' },
-  nature: { color: '#16a34a', glyph: 'nature' },
-  religious: { color: '#2563eb', glyph: 'religious' },
-  adventure: { color: '#0d9488', glyph: 'adventure' },
-  water_sports: { color: '#0891b2', glyph: 'water' },
-  shopping: { color: '#0f766e', glyph: 'shopping' },
+  historical: { color: '#B4531A', glyph: 'fort' },
+  heritage: { color: '#7C3AED', glyph: 'museum' },
+  food: { color: '#D97706', glyph: 'food' },
+  drink: { color: '#BE185D', glyph: 'drink' },
+  entertainment: { color: '#9333EA', glyph: 'entertainment' },
+  nature: { color: '#0E8F6B', glyph: 'nature' },
+  religious: { color: '#1F46B5', glyph: 'religious' },
+  adventure: { color: '#0D9488', glyph: 'adventure' },
+  water_sports: { color: '#0891B2', glyph: 'water' },
+  shopping: { color: '#0F766E', glyph: 'shopping' },
   wellness: { color: '#059669', glyph: 'wellness' },
 };
 
 const DEFAULT_THEME: CategoryPinTheme = {
-  color: '#0a0a0a',
+  color: '#1F46B5',
   glyph: 'pin',
 };
 
@@ -175,37 +175,48 @@ export interface CategoryPinBadgeProps {
   category?: string | null;
   size?: 'xs' | 'sm' | 'md';
   active?: boolean;
+  teardrop?: boolean;
 }
 
 /**
- * Google/Apple-Maps-style circular colored badge with crisp white category icon.
+ * Circular colored pin with crisp white category glyph and optional bottom pointer triangle (.gp).
  */
 export function CategoryPinBadge({
   category,
   size = 'sm',
   active = false,
+  teardrop = false,
 }: CategoryPinBadgeProps) {
   const theme = resolveCategoryPinTheme(category);
   const boxSize =
     size === 'md'
-      ? 'w-[28px] h-[28px] border-[2px]'
+      ? 'w-[32px] h-[32px] border-[2px]'
       : size === 'sm'
-        ? 'w-[20px] h-[20px] border-[1.5px]'
+        ? 'w-[22px] h-[22px] border-[1.5px]'
         : 'w-[12px] h-[12px] border-[1.5px]';
-  const iconSize = size === 'md' ? 'w-[14px] h-[14px]' : 'w-[11px] h-[11px]';
+  const iconSize = size === 'md' ? 'w-[15px] h-[15px]' : 'w-[11px] h-[11px]';
 
   return (
-    <span
-      data-category-glyph={theme.glyph}
-      style={{
-        backgroundColor: theme.color,
-        boxShadow: active
-          ? `0 0 0 5px color-mix(in srgb, ${theme.color} 30%, transparent), 0 2px 8px rgba(0,0,0,0.28)`
-          : '0 2px 6px rgba(0,0,0,0.22)',
-      }}
-      className={`${boxSize} rounded-full border-[var(--bg)] text-white grid place-items-center flex-none transition-transform`}
-    >
-      {size === 'xs' ? null : <GlyphSvg glyph={theme.glyph} className={iconSize} />}
+    <span className="relative inline-flex items-center justify-center flex-none">
+      <span
+        data-category-glyph={theme.glyph}
+        style={{
+          backgroundColor: theme.color,
+          boxShadow: active
+            ? `0 0 0 5px color-mix(in srgb, ${theme.color} 30%, transparent), 0 3px 10px rgba(0,0,0,0.28)`
+            : '0 2px 6px rgba(0,0,0,0.25)',
+        }}
+        className={`${boxSize} rounded-full border-white text-white grid place-items-center flex-none transition-transform`}
+      >
+        {size === 'xs' ? null : <GlyphSvg glyph={theme.glyph} className={iconSize} />}
+      </span>
+      {teardrop && size !== 'xs' ? (
+        <span
+          aria-hidden="true"
+          style={{ borderTopColor: theme.color }}
+          className="absolute -bottom-[5px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px]"
+        />
+      ) : null}
     </span>
   );
 }
