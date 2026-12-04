@@ -1,5 +1,7 @@
 // Usage: pnpm db:seed (defined in root package.json)
 // Idempotently seeds Appendix A taxonomy (11 groups, 42 interests/categories) and Goa POIs.
+// By default runs taxonomy + real SQL datasets (attractions.sql, food_and_drink.sql).
+// Flags: --taxonomy-only (taxonomy only), --dummy (taxonomy + GOA_PLACES_SEED fixtures).
 
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -9,6 +11,13 @@ import type pg from 'pg';
 import { GOA_PLACES_SEED, TAXONOMY_SEED, seedUuid } from './data.js';
 
 type Queryable = Pick<pg.PoolClient, 'query'>;
+
+const REAL_SEED_FILES = ['attractions.sql', 'food_and_drink.sql'] as const;
+
+export interface SeedOptions {
+  taxonomyOnly?: boolean;
+  dummy?: boolean;
+}
 
 /** Idempotently seeds all 11 interest groups, 42 interests, and matching ltree categories. */
 export async function seedTaxonomy(client: Queryable): Promise<{
@@ -184,20 +193,39 @@ export async function seedGoaPlaces(
   }
 }
 
-/** Runs taxonomy and Goa places seed inside a transaction. */
-export async function seedDatabase(client: Queryable): Promise<void> {
+/** Executes real SQL seed datasets (`attractions.sql`, `food_and_drink.sql`) idempotently. */
+export async function seedRealPlacesFromSql(client: Queryable): Promise<void> {
+  for (const file of REAL_SEED_FILES) {
+    const sqlPath = join(import.meta.dirname, file);
+    const sql = await readFile(sqlPath, 'utf-8');
+    await client.query(sql);
+  }
+}
+
+/** Runs taxonomy and Goa places seed inside transactions. */
+export async function seedDatabase(client: Queryable, options: SeedOptions = {}): Promise<void> {
   await client.query('BEGIN');
   try {
     const maps = await seedTaxonomy(client);
-    await seedGoaPlaces(client, maps);
+    if (options.dummy) {
+      await seedGoaPlaces(client, maps);
+    }
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   }
+
+  if (!options.taxonomyOnly && !options.dummy) {
+    await seedRealPlacesFromSql(client);
+  }
 }
 
 async function runCli(): Promise<void> {
+  const args = new Set(process.argv.slice(2));
+  const taxonomyOnly = args.has('--taxonomy-only');
+  const dummy = args.has('--dummy');
+
   const rootDir = resolve(import.meta.dirname, '../..');
   const require = createRequire(join(rootDir, 'apps/api/package.json'));
   const pgMod = require('pg') as typeof pg;
@@ -225,8 +253,14 @@ async function runCli(): Promise<void> {
   const client = new pgMod.Client({ connectionString: databaseUrl });
   await client.connect();
   try {
-    await seedDatabase(client);
-    console.log(`Seeded ${TAXONOMY_SEED.length} interest groups, 42 interests/categories, and ${GOA_PLACES_SEED.length} Goa places.`);
+    await seedDatabase(client, { taxonomyOnly, dummy });
+    if (taxonomyOnly) {
+      console.log(`Seeded ${TAXONOMY_SEED.length} interest groups and 42 interests/categories.`);
+    } else if (dummy) {
+      console.log(`Seeded ${TAXONOMY_SEED.length} interest groups, 42 interests/categories, and ${GOA_PLACES_SEED.length} dummy Goa places.`);
+    } else {
+      console.log(`Seeded ${TAXONOMY_SEED.length} interest groups, 42 interests/categories, and real SQL datasets (${REAL_SEED_FILES.join(', ')}).`);
+    }
   } finally {
     await client.end();
   }
