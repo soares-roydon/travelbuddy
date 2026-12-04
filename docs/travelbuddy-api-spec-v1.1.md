@@ -151,6 +151,7 @@ The canonical TypeBox definitions live in `packages/contracts/src/index.ts`. Key
   - `username`: 3–30 chars, lowercase `^[a-z0-9_]+$`, unique.
   - `avatarUrl`: CDN URL (`{CDN_BASE_URL}/avatars/{uploadId}/medium.webp`) or `null`.
 - `Review.author`: `{ id, username, displayName, avatarUrl }`
+- `PlaceSummary`: `{ id, name, location, locality, categories, rating, thumbnailUrl, openingHours?, straightLineM? }` (`openingHours` is populated on `GET /v1/places`, `Itinerary`, `LiveTrip`, and `AlternativeResult` so clients can display open/closed status on summary cards).
 - `MediaUpload`: `{ id, purpose: "review_photo" | "profile_image", status, rejectionReason, photo, avatarUrls }`
 
 ---
@@ -223,7 +224,7 @@ Format per endpoint: auth, request, success response, errors. Errors listed are 
 #### GET `/v1/places`
 - Auth: Public.
 - Query: `q`, `near` (`lat,lng`), `radiusM` (`100..100000`, requires `near`), `bbox` (`west,south,east,north`), `groupId` (repeatable), `interestId` (repeatable), `limit`, `cursor`.
-- `200` `Page<PlaceSummary>`. Sort: with `near`, by distance ascending; with `q`, by relevance; otherwise by name. Inactive places are never returned.
+- `200` `Page<PlaceSummary>`. Includes `openingHours` when available. Sort: with `near`, by distance ascending; with `q`, by relevance; otherwise by name. Inactive places are never returned.
 - Errors: `400 invalid_bbox`.
 - SQL notes: `ST_DWithin` for radius, `bbox` via `ST_MakeEnvelope`, GiST index on `places.geom`.
 

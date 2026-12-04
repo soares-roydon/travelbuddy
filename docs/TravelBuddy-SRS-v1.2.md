@@ -162,7 +162,7 @@ Each requirement has a unique identifier and shall be testable. Requirements rev
 | FR-006 | The system shall allow users to manage their account information, including display name, username, and profile image. |
 | FR-007 | The system shall associate a user's itineraries, preferences, reviews, and trip records with that user. |
 | FR-104 | Each user shall have a unique, case-insensitive username. Users shall supply a username on email registration (or receive a generated unique username on first Google sign-in) and may change it later, subject to uniqueness validation. |
-| FR-105 | Users shall be able to upload, update, and remove a profile image. Uploaded profile images shall undergo file-type, size, and safety validation and metadata stripping before publication. |
+| FR-105 | Users shall be able to upload, update, and remove a profile image from their profile settings. Uploaded profile images shall undergo file-type, size, and safety validation and metadata stripping before publication. |
 | FR-106 | User reviews shall display the author's display name, username, and profile image where available. |
 
 ### 3.2 Place Database and Place Discovery
@@ -173,8 +173,8 @@ Each requirement has a unique identifier and shall be testable. Requirements rev
 | FR-009 | Each place shall have a unique identifier. |
 | FR-010 | Each place shall have geographic coordinates. |
 | FR-011 | Each place may have a name, description, address, locality, photos, categories, interests, ratings, review counts, opening hours, and additional metadata. |
-| FR-012 | The system shall allow users to browse and view place details. |
-| FR-013 | The system shall display available place photos, descriptions, ratings, and reviews. |
+| FR-012 | The system shall allow users to browse and view place details, including opening status on place summaries when opening hours are available. |
+| FR-013 | The system shall display available place photos, descriptions, ratings, opening hours, and reviews. |
 | FR-014 | The system shall allow users to discover places geographically. |
 | FR-015 | The system shall support retrieving places within a specified geographical area or distance. |
 | FR-016 | The system shall support geographical distance calculations based on place coordinates. |
@@ -231,8 +231,8 @@ Categories describe what a place is. Interests describe what a traveller chooses
 | FR-045 | Users shall be able to add destinations to an itinerary. |
 | FR-046 | Users shall be able to remove destinations from an itinerary. |
 | FR-047 | Users shall be able to reorder destinations. |
-| FR-048 | Users shall be able to modify the destinations assigned to itinerary days. |
-| FR-049 | Users shall be able to delete saved itineraries. |
+| FR-048 | Users shall be able to modify the destinations assigned to itinerary days when updating an itinerary. |
+| FR-049 | Users shall be able to delete saved itineraries from their trips list. |
 | FR-050 | The system shall display itinerary destinations geographically on a map. |
 | FR-051 | The system shall display route information between itinerary destinations where available. |
 
@@ -294,13 +294,13 @@ Categories describe what a place is. Interests describe what a traveller chooses
 | FR-085 | The rating scale shall be defined; the proposed scale is 1 to 5 stars. |
 | FR-086 | Users shall be able to submit textual reviews for places. |
 | FR-087 | Users shall be able to upload photographs associated with places or reviews. |
-| FR-088 | Users shall be able to view reviews submitted by other users, including the author's display name, username, and profile image. |
+| FR-088 | Users shall be able to view reviews submitted by other users on place details, including the author's display name, username, and profile image. |
 | FR-089 | Users shall be able to view photographs submitted by other users. |
-| FR-090 | Users shall be able to edit their own reviews. |
-| FR-091 | Users shall be able to delete their own reviews. |
+| FR-090 | Users shall be able to edit their own reviews from their profile or when updating an existing review. |
+| FR-091 | Users shall be able to delete their own reviews from their profile. |
 | FR-092 | The system shall calculate and display aggregate TravelBuddy ratings. |
 | FR-093 | The system shall maintain and display TravelBuddy review counts. |
-| FR-094 | The system shall distinguish external ratings from TravelBuddy ratings. |
+| FR-094 | The system shall store and return external ratings separately from TravelBuddy ratings in the backend and API, while allowing the client UI to present a merged rating summary. |
 | FR-095 | The system shall enforce review ownership and modification permissions. |
 
 ## 4. External Interface Requirements
@@ -435,7 +435,7 @@ The place record may include, at minimum, the following information.
 | BR-013 | A user shall be able to manually update destination progress. |
 | BR-014 | Visited destinations shall be excluded from alternative recommendations by default. |
 | BR-015 | A user shall only modify or delete their own reviews. |
-| BR-016 | External ratings and TravelBuddy ratings shall be stored and displayed separately. |
+| BR-016 | External ratings and TravelBuddy ratings shall be stored separately in the database and returned as distinct fields in the API. |
 | BR-017 | Alternative destination selection shall update the active itinerary. |
 | BR-018 | The system shall not rely solely on broad group membership to determine recommendation relevance. Group-only places shall act as fillers (FR-101). |
 | BR-019 | Live location shall exist only transiently in memory during a live trip. It shall never be written to persistent storage, logs, analytics, or error reports. |
@@ -543,7 +543,7 @@ The place record may include, at minimum, the following information.
 | AC-015 | A selected alternative can replace or be added to the active itinerary. |
 | AC-016 | A user can submit, edit, and delete their own review. |
 | AC-017 | A user can upload photographs associated with a place or review. |
-| AC-018 | Place ratings distinguish TravelBuddy ratings from external ratings. |
+| AC-018 | Backend place records and API payloads distinguish TravelBuddy ratings from external ratings; the web client presents a merged rating summary. |
 | AC-019 | The application handles unavailable location or map services without losing saved itinerary data. |
 | AC-020 | Protected user data cannot be modified by unauthorized users. |
 | AC-021 | A user who selects a group but no interests in it receives stops from that group. |

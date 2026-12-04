@@ -1,0 +1,3065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TravelBuddy Goa — Current Design System &amp; Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Current TravelBuddy Design Tokens (from apps/web/src/app/globals.css)
+   ========================================================================== */
+:root {
+  --bg: #ffffff;
+  --bg2: #fafafa;
+  --line: #e8e8e8;
+  --tx: #0a0a0a;
+  --mu: #737373;
+  --pri: #0a0a0a;
+  --prt: #ffffff;
+  --ok: #16a34a;
+  --ok-t: #16a34a1a;
+  --warn: #d97706;
+  --warn-t: #d9770614;
+  --bad: #dc2626;
+  --bad-t: #dc262614;
+  --sea: #e9f0f7;
+  --land: #f6f6f3;
+  --road: #dedcd6;
+  --r: 12px;
+  --star: #f59e0b;
+  --f-b: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --board-bg: #f2f2f0;
+  --board-card: #ffffff;
+  --board-border: #e2e2df;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0a0a;
+    --bg2: #141414;
+    --line: #262626;
+    --tx: #fafafa;
+    --mu: #a3a3a3;
+    --pri: #fafafa;
+    --prt: #0a0a0a;
+    --ok-t: #16a34a26;
+    --warn-t: #d977061f;
+    --bad-t: #dc262624;
+    --sea: #0d1620;
+    --land: #171717;
+    --road: #2a2a2a;
+    --board-bg: #050505;
+    --board-card: #121212;
+    --board-border: #242424;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0a0a0a;
+  --bg2: #141414;
+  --line: #262626;
+  --tx: #fafafa;
+  --mu: #a3a3a3;
+  --pri: #fafafa;
+  --prt: #0a0a0a;
+  --ok-t: #16a34a26;
+  --warn-t: #d977061f;
+  --bad-t: #dc262624;
+  --sea: #0d1620;
+  --land: #171717;
+  --road: #2a2a2a;
+  --board-bg: #050505;
+  --board-card: #121212;
+  --board-border: #242424;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  font: 400 14px/1.45 var(--f-b);
+  color: var(--tx);
+  background: var(--board-bg);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--f-b);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+}
+
+.tn {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   Design Board Chrome (outside the 430px MobileShell frames)
+   ========================================================================== */
+.board-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--board-card) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--board-border);
+}
+
+.board-nav-in {
+  max-width: 1960px;
+  margin: 0 auto;
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.board-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+}
+
+.board-brand img, .board-brand svg {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+
+.board-brand b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.board-brand span {
+  font-size: 12px;
+  color: var(--mu);
+  margin-left: 4px;
+}
+
+.board-links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.board-links a {
+  text-decoration: none;
+  color: var(--mu);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.board-links a:hover {
+  color: var(--tx);
+  background: var(--bg2);
+  border-color: var(--line);
+}
+
+.board {
+  max-width: 1960px;
+  margin: 0 auto;
+  padding: 36px 32px 96px;
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 460px) 1fr;
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 56px;
+  padding: 28px;
+  border-radius: 18px;
+  background: var(--board-card);
+  border: 1px solid var(--board-border);
+}
+
+@media (max-width: 960px) {
+  .spec-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.spec-title {
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+.spec-sub {
+  margin-top: 10px;
+  color: var(--mu);
+  font-size: 13.5px;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+
+.spec-panels {
+  display: grid;
+  gap: 24px;
+}
+
+.spec-block h3 {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mu);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+
+.swatches {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sw {
+  width: 76px;
+  font-size: 11px;
+  color: var(--mu);
+}
+
+.sw i {
+  display: block;
+  height: 36px;
+  border-radius: 9px;
+  margin-bottom: 5px;
+  border: 1px solid var(--line);
+}
+
+.sw b {
+  display: block;
+  color: var(--tx);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+
+.pin-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.pin-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--tx);
+}
+
+.flow {
+  margin-bottom: 72px;
+}
+
+.flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--board-border);
+}
+
+.flow-head h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.flow-head span {
+  font-size: 12.5px;
+  color: var(--mu);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px 36px;
+  align-items: flex-start;
+}
+
+.frame {
+  width: 430px;
+  max-width: 100%;
+}
+
+.frame figcaption {
+  margin-top: 14px;
+  padding: 0 4px;
+}
+
+.frame figcaption b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.frame figcaption small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--mu);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   MobileShell (exact 430px column from MobileShell.tsx)
+   ========================================================================== */
+.shell {
+  position: relative;
+  width: 430px;
+  max-width: 100%;
+  height: 840px;
+  border-radius: 26px;
+  background: var(--bg);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   Shared Components (Button, IconButton, Chip, SegmentedControl, Note, etc.)
+   ========================================================================== */
+.i {
+  width: 22px;
+  height: 22px;
+  display: block;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.i.xs { width: 15px; height: 15px; }
+.i.sm { width: 18px; height: 18px; }
+.i.lg { width: 26px; height: 26px; }
+.i.f { fill: currentColor; }
+
+.btn {
+  height: 40px;
+  width: 100%;
+  border-radius: 8px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--pri);
+  background: var(--pri);
+  color: var(--prt);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn.alt {
+  background: var(--bg);
+  color: var(--tx);
+  border-color: var(--line);
+}
+
+.btn.bad {
+  background: var(--bg);
+  color: var(--bad);
+  border-color: var(--line);
+}
+
+.btn.sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.btn.auto {
+  width: auto;
+}
+
+.icbtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--tx);
+}
+
+.icbtn.fab {
+  width: 40px;
+  height: 40px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px #0000000d;
+}
+
+.icbtn.fab.sm {
+  width: 36px;
+  height: 36px;
+}
+
+.tbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--tx);
+}
+
+.tbtn.bad {
+  color: var(--bad);
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+
+.chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--mu);
+}
+
+.chip.fl {
+  box-shadow: 0 2px 8px #0000000d;
+}
+
+.chip.on {
+  background: var(--pri);
+  color: var(--prt);
+  border-color: var(--pri);
+  font-weight: 500;
+}
+
+.chip.sub {
+  height: 30px;
+}
+
+.chip.sub.on {
+  background: var(--pri);
+  color: var(--prt);
+  border-color: var(--pri);
+}
+
+.seg {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+
+.seg button, .seg b {
+  flex: 1;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mu);
+  white-space: nowrap;
+}
+
+.seg .on {
+  background: var(--bg);
+  color: var(--tx);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.note {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.note.info {
+  background: var(--bg2);
+  border-color: var(--line);
+  color: var(--mu);
+}
+
+.note.warn {
+  background: var(--warn-t);
+  border-color: #d9770655;
+  color: var(--warn);
+}
+
+.note.err {
+  background: var(--bad-t);
+  border-color: #dc262655;
+  color: var(--bad);
+}
+
+.note.ok {
+  background: var(--ok-t);
+  border-color: #16a34a44;
+  color: var(--ok);
+}
+
+.reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--mu);
+}
+
+.reason.int {
+  color: var(--ok);
+  border-color: #16a34a44;
+}
+
+/* Circular stop rail marker (.tb-tile) */
+.tb-tile {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 9999px;
+  font-weight: 600;
+  background: var(--bg);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.tb-tile.lg {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+.tb-tile.cur {
+  border: 2px solid var(--tx);
+}
+
+.tb-tile.done {
+  background: var(--ok);
+  color: #ffffff;
+  border-color: var(--ok);
+}
+
+.tb-tile.skip {
+  color: var(--mu);
+  border-style: dashed;
+}
+
+/* Pulsing green live dot (.tb-dot) */
+.tb-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--ok);
+  box-shadow: 0 0 0 4px #16a34a22;
+  flex: none;
+}
+
+.tb-dot.off {
+  background: var(--mu);
+  box-shadow: none;
+}
+
+/* CategoryPinBadge (from categoryPins.tsx) */
+.cpin {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid var(--bg);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.cpin.sm {
+  width: 20px;
+  height: 20px;
+  border-width: 1.5px;
+}
+
+.cpin svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cpin.sm svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Map pin label halo */
+.mappin-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--tx);
+  text-shadow: 0 1px 2px var(--bg), 0 -1px 2px var(--bg), 1px 0 2px var(--bg), -1px 0 2px var(--bg);
+}
+
+/* Bottom Navigation (from BottomNav.tsx) */
+.bnav {
+  flex: none;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  display: flex;
+  padding: 6px 8px;
+  position: relative;
+  z-index: 8;
+}
+
+.bnav-item {
+  flex: 1;
+  height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--mu);
+}
+
+.bnav-item.on {
+  color: var(--tx);
+  font-weight: 500;
+}
+
+.bnav-item .i {
+  width: 20px;
+  height: 20px;
+}
+
+/* Top bar for sub-flows */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 6px;
+  min-height: 52px;
+  flex: none;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar h1 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  flex: 1;
+  line-height: 1.2;
+}
+
+.footerbar {
+  flex: none;
+  padding: 12px 20px 14px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 8px;
+}
+
+/* Avatar */
+.av {
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  color: #ffffff;
+  flex: none;
+}
+
+.av.md { width: 34px; height: 34px; font-size: 14px; }
+.av.lg { width: 64px; height: 64px; font-size: 26px; }
+.av.reg { width: 76px; height: 76px; font-size: 28px; }
+
+/* Inputs */
+.inp {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--tx);
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.inp.ro {
+  background: var(--bg2);
+  color: var(--mu);
+}
+
+.inp.bad {
+  border-color: var(--bad);
+}
+
+.ta {
+  width: 100%;
+  min-height: 108px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--tx);
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: none;
+}
+
+/* Toast */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--pri);
+  color: var(--prt);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 500;
+  box-shadow: 0 6px 18px #00000024;
+}
+
+/* Sheet */
+.sheet-dock {
+  position: relative;
+  z-index: 6;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -4px 16px #0000000d;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.grab {
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  margin: 0 auto 10px;
+  flex: none;
+}
+
+.modal-wrap {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-height: 88%;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* User GPS dot */
+.gps-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 8px #2563eb33;
+}
+
+.gps-dot.paused {
+  background: var(--mu);
+  box-shadow: 0 0 0 6px rgba(115, 115, 115, 0.2);
+}
+</style>
+</head>
+<body>
+
+<!-- ========================================================================
+     Shared SVG Sprite & Illustrations (from SvgDefs.tsx & categoryPins.tsx)
+     ======================================================================== -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A4A9C"/><stop offset=".55" stop-color="#E9A25E"/><stop offset="1" stop-color="#FBD98B"/>
+    </linearGradient>
+    <linearGradient id="gDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9CC8E8"/><stop offset="1" stop-color="#E4F1F8"/>
+    </linearGradient>
+
+    <!-- Standard UI Icons -->
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 3 4.5 20l7.5-4 7.5 4z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
+    <symbol id="i-spin" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/></symbol>
+
+    <!-- 11 Category Group Icons -->
+    <symbol id="i-g-historical" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 3 7h18z"/></symbol>
+    <symbol id="i-g-heritage" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></symbol>
+    <symbol id="i-g-food" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2zm0 0v7"/></symbol>
+    <symbol id="i-g-drink" viewBox="0 0 24 24"><path d="M8 22h8M12 15v7M5 3h14l-1 7a6 6 0 0 1-12 0z"/></symbol>
+    <symbol id="i-g-entertainment" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-g-nature" viewBox="0 0 24 24"><path d="m12 3 6 8h-3l4 6H5l4-6H6zM12 17v5"/></symbol>
+    <symbol id="i-g-religious" viewBox="0 0 24 24"><path d="M12 2v4M10 4h4M6 22V12l6-6 6 6v10zM10 22v-5h4v5"/></symbol>
+    <symbol id="i-g-adventure" viewBox="0 0 24 24"><path d="m3 20 6-11 4 6 3-4 5 9z"/></symbol>
+    <symbol id="i-g-water" viewBox="0 0 24 24"><path d="M2 6c1 1 2 1 3 1 3 0 3-2 6-2s3 2 6 2c1 0 2 0 3-1M2 12c1 1 2 1 3 1 3 0 3-2 6-2s3 2 6 2c1 0 2 0 3-1M2 18c1 1 2 1 3 1 3 0 3-2 6-2s3 2 6 2c1 0 2 0 3-1"/></symbol>
+    <symbol id="i-g-shopping" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></symbol>
+    <symbol id="i-g-wellness" viewBox="0 0 24 24"><path d="M12 21c4.5-3 7-7 7-11a7 7 0 0 0-14 0c0 4 2.5 8 7 11z"/><path d="M12 11v6"/></symbol>
+
+    <!-- Category Pin Glyphs (16x16 filled from categoryPins.tsx) -->
+    <symbol id="pin-fort" viewBox="0 0 16 16"><path fill="currentColor" d="M2 3h2v2h1.5V3h2v2H9V3h2v2h1.5V3H14v4l-1 1v5H3V8L2 7V3zm4.5 6.5V13h3V9.5a1.5 1.5 0 0 0-3 0z"/></symbol>
+    <symbol id="pin-museum" viewBox="0 0 16 16"><path fill="currentColor" d="M8 2 2 5.5V7h12V5.5L8 2zM3.5 8v4H5V8H3.5zm3.75 0v4h1.5V8h-1.5zM11 8v4h1.5V8H11zM2 13v1.5h12V13H2z"/></symbol>
+    <symbol id="pin-food" viewBox="0 0 16 16"><path fill="currentColor" d="M4.2 2v4c0 .9.5 1.6 1.3 1.9V14h1.3V7.9c.8-.3 1.3-1 1.3-1.9V2H7v3.2h-.6V2H5.6v3.2H5V2H4.2zm6.5 0C9.4 2 8.7 3.4 8.7 5.2c0 1.4.6 2.5 1.4 2.8V14h1.4V2h-.8z"/></symbol>
+    <symbol id="pin-drink" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2.5h10L8.7 8.2v4.3h2.3V14H5v-1.5h2.3V8.2L3 2.5z"/></symbol>
+    <symbol id="pin-entertainment" viewBox="0 0 16 16"><path fill="currentColor" d="M6.5 2.5 13 1.5v8.3a2.2 2.2 0 1 1-1.3-2V4.7l-3.9.6v6a2.2 2.2 0 1 1-1.3-2V2.5z"/></symbol>
+    <symbol id="pin-nature" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.8 4.2 6.6h2L3.2 10.8h4.1V14h1.4v-3.2h4.1L9.8 6.6h2L8 1.8z"/></symbol>
+    <symbol id="pin-religious" viewBox="0 0 16 16"><path fill="currentColor" d="M7.3 1.8h1.4v1.7h1.6v1.4H8.7v1.3l3.3 2.3V14H4V8.5l3.3-2.3V4.9H5.7V3.5h1.6V1.8zM6.8 14h2.4v-3a1.2 1.2 0 0 0-2.4 0v3z"/></symbol>
+    <symbol id="pin-adventure" viewBox="0 0 16 16"><path fill="currentColor" d="M6.2 3.2 1.5 13h13L10.6 5.5 8.8 8.9 6.2 3.2z"/></symbol>
+    <symbol id="pin-water" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M2 6.5c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 1.8-1 3 0M2 10.5c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 1.8-1 3 0"/></symbol>
+    <symbol id="pin-shopping" viewBox="0 0 16 16"><path fill="currentColor" d="M5.5 5V4.2a2.5 2.5 0 0 1 5 0V5h2.2l.8 8.5h-11L3.3 5h2.2zm1.3 0h2.4V4.2a1.2 1.2 0 1 0-2.4 0V5z"/></symbol>
+    <symbol id="pin-wellness" viewBox="0 0 16 16"><path fill="currentColor" d="M8 2.5C6.4 5 6.4 7.5 8 10c1.6-2.5 1.6-5 0-7.5zm-4.5 3C3.5 8.4 5 10.6 7.4 11.4c-.5-2.6-1.8-4.7-3.9-5.9zm9 0c-2.1 1.2-3.4 3.3-3.9 5.9 2.4-.8 3.9-3 3.9-5.9zM3.5 12.5h9V14h-9v-1.5z"/></symbol>
+
+    <!-- Scenic Fallback Illustrations (#sc-fort, #sc-house, #sc-church, #sc-beach) -->
+    <symbol id="sc-fort" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="220" fill="url(#gSky)"/><circle cx="250" cy="134" r="27" fill="#FFE9A8"/>
+      <rect y="152" width="360" height="68" fill="#2E5C9C"/>
+      <rect x="190" y="160" width="120" height="3" fill="#FFE9A8" opacity=".55"/>
+      <rect x="206" y="168" width="90" height="3" fill="#FFE9A8" opacity=".4"/>
+      <rect x="222" y="176" width="60" height="3" fill="#FFE9A8" opacity=".3"/>
+      <path d="M-10 200C50 168 140 162 230 178L230 220L-10 220Z" fill="#6E3223"/>
+      <path d="M142 158L146 106H158L162 158Z" fill="#F4EEE2"/><rect x="144.5" y="122" width="15" height="5" fill="#B8432B"/><rect x="145" y="97" width="12" height="9" fill="#33405E"/><path d="M143 97L151 86L159 97Z" fill="#B8432B"/>
+      <path d="M20 164h12v-9h12v9h12v-9h12v9h12v-9h12v9h12v-9h12v9h12v-9h12v9h12v-9h12v9h12v-9h12v9V200H20Z" fill="#A24B33"/>
+      <path d="M300 208C302 178 298 158 306 132" stroke="#3B2A1E" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g stroke="#14392E" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M306 132q-26-4-40 14"/><path d="M306 132q-18-16-36-14"/><path d="M306 132q8-22 30-26"/><path d="M306 132q22-12 40 4"/><path d="M306 132q22 4 32 22"/></g>
+    </symbol>
+    <symbol id="sc-house" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="220" fill="url(#gDay)"/><rect y="178" width="360" height="42" fill="#6E7F9E"/>
+      <rect x="34" y="72" width="140" height="110" fill="#E8B04A"/><rect x="28" y="64" width="152" height="10" fill="#fff"/><path d="M24 64L104 24L184 64Z" fill="#B8432B"/>
+      <rect x="52" y="92" width="26" height="40" fill="#1B3A8C"/><rect x="130" y="92" width="26" height="40" fill="#1B3A8C"/><rect x="90" y="124" width="26" height="58" fill="#1B3A8C"/>
+      <g fill="none" stroke="#fff" stroke-width="3"><rect x="52" y="92" width="26" height="40"/><rect x="130" y="92" width="26" height="40"/><rect x="90" y="124" width="26" height="58"/></g>
+      <rect x="192" y="96" width="130" height="86" fill="#2E8B7A"/><rect x="186" y="90" width="142" height="9" fill="#fff"/>
+      <rect x="210" y="116" width="22" height="34" fill="#F6B93B"/><rect x="278" y="116" width="22" height="34" fill="#F6B93B"/>
+    </symbol>
+    <symbol id="sc-church" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="220" fill="url(#gDay)"/><rect y="186" width="360" height="34" fill="#9CB58B"/>
+      <rect x="112" y="92" width="136" height="96" fill="#F6F3EC"/><path d="M104 94L180 54L256 94Z" fill="#F6F3EC"/>
+      <rect x="92" y="62" width="36" height="126" fill="#F6F3EC"/><rect x="232" y="62" width="36" height="126" fill="#F6F3EC"/>
+      <path d="M90 62L110 28L130 62Z" fill="#B8432B"/><path d="M230 62L250 28L270 62Z" fill="#B8432B"/>
+      <path d="M158 188V146a22 22 0 0 1 44 0V188Z" fill="#1B3A8C"/><circle cx="180" cy="104" r="9" fill="#C5D3F3"/>
+      <rect x="100" y="100" width="20" height="26" rx="10" fill="#C5D3F3"/><rect x="240" y="100" width="20" height="26" rx="10" fill="#C5D3F3"/>
+    </symbol>
+    <symbol id="sc-beach" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="220" fill="url(#gDay)"/><circle cx="82" cy="70" r="24" fill="#FFE9A8"/>
+      <rect y="110" width="360" height="50" fill="#3A79B4"/><rect y="124" width="360" height="3" fill="#fff" opacity=".4"/><rect y="140" width="360" height="3" fill="#fff" opacity=".3"/>
+      <path d="M0 160C100 150 240 170 360 158V220H0Z" fill="#F1DDA6"/>
+      <path d="M270 200C272 170 268 150 276 124" stroke="#3B2A1E" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g stroke="#14392E" stroke-width="4" fill="none" stroke-linecap="round"><path d="M276 124q-28-4-42 14"/><path d="M276 124q-18-18-38-14"/><path d="M276 124q8-24 32-28"/><path d="M276 124q24-12 42 4"/></g>
+    </symbol>
+
+    <!-- Goa Brand Favicon Logo (apps/web/public/favicon.svg) -->
+    <symbol id="tb-logo" viewBox="-8 -2 64 64">
+      <rect x="-8" y="-2" width="64" height="64" rx="12" fill="#ffffff"/>
+      <path d="M20.82 0.14C17.23 0.61 13.74 1.91 10.68 3.94C9.05 5.01 8.58 5.40 7.21 6.74C3.15 10.74 0.76 15.66 0.10 21.33C-0.11 23.20 0.02 26.24 0.38 27.97C1.37 32.69 4.06 37.90 8.33 43.40C10.86 46.64 15.84 52.02 20.38 56.43C23.12 59.08 23.23 59.16 23.76 59.16C24.29 59.16 24.40 59.08 27.07 56.49C30.21 53.46 34.78 48.66 36.98 46.08C42.63 39.45 45.97 33.50 47.14 27.97C47.70 25.31 47.63 21.67 46.99 18.71C45.08 9.95 38.04 2.72 29.42 0.65C26.89 0.05 23.24 -0.17 20.82 0.14ZM27.19 3.95C29.77 4.39 32.82 5.61 34.94 7.06C39.55 10.19 42.53 14.81 43.61 20.45C43.97 22.28 43.93 25.65 43.56 27.59C42.10 34.98 36.98 40.83 30.00 43.13C27.78 43.84 26.28 44.07 23.69 44.07C21.26 44.05 19.98 43.88 17.92 43.25C10.78 41.09 5.45 35.12 3.96 27.59C3.58 25.62 3.55 22.29 3.91 20.39C5.33 12.94 10.46 7.00 17.48 4.69C18.84 4.23 20.67 3.86 22.22 3.70C23.17 3.60 25.98 3.75 27.19 3.95Z" fill="#000000"/>
+      <path d="M22.90 4.98C22.53 5.19 22.26 5.90 22.34 6.38C22.42 6.77 22.96 7.39 23.35 7.53C23.52 7.59 23.27 12.36 23.08 12.47C23.00 12.52 22.09 12.60 21.05 12.65C16.77 12.82 12.91 13.73 12.12 14.74C11.88 15.03 11.87 15.37 11.87 20.60V26.13L12.41 26.60C13.58 27.61 15.33 28.29 17.56 28.58C18.52 28.71 18.70 28.71 19.00 28.50C19.74 28.02 20.57 28.72 20.10 29.44C19.82 29.87 19.16 29.91 18.92 29.51C18.80 29.32 18.60 29.24 18.24 29.24C17.39 29.24 15.08 28.72 14.05 28.29C13.51 28.06 12.81 27.67 12.47 27.42L11.87 26.95V27.61C11.87 28.68 12.39 29.15 14.28 29.77C18.22 31.07 27.55 31.20 32.31 30.03C33.76 29.67 34.98 29.11 35.35 28.64C35.65 28.26 35.65 28.25 35.65 21.62V14.98L35.18 14.54C34.21 13.61 30.71 12.85 26.63 12.67C25.75 12.63 24.84 12.56 24.61 12.52L24.20 12.47L24.12 10.75C23.96 7.69 23.97 7.55 24.40 7.32C24.77 7.12 25.22 6.43 24.96 6.43C24.88 6.43 24.83 6.24 24.83 6.03C24.83 5.76 24.71 5.51 24.49 5.29C24.31 5.13 24.21 4.96 24.29 4.93C24.36 4.92 24.13 4.89 23.77 4.88C23.40 4.88 23.01 4.92 22.90 4.98ZM28.10 14.15C31.05 14.50 33.51 15.03 34.02 15.45C34.14 15.56 34.18 16.80 34.18 20.86V26.13L33.50 26.41C33.12 26.57 32.30 26.83 31.67 26.96C29.37 27.46 27.94 27.56 23.76 27.56C19.58 27.56 18.15 27.46 15.85 26.96C15.22 26.83 14.40 26.57 14.02 26.41L13.34 26.13V20.86C13.34 16.80 13.38 15.56 13.51 15.45C14.06 14.99 17.44 14.30 20.07 14.09C22.41 13.91 26.26 13.93 28.10 14.15Z" fill="#027BC7"/>
+      <path d="M17.95 17.39C16.85 18.49 16.52 21.04 17.23 23.16C17.53 24.09 18.20 24.81 18.75 24.81C19.86 24.81 20.83 22.37 20.54 20.29C20.50 19.94 20.45 19.72 20.43 19.81C20.41 20.09 19.91 20.28 19.63 20.12C19.12 19.85 19.00 18.94 19.24 17.37C19.27 17.15 19.20 17.09 18.80 17.06C18.43 17.03 18.26 17.10 17.95 17.39Z" fill="#027BC7"/>
+      <path d="M28.07 17.35C26.56 18.63 26.55 23.20 28.06 24.48C28.62 24.95 29.04 24.91 29.64 24.30C30.39 23.57 30.89 21.49 30.65 20.19L30.56 19.70L30.32 20.01C30.10 20.27 30.02 20.29 29.73 20.16C29.29 19.96 29.05 19.21 29.16 18.39C29.33 17.03 29.34 17.10 28.89 17.06C28.60 17.03 28.35 17.13 28.07 17.35Z" fill="#027BC7"/>
+      <path d="M10.29 16.25C10.20 16.35 10.13 16.52 10.13 16.64C10.13 16.78 9.97 16.97 9.77 17.06C9.37 17.25 9.23 17.76 9.21 18.92C9.20 19.38 9.27 19.61 9.48 19.80C9.93 20.21 10.17 20.80 10.17 21.53C10.17 22.25 9.93 22.84 9.48 23.26C8.99 23.70 9.15 25.36 9.69 25.54C9.83 25.58 10.05 25.83 10.19 26.09C10.41 26.50 10.51 26.56 10.96 26.56H11.47V21.33V16.09H10.96C10.68 16.09 10.39 16.16 10.29 16.25Z" fill="#027BC7"/>
+      <path d="M36.01 21.29L36.05 26.49L36.45 26.53C36.82 26.57 36.94 26.50 37.61 25.74C37.67 25.66 37.84 25.53 37.97 25.43C38.17 25.30 38.25 25.04 38.29 24.43C38.35 23.67 38.32 23.55 38.01 23.23C37.51 22.68 37.34 22.28 37.34 21.53C37.34 20.80 37.59 20.21 38.04 19.80C38.28 19.58 38.32 19.38 38.32 18.59C38.32 17.62 38.11 17.03 37.73 17.03C37.64 17.03 37.48 16.83 37.37 16.59C37.21 16.21 37.12 16.16 36.58 16.12L35.98 16.08L36.01 21.29Z" fill="#027BC7"/>
+      <path d="M6.93 25.45C6.93 26.13 7.34 27.55 7.80 28.50C8.96 30.93 11.28 32.81 13.93 33.48C14.52 33.63 14.82 33.78 14.88 33.94C15.01 34.35 15.99 35.79 16.57 36.43C16.89 36.78 17.52 37.32 17.98 37.65C18.75 38.20 18.82 38.30 18.82 38.75C18.82 39.45 19.00 39.57 20.05 39.57H20.95V40.41C20.95 42.07 21.77 42.95 23.37 43.03C24.63 43.12 25.15 42.99 25.72 42.48C26.34 41.93 26.56 41.38 26.56 40.38V39.57H27.47C28.52 39.57 28.70 39.45 28.70 38.75C28.70 38.30 28.77 38.20 29.57 37.64C30.59 36.90 31.51 35.90 32.20 34.74C32.47 34.29 32.71 33.86 32.74 33.79C32.76 33.72 33.15 33.58 33.59 33.47C37.16 32.64 40.12 29.38 40.54 25.83L40.63 25.08H39.74C38.89 25.08 38.84 25.10 38.71 25.45C37.84 27.83 35.94 29.43 33.02 30.23C32.36 30.42 31.63 30.60 31.36 30.65C30.89 30.72 30.87 30.74 30.81 31.39C30.65 32.99 29.26 34.77 27.46 35.66C25.24 36.76 22.28 36.76 20.06 35.66C18.26 34.77 16.87 32.99 16.71 31.39C16.65 30.74 16.63 30.72 16.16 30.65C15.05 30.46 13.23 29.87 12.35 29.40C10.70 28.53 9.09 26.75 8.85 25.50L8.77 25.08H7.85C6.93 25.08 6.93 25.08 6.93 25.45Z" fill="#027BC7"/>
+    </symbol>
+
+    <!-- Goa Map Backdrop (theme-aware using --sea, --land, --road, --bg, --mu, --tx) -->
+    <g id="goa-map">
+      <rect x="0" y="0" width="430" height="540" fill="var(--sea)"/>
+      <path d="M125 0H430V540H210L165 410 135 295 105 185 88 85Z" fill="var(--land)"/>
+      <g fill="#16a34a" opacity=".11">
+        <ellipse cx="340" cy="100" rx="85" ry="52"/>
+        <ellipse cx="320" cy="445" rx="95" ry="58"/>
+        <ellipse cx="220" cy="70" rx="58" ry="34"/>
+      </g>
+      <path d="M125 0 88 85 105 185 135 295 165 410 210 540" fill="none" stroke="#f1dfae" stroke-width="5" stroke-linejoin="round" opacity=".75"/>
+      <g fill="none" stroke="var(--sea)" stroke-linecap="round" stroke-width="11">
+        <path d="M430 190C340 208 295 232 230 262"/>
+        <path d="M430 305C340 328 295 305 230 375S200 450 180 530"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M125 58 220 245 288 330 430 355M195 520 262 390 288 330" stroke="var(--road)" stroke-width="6.5"/>
+        <path d="M125 58 220 245 288 330 430 355M195 520 262 390 288 330" stroke="var(--bg)" stroke-width="3.8"/>
+        <path d="M170 0 235 175 430 155M105 185 180 165 290 245M175 415 262 392" stroke="var(--road)" stroke-width="2.2"/>
+      </g>
+      <g font-family="Inter,system-ui" fill="var(--mu)">
+        <text x="235" y="286" font-size="11" font-weight="600" fill="var(--tx)">Panaji</text>
+        <text x="268" y="405" font-size="10" font-weight="500">Margao</text>
+        <text x="315" y="255" font-size="10">Old Goa</text>
+        <text x="132" y="182" font-size="9.5">Calangute</text>
+        <text x="18" y="155" font-size="10.5" font-style="italic" fill="#3b82f6" opacity=".8">Arabian Sea</text>
+        <text x="366" y="348" font-size="8.5" letter-spacing="1">NH 66</text>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- Sticky Board Navigation + Theme Switcher -->
+<header class="board-nav">
+  <div class="board-nav-in">
+    <div class="board-brand">
+      <svg viewBox="-8 -2 64 64"><use href="#tb-logo"/></svg>
+      <div>
+        <b>TravelBuddy Goa</b>
+        <span>Current UI Design · All Routes &amp; Modals (430px MobileShell)</span>
+      </div>
+    </div>
+    <nav class="board-links" aria-label="Flow sections">
+      <a href="#tokens">Tokens &amp; Primitives</a>
+      <a href="#discover">Discover &amp; Reviews</a>
+      <a href="#plan-trips">Plan &amp; Trips</a>
+      <a href="#live-trip">Live Trip</a>
+      <a href="#auth-profile">Auth &amp; Profile</a>
+    </nav>
+    <div class="seg" style="width:190px" role="tablist" aria-label="Preview theme">
+      <button type="button" data-theme-btn="light" class="on" onclick="setPreviewTheme('light')">Light</button>
+      <button type="button" data-theme-btn="dark" onclick="setPreviewTheme('dark')">Dark</button>
+      <button type="button" data-theme-btn="auto" onclick="setPreviewTheme('auto')">Auto</button>
+    </div>
+  </div>
+</header>
+
+<main class="board">
+  <!-- ======================================================================
+       Section 0: Design System Tokens & Primitives
+       ====================================================================== -->
+  <section id="tokens" class="spec-grid">
+    <div>
+      <h1 class="spec-title">TravelBuddy Current Design</h1>
+      <p class="spec-sub">
+        Faithful single-file HTML specification of the current <code>apps/web</code> interface:
+        monochrome hairline cards on a <code>430px</code> mobile shell, <code>Inter</code> typography with
+        tabular numerals, OpenFreeMap Liberty basemap + colored category POI pins, circular stop rail
+        markers, and adaptive light/dark theme tokens.
+      </p>
+      <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">
+        <span class="chip on"><svg class="i sm" style="width:14px;height:14px"><use href="#i-compass"/></svg>Explore</span>
+        <span class="chip"><svg class="i sm" style="width:14px;height:14px"><use href="#i-map"/></svg>Plan</span>
+        <span class="chip"><svg class="i sm" style="width:14px;height:14px"><use href="#i-nav"/></svg>Trips</span>
+        <span class="chip"><svg class="i sm" style="width:14px;height:14px"><use href="#i-user"/></svg>Profile</span>
+      </div>
+    </div>
+
+    <div class="spec-panels">
+      <div class="spec-block">
+        <h3>Core Tokens (Light / Dark Adaptive)</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:var(--bg)"></i><b>--bg</b>Surface</div>
+          <div class="sw"><i style="background:var(--bg2)"></i><b>--bg2</b>Subtle</div>
+          <div class="sw"><i style="background:var(--line)"></i><b>--line</b>Hairline</div>
+          <div class="sw"><i style="background:var(--tx)"></i><b>--tx</b>Primary</div>
+          <div class="sw"><i style="background:var(--mu)"></i><b>--mu</b>Muted</div>
+          <div class="sw"><i style="background:var(--ok)"></i><b>--ok</b>Visited/Live</div>
+          <div class="sw"><i style="background:var(--warn)"></i><b>--warn</b>Warning</div>
+          <div class="sw"><i style="background:var(--bad)"></i><b>--bad</b>Destructive</div>
+          <div class="sw"><i style="background:var(--sea)"></i><b>--sea</b>Map Sea</div>
+          <div class="sw"><i style="background:var(--land)"></i><b>--land</b>Map Land</div>
+        </div>
+      </div>
+
+      <div class="spec-block">
+        <h3>11 Category Pin Themes (<code>categoryPins.tsx</code>)</h3>
+        <div class="pin-legend">
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#b45309"><svg><use href="#pin-fort"/></svg></span>Historical</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#9333ea"><svg><use href="#pin-museum"/></svg></span>Heritage</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#ea580c"><svg><use href="#pin-food"/></svg></span>Food</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#be185d"><svg><use href="#pin-drink"/></svg></span>Drink</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#c026d3"><svg><use href="#pin-entertainment"/></svg></span>Entertainment</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#16a34a"><svg><use href="#pin-nature"/></svg></span>Nature</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#2563eb"><svg><use href="#pin-religious"/></svg></span>Religious</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#0d9488"><svg><use href="#pin-adventure"/></svg></span>Adventure</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#0891b2"><svg><use href="#pin-water"/></svg></span>Water Sports</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#0f766e"><svg><use href="#pin-shopping"/></svg></span>Shopping</span>
+          <span class="pin-legend-item"><span class="cpin sm" style="background:#059669"><svg><use href="#pin-wellness"/></svg></span>Wellness</span>
+        </div>
+      </div>
+
+      <div class="spec-block">
+        <h3>Stop Rail States (<code>AzulejoTile</code>) &amp; Badges</h3>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="tb-tile">1</span>Upcoming</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="tb-tile cur">2</span>Current</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="tb-tile done"><svg class="i xs" style="width:14px;height:14px;stroke-width:2.4"><use href="#i-check"/></svg></span>Visited</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="tb-tile skip"><svg class="i xs" style="width:13px;height:13px;stroke-width:2.2"><use href="#i-x"/></svg></span>Skipped</span>
+          <span class="reason int">Matches Fort</span>
+          <span class="reason">Historical · any place</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       Flow 1: Discover & Reviews
+       ====================================================================== -->
+  <section id="discover" class="flow">
+    <div class="flow-head">
+      <h2>1. Discover &amp; Reviews</h2>
+      <span>/explore · /places/[placeId] · /places/[placeId]/review · AddToTripSheet · ReportReviewSheet</span>
+    </div>
+    <div class="row">
+
+      <!-- Frame 1.1: Explore (Map + Peek Carousel) -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="screen" style="background:var(--sea)">
+            <!-- Map Backdrop -->
+            <svg viewBox="0 0 430 540" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+              <use href="#goa-map"/>
+            </svg>
+            <!-- User Location Dot -->
+            <div class="gps-dot" style="position:absolute;left:220px;top:270px;z-index:2"></div>
+
+            <!-- Promoted Place Pins (CategoryPinBadge + halo text) -->
+            <div style="position:absolute;left:95px;top:178px;z-index:2;display:inline-flex;align-items:center;gap:6px">
+              <span class="cpin" style="background:#16a34a"><svg><use href="#pin-nature"/></svg></span>
+              <span class="mappin-lbl">Baga Beach<br><span style="color:var(--star)">★</span> 4.4</span>
+            </div>
+            <div style="position:absolute;left:295px;top:218px;z-index:2;display:inline-flex;align-items:center;gap:6px">
+              <span class="cpin" style="background:#9333ea"><svg><use href="#pin-museum"/></svg></span>
+              <span class="mappin-lbl">Bom Jesus<br><span style="color:var(--star)">★</span> 4.8</span>
+            </div>
+            <div style="position:absolute;left:292px;top:278px;z-index:2;display:inline-flex;align-items:center;gap:6px">
+              <span class="cpin" style="background:#2563eb"><svg><use href="#pin-religious"/></svg></span>
+              <span class="mappin-lbl">Se Cathedral<br><span style="color:var(--star)">★</span> 4.7</span>
+            </div>
+            <div style="position:absolute;left:228px;top:308px;z-index:2;display:inline-flex;align-items:center;gap:6px">
+              <span class="cpin" style="background:#ea580c"><svg><use href="#pin-food"/></svg></span>
+              <span class="mappin-lbl">Café Bodega<br><span style="color:var(--star)">★</span> 4.5</span>
+            </div>
+            <div style="position:absolute;left:252px;top:405px;z-index:2">
+              <span class="cpin sm" style="background:#ea580c"><svg><use href="#pin-food"/></svg></span>
+            </div>
+
+            <!-- Active Selected Pill Marker -->
+            <div style="position:absolute;left:112px;top:242px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;font-size:11px;font-weight:600;background:var(--bg);color:var(--tx);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,0.22);transform:scale(1.06)">
+              <span class="cpin sm" style="background:#b45309;box-shadow:0 0 0 4px color-mix(in srgb,#b45309 30%,transparent)"><svg><use href="#pin-fort"/></svg></span>
+              <span style="color:var(--star)">★</span>
+              <span class="tn">4.6</span>
+              <span style="color:var(--mu);font-weight:500">· Fort Aguada</span>
+            </div>
+
+            <!-- Top Floating Search & Category Chips -->
+            <header style="position:relative;z-index:10;padding-top:14px">
+              <div style="padding:0 16px">
+                <div style="height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);box-shadow:0 2px 8px #0000000d;display:flex;align-items:center;gap:8px;padding:0 12px">
+                  <svg class="i sm" style="color:var(--mu)"><use href="#i-search"/></svg>
+                  <span style="font-size:14px;color:var(--mu)">Search forts, cafés, beaches</span>
+                </div>
+              </div>
+              <div class="no-scrollbar" style="display:flex;gap:6px;overflow-x:auto;padding:8px 16px 4px">
+                <span class="chip fl on">All</span>
+                <span class="chip fl"><svg class="i" style="width:14px;height:14px"><use href="#i-g-historical"/></svg>Historical</span>
+                <span class="chip fl"><svg class="i" style="width:14px;height:14px"><use href="#i-g-heritage"/></svg>Heritage</span>
+                <span class="chip fl"><svg class="i" style="width:14px;height:14px"><use href="#i-g-food"/></svg>Food</span>
+                <span class="chip fl"><svg class="i" style="width:14px;height:14px"><use href="#i-g-nature"/></svg>Nature</span>
+                <span class="chip fl"><svg class="i" style="width:14px;height:14px"><use href="#i-g-religious"/></svg>Religious</span>
+                <span class="chip fl"><svg class="i" style="width:14px;height:14px"><use href="#i-g-water"/></svg>Water Sports</span>
+              </div>
+            </header>
+
+            <!-- Spacer -->
+            <div style="flex:1"></div>
+
+            <!-- Floating Up Next Pill + Locate FAB -->
+            <div style="position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:0 16px 12px">
+              <span style="height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);box-shadow:0 2px 8px #0000000d;display:inline-flex;align-items:center;gap:8px;font-size:13px">
+                <span class="tb-dot"></span>
+                <span>Up next · Fort Aguada</span>
+                <svg class="i xs" style="color:var(--mu)"><use href="#i-next"/></svg>
+              </span>
+              <span class="icbtn fab"><svg class="i sm"><use href="#i-locate"/></svg></span>
+            </div>
+
+            <!-- Docked Peek Sheet with Photo Carousel -->
+            <div class="sheet-dock" style="padding-bottom:10px">
+              <div class="grab"></div>
+              <div style="padding:0 16px 8px;display:flex;align-items:center;gap:12px">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:14px;font-weight:600;color:var(--tx)">Top places in this area <span class="tn" style="color:var(--mu);font-weight:400">· 8</span></div>
+                </div>
+                <div class="seg" style="width:116px"><b class="on">Map</b><b>List</b></div>
+              </div>
+              <div class="no-scrollbar" style="display:flex;gap:10px;overflow-x:auto;padding:2px 16px 4px">
+                <div style="position:relative;flex:none;width:208px;height:96px;border-radius:12px;overflow:hidden;color:#fff;outline:2px solid var(--tx);outline-offset:1px">
+                  <svg style="width:100%;height:100%"><use href="#sc-fort"/></svg>
+                  <span style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent,rgba(0,0,0,0.25) 55%,rgba(0,0,0,0.78))"></span>
+                  <div style="position:absolute;left:10px;right:10px;bottom:8px">
+                    <div style="font-size:14px;font-weight:600;line-height:1.2">Fort Aguada</div>
+                    <div class="tn" style="font-size:11px;opacity:.9">Fort · ★ 4.6 (82) · 14.0 km away</div>
+                  </div>
+                </div>
+                <div style="position:relative;flex:none;width:208px;height:96px;border-radius:12px;overflow:hidden;color:#fff">
+                  <svg style="width:100%;height:100%"><use href="#sc-beach"/></svg>
+                  <span style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent,rgba(0,0,0,0.25) 55%,rgba(0,0,0,0.78))"></span>
+                  <div style="position:absolute;left:10px;right:10px;bottom:8px">
+                    <div style="font-size:14px;font-weight:600;line-height:1.2">Baga Beach</div>
+                    <div class="tn" style="font-size:11px;opacity:.9">Beach · ★ 4.4 (124) · 16.2 km away</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="bnav">
+            <span class="bnav-item on"><svg class="i"><use href="#i-compass"/></svg>Explore</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-map"/></svg>Plan</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-nav"/></svg>Trips</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-user"/></svg>Profile</span>
+          </nav>
+        </div>
+        <figcaption>
+          <b>Explore — Map &amp; Peek Carousel</b>
+          <small><code>ExploreView.tsx</code>: Search bar, 11 taxonomy chips, category POI pins, pulsing Up next pill, Locate FAB, and docked peek carousel.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 1.2: Explore (List View) -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="screen">
+            <header style="padding:14px 0 8px;border-bottom:1px solid var(--line);background:var(--bg)">
+              <div style="padding:0 16px">
+                <div style="height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:8px;padding:0 12px">
+                  <svg class="i sm" style="color:var(--mu)"><use href="#i-search"/></svg>
+                  <span style="font-size:14px;color:var(--tx);flex:1">fort</span>
+                  <span style="width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--mu)"><svg class="i xs"><use href="#i-x"/></svg></span>
+                </div>
+              </div>
+              <div class="no-scrollbar" style="display:flex;gap:6px;overflow-x:auto;padding:8px 16px 2px">
+                <span class="chip">All</span>
+                <span class="chip on"><svg class="i" style="width:14px;height:14px"><use href="#i-g-historical"/></svg>Historical</span>
+                <span class="chip"><svg class="i" style="width:14px;height:14px"><use href="#i-g-heritage"/></svg>Heritage</span>
+                <span class="chip"><svg class="i" style="width:14px;height:14px"><use href="#i-g-food"/></svg>Food</span>
+                <span class="chip"><svg class="i" style="width:14px;height:14px"><use href="#i-g-nature"/></svg>Nature</span>
+              </div>
+            </header>
+
+            <div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:var(--bg)">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:14px;font-weight:600">Results for “fort” <span class="tn" style="color:var(--mu);font-weight:400">· 4</span></div>
+              </div>
+              <div class="seg" style="width:116px"><b>Map</b><b class="on">List</b></div>
+            </div>
+
+            <div class="scroll" style="padding:4px 16px 16px">
+              <!-- PlaceCard 1 -->
+              <div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)">
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:500;font-size:15px;line-height:1.3">Fort Aguada</div>
+                  <div class="tn" style="font-size:12px;margin-top:2px"><span style="color:var(--star)">★</span> <b>4.6</b> <span style="color:var(--mu)">(82) · External 4.4</span></div>
+                  <div style="font-size:12px;color:var(--mu);margin-top:2px">Fort · Candolim · 14.0 km away</div>
+                  <div style="margin-top:8px"><span class="reason"><svg class="i" style="width:12px;height:12px"><use href="#i-g-historical"/></svg>Historical</span></div>
+                </div>
+                <div style="position:relative;flex:none;width:92px;height:92px;border-radius:12px;overflow:hidden;border:1px solid var(--line)">
+                  <svg style="width:100%;height:100%"><use href="#sc-fort"/></svg>
+                  <span style="position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:8px;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i xs"><use href="#i-plus"/></svg></span>
+                </div>
+              </div>
+              <!-- PlaceCard 2 -->
+              <div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)">
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:500;font-size:15px;line-height:1.3">Reis Magos Fort</div>
+                  <div class="tn" style="font-size:12px;margin-top:2px"><span style="color:var(--star)">★</span> <b>4.5</b> <span style="color:var(--mu)">(57) · External 4.5</span></div>
+                  <div style="font-size:12px;color:var(--mu);margin-top:2px">Fort · Verem · 5.2 km away</div>
+                  <div style="margin-top:8px"><span class="reason"><svg class="i" style="width:12px;height:12px"><use href="#i-g-historical"/></svg>Historical</span></div>
+                </div>
+                <div style="position:relative;flex:none;width:92px;height:92px;border-radius:12px;overflow:hidden;border:1px solid var(--line)">
+                  <svg style="width:100%;height:100%"><use href="#sc-fort"/></svg>
+                  <span style="position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:8px;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i xs"><use href="#i-plus"/></svg></span>
+                </div>
+              </div>
+              <!-- PlaceCard 3 -->
+              <div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)">
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:500;font-size:15px;line-height:1.3">Chapora Fort</div>
+                  <div class="tn" style="font-size:12px;margin-top:2px"><span style="color:var(--star)">★</span> <b>4.4</b> <span style="color:var(--mu)">(118) · External 4.4</span></div>
+                  <div style="font-size:12px;color:var(--mu);margin-top:2px">Fort · Vagator · 19.6 km away</div>
+                  <div style="margin-top:8px"><span class="reason"><svg class="i" style="width:12px;height:12px"><use href="#i-g-historical"/></svg>Historical</span></div>
+                </div>
+                <div style="position:relative;flex:none;width:92px;height:92px;border-radius:12px;overflow:hidden;border:1px solid var(--line)">
+                  <svg style="width:100%;height:100%"><use href="#sc-fort"/></svg>
+                  <span style="position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:8px;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i xs"><use href="#i-plus"/></svg></span>
+                </div>
+              </div>
+              <!-- PlaceCard 4 -->
+              <div style="display:flex;gap:12px;padding:14px 0">
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:500;font-size:15px;line-height:1.3">Corjuem Fort</div>
+                  <div class="tn" style="font-size:12px;margin-top:2px"><span style="color:var(--star)">★</span> <b>4.3</b> <span style="color:var(--mu)">(29) · External 4.2</span></div>
+                  <div style="font-size:12px;color:var(--mu);margin-top:2px">Fort · Aldona · 15.1 km away</div>
+                  <div style="margin-top:8px"><span class="reason"><svg class="i" style="width:12px;height:12px"><use href="#i-g-historical"/></svg>Historical</span></div>
+                </div>
+                <div style="position:relative;flex:none;width:92px;height:92px;border-radius:12px;overflow:hidden;border:1px solid var(--line)">
+                  <svg style="width:100%;height:100%"><use href="#sc-fort"/></svg>
+                  <span style="position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:8px;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i xs"><use href="#i-plus"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="bnav">
+            <span class="bnav-item on"><svg class="i"><use href="#i-compass"/></svg>Explore</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-map"/></svg>Plan</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-nav"/></svg>Trips</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-user"/></svg>Profile</span>
+          </nav>
+        </div>
+        <figcaption>
+          <b>Explore — List Mode &amp; PlaceCard</b>
+          <small><code>PlaceCard.tsx</code>: Active search + group filter, TravelBuddy &amp; external rating inline, 92×92 thumbnail with quick-add <code>+</code> button.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 1.3: Place Details -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="scroll">
+            <!-- Hero -->
+            <div style="position:relative;height:230px;background:var(--bg2)">
+              <svg style="width:100%;height:100%"><use href="#sc-fort"/></svg>
+              <div style="position:absolute;inset:0;background:linear-gradient(#0005,transparent 40%,#0004)"></div>
+              <span class="icbtn fab sm" style="position:absolute;top:12px;left:12px"><svg class="i sm"><use href="#i-back"/></svg></span>
+              <span class="icbtn fab sm" style="position:absolute;top:12px;right:12px"><svg class="i sm"><use href="#i-bookmark"/></svg></span>
+            </div>
+
+            <!-- Overlapping Sheet Body -->
+            <div style="padding:20px 20px 16px;margin-top:-22px;position:relative;z-index:3;background:var(--bg);border-radius:20px 20px 0 0">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+                <span class="reason">Fort</span>
+                <span class="reason">Historical Site</span>
+                <span class="reason">Group: Historical</span>
+              </div>
+              <h1 style="font-size:22px;line-height:1.2">Fort Aguada</h1>
+              <p style="font-size:13px;color:var(--mu);margin-top:2px">Candolim, Goa</p>
+              <p style="font-size:14px;line-height:1.5;color:var(--mu);margin-top:10px">
+                17th-century Portuguese sea fort and lighthouse overlooking the Mandovi estuary and Arabian Sea.
+              </p>
+
+              <!-- Hours & Address Card -->
+              <div class="card" style="margin-top:14px">
+                <div style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;border-bottom:1px solid var(--line)">
+                  <span style="display:inline-flex;align-items:center;gap:10px"><svg class="i sm" style="color:var(--mu)"><use href="#i-clock"/></svg>Open today 9:30 am to 5:30 pm</span>
+                  <span style="font-size:12px;color:var(--mu);text-decoration:underline">All hours</span>
+                </div>
+                <div style="padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:13.5px">
+                  <svg class="i sm" style="color:var(--mu)"><use href="#i-pin"/></svg>
+                  <span>Fort Road, Sinquerim, Candolim, Goa</span>
+                </div>
+              </div>
+
+              <!-- RatingComparison -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+                <div class="card" style="padding:12px">
+                  <div style="font-size:12px;color:var(--mu)">TravelBuddy rating</div>
+                  <div class="tn" style="font-size:20px;font-weight:600;margin:4px 0">4.6</div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span style="color:var(--star);font-size:12px">★★★★★</span>
+                    <span class="tn" style="font-size:12px;color:var(--mu)">82 reviews</span>
+                  </div>
+                </div>
+                <div class="card" style="padding:12px">
+                  <div style="font-size:12px;color:var(--mu)">External rating</div>
+                  <div class="tn" style="font-size:20px;font-weight:600;margin:4px 0">4.4</div>
+                  <div class="tn" style="font-size:12px;color:var(--mu)">3,912 ratings</div>
+                  <div style="font-size:11px;color:var(--mu);margin-top:2px">Supplied with place data</div>
+                </div>
+              </div>
+
+              <!-- Photos Gallery -->
+              <div style="display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 10px">
+                <span style="font-size:12px;font-weight:500;color:var(--mu)">Photos · <span class="tn">12</span></span>
+                <span style="font-size:12px;color:var(--mu);text-decoration:underline">See all</span>
+              </div>
+              <div class="no-scrollbar" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">
+                <div style="width:132px;height:88px;border-radius:10px;overflow:hidden;flex:none;border:1px solid var(--line)"><svg style="width:100%;height:100%"><use href="#sc-fort"/></svg></div>
+                <div style="width:132px;height:88px;border-radius:10px;overflow:hidden;flex:none;border:1px solid var(--line)"><svg style="width:100%;height:100%"><use href="#sc-beach"/></svg></div>
+                <div style="width:132px;height:88px;border-radius:10px;overflow:hidden;flex:none;border:1px solid var(--line)"><svg style="width:100%;height:100%"><use href="#sc-house"/></svg></div>
+              </div>
+
+              <!-- Reviews Header + Sort -->
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:24px 0 10px">
+                <span style="font-size:12px;font-weight:500;color:var(--mu)">Reviews · <span class="tn">3</span></span>
+                <div style="display:flex;gap:4px">
+                  <span style="padding:4px 10px;border-radius:8px;font-size:12px;font-weight:500;background:var(--pri);color:var(--prt);border:1px solid var(--pri)">Recent</span>
+                  <span style="padding:4px 10px;border-radius:8px;font-size:12px;background:var(--bg);color:var(--mu);border:1px solid var(--line)">Highest</span>
+                  <span style="padding:4px 10px;border-radius:8px;font-size:12px;background:var(--bg);color:var(--mu);border:1px solid var(--line)">Lowest</span>
+                </div>
+              </div>
+
+              <!-- Own Review -->
+              <div style="padding:14px 0;border-top:1px solid var(--line)">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="av md" style="background:#2563eb">R</div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px">
+                      <span>Roydon</span>
+                      <span style="font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mu)">You</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--mu)">@roydon · 3 days ago</div>
+                  </div>
+                </div>
+                <div style="margin-top:8px;color:var(--star);font-size:14px">★★★★<span style="color:var(--line)">★</span></div>
+                <p style="margin-top:6px;font-size:14px;line-height:1.45">Hot by noon, so carry water. The sea wall is the best part.</p>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <span class="btn alt sm auto"><svg class="i xs"><use href="#i-pencil"/></svg>Edit</span>
+                  <span class="btn bad sm auto"><svg class="i xs"><use href="#i-trash"/></svg>Delete</span>
+                </div>
+              </div>
+
+              <!-- Other Review -->
+              <div style="padding:14px 0;border-top:1px solid var(--line)">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="av md" style="background:#16a34a">P</div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;font-weight:500">Priya S.</div>
+                    <div style="font-size:12px;color:var(--mu)">@priya_trails · 2 weeks ago</div>
+                  </div>
+                  <span class="icbtn" style="color:var(--mu)"><svg class="i sm"><use href="#i-flag"/></svg></span>
+                </div>
+                <div style="margin-top:8px;color:var(--star);font-size:14px">★★★★★</div>
+                <p style="margin-top:6px;font-size:14px;line-height:1.45">Go near sunset. The lighthouse view is worth it, and parking fills up by 10.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Footer -->
+          <footer class="footerbar">
+            <span class="btn alt" style="flex:1"><svg class="i sm"><use href="#i-pencil"/></svg>Edit review</span>
+            <span class="btn" style="flex:1"><svg class="i sm"><use href="#i-plus"/></svg>Add to trip</span>
+          </footer>
+        </div>
+        <figcaption>
+          <b>Place Details</b>
+          <small><code>PlaceDetailsView.tsx</code>: Separate TravelBuddy vs external rating cards, full hours/address, photo strip, sorted reviews, own-review Edit/Delete, and report flag.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 1.4: Write / Edit Review -->
+      <figure class="frame">
+        <div class="shell">
+          <header class="topbar">
+            <span class="icbtn"><svg class="i sm"><use href="#i-x"/></svg></span>
+            <h1>Review Fort Aguada</h1>
+            <span class="tbtn">Post</span>
+          </header>
+
+          <div class="scroll" style="padding:12px 20px 24px">
+            <div style="font-size:12px;font-weight:500;color:var(--mu);margin:8px 0 10px">Your rating</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="display:inline-flex;gap:6px">
+                <svg style="width:30px;height:30px;color:var(--star);fill:currentColor"><use href="#i-star"/></svg>
+                <svg style="width:30px;height:30px;color:var(--star);fill:currentColor"><use href="#i-star"/></svg>
+                <svg style="width:30px;height:30px;color:var(--star);fill:currentColor"><use href="#i-star"/></svg>
+                <svg style="width:30px;height:30px;color:var(--star);fill:currentColor"><use href="#i-star"/></svg>
+                <svg style="width:30px;height:30px;color:var(--line);fill:currentColor"><use href="#i-star"/></svg>
+              </div>
+              <span style="font-size:14px;font-weight:500;margin-left:6px">Great</span>
+            </div>
+
+            <div style="font-size:12px;font-weight:500;color:var(--mu);margin:18px 0 8px">
+              Your review <span style="font-weight:400">(optional)</span>
+            </div>
+            <textarea class="ta" readonly>Hot by noon, so carry water. The sea wall is the best part.</textarea>
+            <div class="tn" style="font-size:12px;color:var(--mu);text-align:right;margin-top:4px">58 / 2000</div>
+
+            <div style="font-size:12px;font-weight:500;color:var(--mu);margin:18px 0 10px">
+              Photos · <span class="tn">2 of 5</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <div style="position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line)">
+                <svg style="width:100%;height:100%"><use href="#sc-fort"/></svg>
+                <span style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i" style="width:12px;height:12px"><use href="#i-x"/></svg></span>
+              </div>
+              <div style="position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line)">
+                <svg style="width:100%;height:100%"><use href="#sc-beach"/></svg>
+                <span style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i" style="width:12px;height:12px"><use href="#i-x"/></svg></span>
+              </div>
+              <div style="width:64px;height:64px;border-radius:8px;border:1px dashed var(--line);color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+                <svg class="i sm"><use href="#i-plus"/></svg>
+                <span>Photo</span>
+              </div>
+            </div>
+
+            <div class="note info" style="margin-top:16px">
+              <svg class="i sm"><use href="#i-info"/></svg>
+              <span>JPEG, PNG or WebP, up to 8 MB each. Location details are removed from your photos. One review per place, and you can edit it later.</span>
+            </div>
+          </div>
+
+          <footer class="footerbar">
+            <span class="btn">Post review</span>
+          </footer>
+        </div>
+        <figcaption>
+          <b>Write / Edit Review</b>
+          <small><code>ReviewFormView.tsx</code>: 1–5 star rating, 2000-character body limit, up to 5 photos with presigned upload pipeline &amp; EXIF stripping note.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 1.5: Add to Trip & Report Review Modals -->
+      <figure class="frame">
+        <div class="shell" style="background:var(--bg2)">
+          <!-- Background hint -->
+          <div style="padding:16px 20px;opacity:.45">
+            <h2 style="font-size:18px">Fort Aguada</h2>
+            <p style="font-size:12px;color:var(--mu)">Candolim, Goa</p>
+          </div>
+
+          <!-- Modal Overlay -->
+          <div class="modal-wrap">
+            <div class="modal-sheet" style="max-height:90%">
+              <div class="grab"></div>
+              <div style="padding:0 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div>
+                  <h2 style="font-size:17px;line-height:1.2">Add to trip</h2>
+                  <p style="font-size:12px;color:var(--mu);margin-top:2px">Fort Aguada</p>
+                </div>
+                <span class="icbtn"><svg class="i sm"><use href="#i-x"/></svg></span>
+              </div>
+              <div class="scroll" style="padding:0 16px 18px">
+                <div class="card" style="padding:12px 14px;background:var(--bg2);margin-bottom:12px">
+                  <div style="font-weight:600;font-size:15px">Forts and museums</div>
+                  <div style="font-size:12px;color:var(--mu);margin-top:2px">Starts 2026-11-28 · 2 days</div>
+                </div>
+                <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:8px">Choose a day</div>
+                <div style="display:grid;gap:8px;margin-bottom:14px">
+                  <div style="padding:10px 14px;border-radius:var(--r);border:1px solid var(--tx);background:var(--bg2);display:flex;align-items:center;justify-content:space-between">
+                    <div>
+                      <div style="font-weight:500;font-size:14px">Day 1 · 2026-11-28</div>
+                      <div style="font-size:12px;color:var(--mu)">4/8 stops</div>
+                    </div>
+                    <span style="width:20px;height:20px;border-radius:50%;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i xs"><use href="#i-check"/></svg></span>
+                  </div>
+                  <div style="padding:10px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:space-between">
+                    <div>
+                      <div style="font-weight:500;font-size:14px">Day 2 · 2026-11-29</div>
+                      <div style="font-size:12px;color:var(--mu)">4/8 stops</div>
+                    </div>
+                    <span style="width:20px;height:20px;border-radius:50%;border:1px solid var(--line)"></span>
+                  </div>
+                </div>
+                <span class="btn" style="margin-bottom:16px">Add to Day 1</span>
+
+                <!-- Report Review Sheet Divider Preview -->
+                <div style="border-top:1px dashed var(--line);padding-top:14px">
+                  <div style="font-size:12px;font-weight:600;color:var(--mu);margin-bottom:8px">Modal Variant · ReportReviewSheet</div>
+                  <div style="display:grid;gap:6px">
+                    <div style="padding:10px 12px;border-radius:var(--r);border:1px solid var(--tx);background:var(--bg2);display:flex;gap:10px;align-items:flex-start">
+                      <span style="width:14px;height:14px;border-radius:50%;border:4px solid var(--pri);margin-top:2px"></span>
+                      <div><div style="font-size:13.5px;font-weight:500">Spam or promotional</div><div style="font-size:11.5px;color:var(--mu)">Ads, links, or irrelevant content</div></div>
+                    </div>
+                    <div style="padding:10px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);display:flex;gap:10px;align-items:flex-start">
+                      <span style="width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line);margin-top:2px"></span>
+                      <div><div style="font-size:13.5px;font-weight:500">Inappropriate photo</div><div style="font-size:11.5px;color:var(--mu)">Off-topic or unsafe imagery</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Discover Sheets (Add to Trip &amp; Report)</b>
+          <small><code>AddToTripSheet.tsx</code> &amp; <code>ReportReviewSheet.tsx</code>: Modal bottom sheets for appending places to itinerary days or flagging reviews.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 1.6: Photo Lightbox -->
+      <figure class="frame">
+        <div class="shell" style="background:rgba(0,0,0,0.95);color:#ffffff;justify-content:space-between;padding:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div class="tn" style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.8)">
+              1 of 12 · Curated photo
+            </div>
+            <span class="icbtn" style="color:#ffffff"><svg class="i"><use href="#i-x"/></svg></span>
+          </div>
+
+          <div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:12px 0">
+            <div style="width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:rgba(0,0,0,0.4)">
+              <svg style="width:100%;height:100%"><use href="#sc-fort"/></svg>
+            </div>
+            <p style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:8px">Credit: TravelBuddy Goa</p>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px">
+            <span class="btn alt sm auto" style="opacity:.4"><svg class="i xs"><use href="#i-back"/></svg>Previous</span>
+            <span class="btn alt sm auto">Next<svg class="i xs"><use href="#i-next"/></svg></span>
+          </div>
+        </div>
+        <figcaption>
+          <b>Photo Lightbox</b>
+          <small><code>PhotoLightbox.tsx</code>: Full-screen gallery viewer with photo source label, credit line, and cursor-paginated Previous / Next controls.</small>
+        </figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       Flow 2: Plan & Trips
+       ====================================================================== -->
+  <section id="plan-trips" class="flow">
+    <div class="flow-head">
+      <h2>2. Plan &amp; Trips</h2>
+      <span>/plan · StartPointPickerSheet · /itineraries/draft · /itineraries/[id]/edit · /trips · /trips/[id]</span>
+    </div>
+    <div class="row">
+
+      <!-- Frame 2.1: Planner Step 1 -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="screen">
+            <div class="scroll" style="padding:16px 20px 20px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <svg style="width:34px;height:34px;border-radius:9px;border:1px solid var(--line)"><use href="#tb-logo"/></svg>
+                  <h1 style="font-size:20px;line-height:1.2">Plan a trip</h1>
+                </div>
+                <span class="tn" style="font-size:13px;color:var(--mu)">Step 1 of 3</span>
+              </div>
+
+              <!-- 3-segment step bar -->
+              <div style="display:flex;gap:4px;margin:14px 0 20px">
+                <i style="flex:1;height:3px;border-radius:2px;background:var(--tx)"></i>
+                <i style="flex:1;height:3px;border-radius:2px;background:var(--line)"></i>
+                <i style="flex:1;height:3px;border-radius:2px;background:var(--line)"></i>
+              </div>
+
+              <!-- Start Map Card -->
+              <div class="card" style="overflow:hidden">
+                <div style="position:relative;height:180px;background:var(--sea)">
+                  <svg viewBox="80 175 260 150" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><use href="#goa-map"/></svg>
+                  <div class="gps-dot" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)">
+                  <svg class="i sm"><use href="#i-pin"/></svg>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;font-weight:500">Panaji</div>
+                    <div style="font-size:12px;color:var(--mu)">Starting point in Goa</div>
+                  </div>
+                  <span class="tbtn">Change</span>
+                </div>
+              </div>
+
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin:22px 0 10px">When</div>
+              <div class="card">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;min-height:44px;border-bottom:1px solid var(--line)">
+                  <span style="font-size:14px">Start date</span>
+                  <span class="tn" style="display:inline-flex;align-items:center;gap:8px;font-size:14px">Sat 28 Nov <svg class="i xs" style="color:var(--mu)"><use href="#i-cal"/></svg></span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;min-height:44px">
+                  <span style="font-size:14px">Days</span>
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <span style="width:32px;height:32px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center">−</span>
+                    <b class="tn" style="font-size:14px;min-width:46px;text-align:center">2 days</b>
+                    <span style="width:32px;height:32px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center">+</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;margin:22px 0 4px">
+                <span style="font-size:12px;font-weight:500;color:var(--mu)">Travel radius</span>
+                <b class="tn" style="font-size:13px">25 km</b>
+              </div>
+              <input type="range" min="1" max="100" value="25" style="width:100%;accent-color:var(--tx);margin:6px 0">
+              <div class="tn" style="display:flex;justify-content:space-between;font-size:11px;color:var(--mu)"><span>1 km</span><span>100 km</span></div>
+              <p style="font-size:12px;color:var(--mu);margin-top:8px">Straight line from your start. Road distance is checked per day.</p>
+
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin:20px 0 10px">Stops per day</div>
+              <div class="seg">
+                <button type="button">3 stops</button>
+                <button type="button" class="on">4 stops</button>
+                <button type="button">5 stops</button>
+              </div>
+            </div>
+
+            <div style="flex:none;padding:12px 20px;background:var(--bg);border-top:1px solid var(--line);display:grid;gap:8px">
+              <div class="tn" style="font-size:12px;color:var(--mu);text-align:center">2 days · 4 stops a day · 25 km radius</div>
+              <span class="btn">Next: pick interests</span>
+            </div>
+          </div>
+
+          <nav class="bnav">
+            <span class="bnav-item"><svg class="i"><use href="#i-compass"/></svg>Explore</span>
+            <span class="bnav-item on"><svg class="i"><use href="#i-map"/></svg>Plan</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-nav"/></svg>Trips</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-user"/></svg>Profile</span>
+          </nav>
+        </div>
+        <figcaption>
+          <b>Planner Step 1 — Start, Dates &amp; Radius</b>
+          <small><code>PlannerWizard.tsx</code>: Start point map card, date + 1–14 day stepper, 1–100 km radius slider, and 3/4/5 stops-per-day selector.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 2.2: Planner Step 2 -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="screen">
+            <div class="scroll" style="padding:16px 20px 20px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="icbtn" style="margin-left:-8px"><svg class="i sm"><use href="#i-back"/></svg></span>
+                  <h1 style="font-size:20px;line-height:1.2">Your interests</h1>
+                </div>
+                <span class="tn" style="font-size:13px;color:var(--mu)">Step 2 of 3</span>
+              </div>
+
+              <div style="display:flex;gap:4px;margin:14px 0 20px">
+                <i style="flex:1;height:3px;border-radius:2px;background:var(--tx)"></i>
+                <i style="flex:1;height:3px;border-radius:2px;background:var(--tx)"></i>
+                <i style="flex:1;height:3px;border-radius:2px;background:var(--line)"></i>
+              </div>
+
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:10px">1. What kind of places?</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <!-- Historical (checked) -->
+                <div style="position:relative;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--tx);border-radius:var(--r);background:var(--bg2)">
+                  <span style="width:34px;height:34px;border-radius:9px;background:#b4530922;color:#b45309;display:grid;place-items:center;flex:none"><svg class="i sm"><use href="#i-g-historical"/></svg></span>
+                  <span style="min-width:0"><b style="display:block;font-size:13px;font-weight:500">Historical</b><span style="font-size:11px;color:var(--mu)">3 types</span></span>
+                  <svg class="i" style="position:absolute;top:6px;right:6px;width:14px;height:14px"><use href="#i-check"/></svg>
+                </div>
+                <!-- Heritage (checked) -->
+                <div style="position:relative;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--tx);border-radius:var(--r);background:var(--bg2)">
+                  <span style="width:34px;height:34px;border-radius:9px;background:#9333ea22;color:#9333ea;display:grid;place-items:center;flex:none"><svg class="i sm"><use href="#i-g-heritage"/></svg></span>
+                  <span style="min-width:0"><b style="display:block;font-size:13px;font-weight:500">Heritage</b><span style="font-size:11px;color:var(--mu)">2 types</span></span>
+                  <svg class="i" style="position:absolute;top:6px;right:6px;width:14px;height:14px"><use href="#i-check"/></svg>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r)">
+                  <span style="width:34px;height:34px;border-radius:9px;background:#ea580c22;color:#ea580c;display:grid;place-items:center;flex:none"><svg class="i sm"><use href="#i-g-food"/></svg></span>
+                  <span><b style="display:block;font-size:13px;font-weight:500">Food</b><span style="font-size:11px;color:var(--mu)">4 types</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r)">
+                  <span style="width:34px;height:34px;border-radius:9px;background:#be185d22;color:#be185d;display:grid;place-items:center;flex:none"><svg class="i sm"><use href="#i-g-drink"/></svg></span>
+                  <span><b style="display:block;font-size:13px;font-weight:500">Drink</b><span style="font-size:11px;color:var(--mu)">1 type</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r)">
+                  <span style="width:34px;height:34px;border-radius:9px;background:#16a34a22;color:#16a34a;display:grid;place-items:center;flex:none"><svg class="i sm"><use href="#i-g-nature"/></svg></span>
+                  <span><b style="display:block;font-size:13px;font-weight:500">Nature</b><span style="font-size:11px;color:var(--mu)">7 types</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r)">
+                  <span style="width:34px;height:34px;border-radius:9px;background:#2563eb22;color:#2563eb;display:grid;place-items:center;flex:none"><svg class="i sm"><use href="#i-g-religious"/></svg></span>
+                  <span><b style="display:block;font-size:13px;font-weight:500">Religious</b><span style="font-size:11px;color:var(--mu)">4 types</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r)">
+                  <span style="width:34px;height:34px;border-radius:9px;background:#0891b222;color:#0891b2;display:grid;place-items:center;flex:none"><svg class="i sm"><use href="#i-g-water"/></svg></span>
+                  <span><b style="display:block;font-size:13px;font-weight:500">Water Sports</b><span style="font-size:11px;color:var(--mu)">4 types</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r)">
+                  <span style="width:34px;height:34px;border-radius:9px;background:#05966922;color:#059669;display:grid;place-items:center;flex:none"><svg class="i sm"><use href="#i-g-wellness"/></svg></span>
+                  <span><b style="display:block;font-size:13px;font-weight:500">Wellness</b><span style="font-size:11px;color:var(--mu)">2 types</span></span>
+                </div>
+              </div>
+
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin:20px 0 10px">
+                2. Narrow it down <span style="font-weight:400">(optional)</span>
+              </div>
+
+              <div class="card" style="padding:12px;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:#b45309;margin-bottom:10px">
+                  <svg class="i sm"><use href="#i-g-historical"/></svg>Historical
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <span class="chip sub on">Fort</span>
+                  <span class="chip sub">Historical Site</span>
+                  <span class="chip sub">Monument</span>
+                </div>
+              </div>
+
+              <div class="card" style="padding:12px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:#9333ea;margin-bottom:10px">
+                  <svg class="i sm"><use href="#i-g-heritage"/></svg>Heritage
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <span class="chip sub">Heritage House</span>
+                  <span class="chip sub">Museum</span>
+                </div>
+                <p style="font-size:12px;color:var(--mu);margin-top:8px">No interest picked. Any Heritage place can appear, after your specific picks.</p>
+              </div>
+            </div>
+
+            <div style="flex:none;padding:12px 20px;background:var(--bg);border-top:1px solid var(--line);display:grid;gap:8px">
+              <div class="tn" style="font-size:12px;color:var(--mu);text-align:center">Groups 2 · Interests 1</div>
+              <div style="display:flex;gap:8px">
+                <span class="btn alt auto">Back</span>
+                <span class="btn" style="flex:1">Create itinerary</span>
+              </div>
+            </div>
+          </div>
+
+          <nav class="bnav">
+            <span class="bnav-item"><svg class="i"><use href="#i-compass"/></svg>Explore</span>
+            <span class="bnav-item on"><svg class="i"><use href="#i-map"/></svg>Plan</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-nav"/></svg>Trips</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-user"/></svg>Profile</span>
+          </nav>
+        </div>
+        <figcaption>
+          <b>Planner Step 2 — Groups &amp; Interests</b>
+          <small><code>PlannerWizard.tsx</code>: Colored 2-column category tiles, progressive sub-interest disclosure, and FR-100 filler note when a group has no specific sub-picks.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 2.3: Start Point Picker Modal -->
+      <figure class="frame">
+        <div class="shell" style="background:var(--bg2)">
+          <div class="modal-wrap">
+            <div class="modal-sheet" style="max-height:92%">
+              <div class="grab"></div>
+              <div style="padding:0 16px 10px;display:flex;align-items:center;justify-content:space-between">
+                <h2 style="font-size:18px;font-weight:600">Where do you start?</h2>
+                <span class="icbtn"><svg class="i sm"><use href="#i-x"/></svg></span>
+              </div>
+              <div class="scroll" style="padding:0 16px 18px;display:grid;gap:14px">
+                <div style="position:relative;height:210px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--sea)">
+                  <svg viewBox="60 150 300 180" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><use href="#goa-map"/></svg>
+                  <div class="gps-dot" style="position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)"></div>
+                  <div style="position:absolute;top:10px;left:10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);padding:4px 10px;font-size:11px;font-weight:500;color:var(--mu)">
+                    Tap anywhere on map to move pin
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="btn alt sm auto"><svg class="i xs"><use href="#i-locate"/></svg>Use current location</span>
+                  <span class="tn" style="font-size:12px;color:var(--mu)">15.4909, 73.8278</span>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Start label (optional)</div>
+                  <input class="inp" value="Panaji" readonly>
+                </div>
+
+                <div style="display:flex;gap:8px">
+                  <input class="inp" style="height:40px" placeholder="Search a Goa town or landmark…" readonly>
+                  <span class="btn alt sm auto" style="height:40px">Search</span>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:8px">Popular starting points</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <span class="chip on">Panaji</span>
+                    <span class="chip">Candolim</span>
+                    <span class="chip">Mapusa</span>
+                    <span class="chip">Margao</span>
+                    <span class="chip">Palolem</span>
+                  </div>
+                </div>
+
+                <span class="btn">Confirm start point</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Start Point Picker Modal</b>
+          <small><code>StartPointPickerSheet.tsx</code>: Interactive map tap, GPS location button, optional start label, landmark search, and Goa preset pills.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 2.4: Itinerary Draft / Saved -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="scroll">
+            <!-- Map Header with Road + Estimated Routes -->
+            <div style="position:relative;height:220px;background:var(--sea)">
+              <svg viewBox="40 40 320 220" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">
+                <use href="#goa-map"/>
+                <!-- Solid road route + dashed estimated leg -->
+                <path d="M220 245 C200 220 185 205 162 190 L132 162 C152 148 180 142 195 128" fill="none" stroke="var(--tx)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M195 128 L145 78" fill="none" stroke="var(--mu)" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+              </svg>
+              <span class="icbtn fab sm" style="position:absolute;top:12px;left:12px"><svg class="i sm"><use href="#i-back"/></svg></span>
+              <!-- Start Pin & Circular Stop Markers -->
+              <div class="gps-dot" style="position:absolute;left:222px;top:220px;transform:scale(.85)"></div>
+              <span class="tb-tile" style="position:absolute;left:156px;top:156px">1</span>
+              <span class="tb-tile" style="position:absolute;left:118px;top:124px">2</span>
+              <span class="tb-tile" style="position:absolute;left:195px;top:92px">3</span>
+              <span class="tb-tile" style="position:absolute;left:134px;top:36px">4</span>
+            </div>
+
+            <!-- Overlapping Sheet Body -->
+            <div style="position:relative;z-index:3;margin-top:-20px;background:var(--bg);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 0 20px">
+              <div style="padding:0 20px">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+                  <h1 style="font-size:20px;line-height:1.2">Forts and museums</h1>
+                  <span class="icbtn" style="width:32px;height:32px;color:var(--mu)"><svg class="i sm"><use href="#i-pencil"/></svg></span>
+                </div>
+                <p class="tn" style="font-size:12px;color:var(--mu);margin:4px 0 12px">
+                  Sat 28 Nov to Sun 29 Nov · from Panaji · within 25 km
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  <span class="reason int">Historical › Fort</span>
+                  <span class="reason">Heritage</span>
+                </div>
+                <div class="note warn" style="margin-top:12px">
+                  <svg class="i sm"><use href="#i-clock"/></svg>
+                  <span>Road routing was unavailable for some legs; straight-line estimates are shown.</span>
+                </div>
+              </div>
+
+              <!-- Day Selector Pills -->
+              <div style="display:flex;gap:8px;padding:0 20px;margin:16px 0 8px">
+                <div style="flex:1;padding:8px 12px;border-radius:10px;background:var(--pri);color:var(--prt);border:1px solid var(--pri)">
+                  <div style="font-size:13px;font-weight:600">Day 1</div>
+                  <div class="tn" style="font-size:11px;opacity:.8">4 stops · 37.2 km</div>
+                </div>
+                <div style="flex:1;padding:8px 12px;border-radius:10px;background:var(--bg);color:var(--tx);border:1px solid var(--line)">
+                  <div style="font-size:13px;font-weight:600">Day 2</div>
+                  <div class="tn" style="font-size:11px;color:var(--mu)">4 stops · 28.4 km</div>
+                </div>
+              </div>
+
+              <!-- Vertical Timeline -->
+              <div style="position:relative;margin-top:8px">
+                <div style="position:absolute;left:33.5px;top:32px;bottom:48px;border-left:1px solid var(--line)"></div>
+
+                <div style="display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 20px;align-items:start;position:relative">
+                  <span class="tb-tile">1</span>
+                  <div>
+                    <div style="font-size:14.5px;font-weight:500">Reis Magos Fort</div>
+                    <div style="font-size:12px;color:var(--mu);margin:2px 0 6px">Fort · Verem</div>
+                    <span class="reason int">Matches Fort</span>
+                  </div>
+                  <span class="tn" style="font-size:12px;color:var(--mu);display:inline-flex;align-items:center;gap:4px"><svg class="i xs"><use href="#i-clock"/></svg>45 min</span>
+                </div>
+                <div class="tn" style="padding:0 20px 0 60px;height:28px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)">
+                  <svg class="i xs"><use href="#i-route"/></svg>12 min · 6.8 km by road
+                </div>
+
+                <div style="display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 20px;align-items:start;position:relative">
+                  <span class="tb-tile">2</span>
+                  <div>
+                    <div style="font-size:14.5px;font-weight:500">Fort Aguada</div>
+                    <div style="font-size:12px;color:var(--mu);margin:2px 0 6px">Fort · Candolim</div>
+                    <span class="reason int">Matches Fort</span>
+                  </div>
+                  <span class="tn" style="font-size:12px;color:var(--mu);display:inline-flex;align-items:center;gap:4px"><svg class="i xs"><use href="#i-clock"/></svg>60 min</span>
+                </div>
+                <div class="tn" style="padding:0 20px 0 60px;height:28px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)">
+                  <svg class="i xs"><use href="#i-route"/></svg>18 min · 9.4 km by road
+                </div>
+
+                <div style="display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 20px;align-items:start;position:relative">
+                  <span class="tb-tile">3</span>
+                  <div>
+                    <div style="font-size:14.5px;font-weight:500">Museum of Goa</div>
+                    <div style="font-size:12px;color:var(--mu);margin:2px 0 6px">Museum · Pilerne</div>
+                    <span class="reason">Heritage · any place</span>
+                  </div>
+                  <span class="tn" style="font-size:12px;color:var(--mu);display:inline-flex;align-items:center;gap:4px"><svg class="i xs"><use href="#i-clock"/></svg>60 min</span>
+                </div>
+                <div class="tn" style="padding:0 20px 0 60px;height:28px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)">
+                  <svg class="i xs"><use href="#i-route"/></svg>~35 min · ~21.0 km <em>estimated</em>
+                </div>
+
+                <div style="display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 20px;align-items:start;position:relative">
+                  <span class="tb-tile">4</span>
+                  <div>
+                    <div style="font-size:14.5px;font-weight:500">Chapora Fort</div>
+                    <div style="font-size:12px;color:var(--mu);margin:2px 0 6px">Fort · Vagator</div>
+                    <span class="reason int">Matches Fort</span>
+                  </div>
+                  <span class="tn" style="font-size:12px;color:var(--mu);display:inline-flex;align-items:center;gap:4px"><svg class="i xs"><use href="#i-clock"/></svg>45 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="footerbar">
+            <span class="btn alt" style="flex:1"><svg class="i sm"><use href="#i-pencil"/></svg>Edit</span>
+            <span class="btn" style="flex:1"><svg class="i sm"><use href="#i-nav"/></svg>Start trip</span>
+          </footer>
+        </div>
+        <figcaption>
+          <b>Itinerary View (Draft &amp; Saved)</b>
+          <small><code>ItineraryView.tsx</code>: Solid road vs dashed estimated legs, warning banner, day tabs, circular stop rail, reason badges, and sticky Edit/Start footer.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 2.5: Edit Itinerary -->
+      <figure class="frame">
+        <div class="shell">
+          <header class="topbar">
+            <span class="icbtn"><svg class="i sm"><use href="#i-back"/></svg></span>
+            <h1>Edit itinerary</h1>
+            <span class="tbtn">Done</span>
+          </header>
+
+          <div style="padding:12px 20px 8px;display:flex;gap:8px;align-items:center">
+            <input class="inp" style="height:38px;font-weight:500" value="Forts and museums" readonly>
+            <span class="btn alt sm auto" style="height:38px">Rename</span>
+          </div>
+
+          <div style="display:flex;gap:8px;padding:4px 20px">
+            <div style="flex:1;padding:8px 12px;border-radius:10px;background:var(--pri);color:var(--prt);border:1px solid var(--pri)">
+              <div style="font-size:13px;font-weight:600">Day 1</div>
+              <div style="font-size:11px;opacity:.8">4 stops</div>
+            </div>
+            <div style="flex:1;padding:8px 12px;border-radius:10px;background:var(--bg);color:var(--tx);border:1px solid var(--line)">
+              <div style="font-size:13px;font-weight:600">Day 2</div>
+              <div style="font-size:11px;color:var(--mu)">4 stops</div>
+            </div>
+          </div>
+
+          <p style="font-size:12px;color:var(--mu);padding:8px 20px 6px">Hold the handle and drag to reorder, or use the move buttons.</p>
+
+          <div class="scroll">
+            <div style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+              <div style="display:grid;grid-template-columns:34px 28px 1fr auto;gap:6px;align-items:center;padding:10px 12px 10px 8px;border-bottom:1px solid var(--line)">
+                <span style="display:grid;place-items:center;color:var(--mu)"><svg class="i sm"><use href="#i-grip"/></svg></span>
+                <span class="tb-tile">1</span>
+                <div style="padding-left:6px;min-width:0"><div style="font-size:14px;font-weight:500">Reis Magos Fort</div><div style="font-size:12px;color:var(--mu)">Fort · 45 min</div></div>
+                <div style="display:flex;align-items:center">
+                  <span style="width:28px;height:32px;display:grid;place-items:center;color:var(--mu);opacity:.3"><svg class="i xs" style="transform:rotate(180deg)"><use href="#i-down"/></svg></span>
+                  <span style="width:28px;height:32px;display:grid;place-items:center;color:var(--mu)"><svg class="i xs"><use href="#i-down"/></svg></span>
+                  <span style="width:36px;height:36px;display:grid;place-items:center;color:var(--bad)"><svg class="i sm"><use href="#i-minus"/></svg></span>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:34px 28px 1fr auto;gap:6px;align-items:center;padding:10px 12px 10px 8px;border-bottom:1px solid var(--line)">
+                <span style="display:grid;place-items:center;color:var(--mu)"><svg class="i sm"><use href="#i-grip"/></svg></span>
+                <span class="tb-tile">2</span>
+                <div style="padding-left:6px;min-width:0"><div style="font-size:14px;font-weight:500">Fort Aguada</div><div style="font-size:12px;color:var(--mu)">Fort · 60 min</div></div>
+                <div style="display:flex;align-items:center">
+                  <span style="width:28px;height:32px;display:grid;place-items:center;color:var(--mu)"><svg class="i xs" style="transform:rotate(180deg)"><use href="#i-down"/></svg></span>
+                  <span style="width:28px;height:32px;display:grid;place-items:center;color:var(--mu)"><svg class="i xs"><use href="#i-down"/></svg></span>
+                  <span style="width:36px;height:36px;display:grid;place-items:center;color:var(--bad)"><svg class="i sm"><use href="#i-minus"/></svg></span>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:34px 28px 1fr auto;gap:6px;align-items:center;padding:10px 12px 10px 8px;border-bottom:1px solid var(--line)">
+                <span style="display:grid;place-items:center;color:var(--mu)"><svg class="i sm"><use href="#i-grip"/></svg></span>
+                <span class="tb-tile">3</span>
+                <div style="padding-left:6px;min-width:0"><div style="font-size:14px;font-weight:500">Museum of Goa</div><div style="font-size:12px;color:var(--mu)">Museum · 60 min</div></div>
+                <div style="display:flex;align-items:center">
+                  <span style="width:28px;height:32px;display:grid;place-items:center;color:var(--mu)"><svg class="i xs" style="transform:rotate(180deg)"><use href="#i-down"/></svg></span>
+                  <span style="width:28px;height:32px;display:grid;place-items:center;color:var(--mu)"><svg class="i xs"><use href="#i-down"/></svg></span>
+                  <span style="width:36px;height:36px;display:grid;place-items:center;color:var(--bad)"><svg class="i sm"><use href="#i-minus"/></svg></span>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:34px 28px 1fr auto;gap:6px;align-items:center;padding:10px 12px 10px 8px">
+                <span style="display:grid;place-items:center;color:var(--mu)"><svg class="i sm"><use href="#i-grip"/></svg></span>
+                <span class="tb-tile">4</span>
+                <div style="padding-left:6px;min-width:0"><div style="font-size:14px;font-weight:500">Chapora Fort</div><div style="font-size:12px;color:var(--mu)">Fort · 45 min</div></div>
+                <div style="display:flex;align-items:center">
+                  <span style="width:28px;height:32px;display:grid;place-items:center;color:var(--mu)"><svg class="i xs" style="transform:rotate(180deg)"><use href="#i-down"/></svg></span>
+                  <span style="width:28px;height:32px;display:grid;place-items:center;color:var(--mu);opacity:.3"><svg class="i xs"><use href="#i-down"/></svg></span>
+                  <span style="width:36px;height:36px;display:grid;place-items:center;color:var(--bad)"><svg class="i sm"><use href="#i-minus"/></svg></span>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin:14px 20px;height:44px;border-radius:10px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:500">
+              <svg class="i sm"><use href="#i-plus"/></svg>Add a place to Day 1
+            </div>
+
+            <div class="note ok" style="margin:0 20px 16px">
+              <svg class="i sm"><use href="#i-check"/></svg>
+              <span>Route and times update after each change.</span>
+            </div>
+
+            <div style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);font-size:14px">
+                <span style="display:inline-flex;align-items:center;gap:12px"><svg class="i sm" style="color:var(--mu)"><use href="#i-swap"/></svg>Move a stop to another day</span>
+                <svg class="i sm" style="color:var(--mu)"><use href="#i-next"/></svg>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;font-size:14px;color:var(--bad)">
+                <svg class="i sm"><use href="#i-trash"/></svg>Delete itinerary
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Edit Itinerary</b>
+          <small><code>ItineraryEditor.tsx</code>: Title rename, drag handles + accessible up/down buttons, remove, add place sheet trigger, move stop between days, and delete.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 2.6: Trips Hub (Planned) -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="screen">
+            <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;min-height:52px;border-bottom:1px solid var(--line)">
+              <div style="display:flex;align-items:center;gap:8px">
+                <svg style="width:34px;height:34px;border-radius:9px;border:1px solid var(--line)"><use href="#tb-logo"/></svg>
+                <h1 style="font-size:20px">Trips</h1>
+              </div>
+              <span style="width:34px;height:34px;border-radius:9px;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i sm"><use href="#i-plus"/></svg></span>
+            </header>
+
+            <div style="padding:12px 16px 10px">
+              <div class="seg">
+                <button type="button" class="on">Planned</button>
+                <button type="button">Completed</button>
+              </div>
+            </div>
+
+            <div class="scroll" style="padding:0 16px 20px;display:grid;gap:12px;align-content:start">
+              <!-- Active Live Now Card -->
+              <div style="background:var(--bg);border-radius:var(--r);padding:16px;border:1.5px solid var(--tx)">
+                <div style="display:flex;align-items:flex-start;gap:12px">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:16px;font-weight:600">Forts and museums</div>
+                    <div class="tn" style="font-size:12.5px;color:var(--mu);margin-top:2px">28 Nov, 09:30 · 4 stops</div>
+                  </div>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--ok-t);color:var(--ok);white-space:nowrap">
+                    <span style="width:6px;height:6px;border-radius:50%;background:var(--ok)"></span>Live now
+                  </span>
+                </div>
+                <div style="height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:12px">
+                  <div style="height:100%;width:50%;background:var(--tx)"></div>
+                </div>
+                <div class="tn" style="font-size:12px;color:var(--mu);margin:6px 0 12px">Day 1 · 2 of 4 stops done</div>
+                <span class="btn"><svg class="i sm"><use href="#i-nav"/></svg>Resume live trip</span>
+              </div>
+
+              <!-- Saved Planned Itinerary 1 -->
+              <div class="card" style="padding:14px">
+                <div style="display:flex;align-items:flex-start;gap:12px">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:15.5px;font-weight:600">South Goa beaches</div>
+                    <div class="tn" style="font-size:12.5px;color:var(--mu);margin-top:2px">Sat 12 Dec · 1 day · 5 stops</div>
+                  </div>
+                  <span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--mu);border:1px solid var(--line)">Planned</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+                  <span class="btn alt sm" style="flex:1">View</span>
+                  <span class="btn sm" style="flex:1">Start trip</span>
+                  <span class="icbtn" style="width:34px;height:34px;color:var(--mu)"><svg class="i sm"><use href="#i-more"/></svg></span>
+                </div>
+              </div>
+
+              <!-- Saved Planned Itinerary 2 -->
+              <div class="card" style="padding:14px">
+                <div style="display:flex;align-items:flex-start;gap:12px">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:15.5px;font-weight:600">Old Goa heritage walk</div>
+                    <div class="tn" style="font-size:12.5px;color:var(--mu);margin-top:2px">Thu 17 Dec to Fri 18 Dec · 2 days · 8 stops</div>
+                  </div>
+                  <span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--mu);border:1px solid var(--line)">Planned</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+                  <span class="btn alt sm" style="flex:1">View</span>
+                  <span class="btn sm" style="flex:1">Start trip</span>
+                  <span class="icbtn" style="width:34px;height:34px;color:var(--mu)"><svg class="i sm"><use href="#i-more"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="bnav">
+            <span class="bnav-item"><svg class="i"><use href="#i-compass"/></svg>Explore</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-map"/></svg>Plan</span>
+            <span class="bnav-item on"><svg class="i"><use href="#i-nav"/></svg>Trips</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-user"/></svg>Profile</span>
+          </nav>
+        </div>
+        <figcaption>
+          <b>Trips Hub — Planned</b>
+          <small><code>TripsHub.tsx</code>: Active <code>Live now</code> trip card with progress bar, plus saved itineraries with View / Start trip / actions menu.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 2.6b: Trips Hub (Completed Tab) -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="screen">
+            <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;min-height:52px;border-bottom:1px solid var(--line)">
+              <div style="display:flex;align-items:center;gap:8px">
+                <svg style="width:34px;height:34px;border-radius:9px;border:1px solid var(--line)"><use href="#tb-logo"/></svg>
+                <h1 style="font-size:20px">Trips</h1>
+              </div>
+              <span style="width:34px;height:34px;border-radius:9px;background:var(--pri);color:var(--prt);display:grid;place-items:center"><svg class="i sm"><use href="#i-plus"/></svg></span>
+            </header>
+
+            <div style="padding:12px 16px 10px">
+              <div class="seg">
+                <button type="button">Planned</button>
+                <button type="button" class="on">Completed</button>
+              </div>
+            </div>
+
+            <div class="scroll" style="padding:0 16px 20px;display:grid;gap:12px;align-content:start">
+              <div class="card" style="padding:14px">
+                <div style="display:flex;align-items:flex-start;gap:12px">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:15.5px;font-weight:600">Forts and museums</div>
+                    <div class="tn" style="font-size:12.5px;color:var(--mu);margin-top:2px">26 Nov, 14:15 · Day 1</div>
+                  </div>
+                  <span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--ok-t);color:var(--ok);white-space:nowrap">Completed</span>
+                </div>
+                <div class="tn" style="font-size:12.5px;color:var(--mu);margin-top:8px">3 visited · 1 skipped · 4 stops</div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+                  <span class="btn alt sm" style="flex:1">View details</span>
+                  <span class="icbtn" style="width:34px;height:34px;color:var(--bad)"><svg class="i sm"><use href="#i-trash"/></svg></span>
+                </div>
+              </div>
+
+              <div class="card" style="padding:14px">
+                <div style="display:flex;align-items:flex-start;gap:12px">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:15.5px;font-weight:600">South Goa beaches</div>
+                    <div class="tn" style="font-size:12.5px;color:var(--mu);margin-top:2px">13 Oct, 18:40 · Day 2</div>
+                  </div>
+                  <span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--ok-t);color:var(--ok);white-space:nowrap">Completed</span>
+                </div>
+                <div class="tn" style="font-size:12.5px;color:var(--mu);margin-top:8px">7 visited · 1 skipped · 8 stops</div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+                  <span class="btn alt sm" style="flex:1">View details</span>
+                  <span class="icbtn" style="width:34px;height:34px;color:var(--bad)"><svg class="i sm"><use href="#i-trash"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="bnav">
+            <span class="bnav-item"><svg class="i"><use href="#i-compass"/></svg>Explore</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-map"/></svg>Plan</span>
+            <span class="bnav-item on"><svg class="i"><use href="#i-nav"/></svg>Trips</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-user"/></svg>Profile</span>
+          </nav>
+        </div>
+        <figcaption>
+          <b>Trips Hub — Completed</b>
+          <small><code>TripsHub.tsx</code> (Completed tab): Ended live trips with visit/skip counts, View details link, and delete action.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 2.7: Completed Trip Summary -->
+      <figure class="frame">
+        <div class="shell">
+          <header class="topbar">
+            <span class="icbtn"><svg class="i"><use href="#i-back"/></svg></span>
+            <h1>Trip summary</h1>
+            <span class="icbtn" style="color:var(--bad)"><svg class="i sm"><use href="#i-trash"/></svg></span>
+          </header>
+
+          <div class="scroll" style="padding:12px 16px 28px;display:grid;gap:14px;align-content:start">
+            <div class="card" style="padding:16px">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+                <div>
+                  <h2 style="font-size:18px;line-height:1.25">Forts and museums</h2>
+                  <p class="tn" style="font-size:12.5px;color:var(--mu);margin-top:4px">Day 1 · Started 26 Nov, 09:30</p>
+                  <p class="tn" style="font-size:12px;color:var(--mu)">Ended 26 Nov, 14:15</p>
+                </div>
+                <span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--ok-t);color:var(--ok)">Completed</span>
+              </div>
+            </div>
+
+            <!-- 3-Column Stats -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+              <div class="card" style="text-align:center;padding:12px 8px">
+                <b class="tn" style="display:block;font-size:20px;font-weight:600">3</b>
+                <small style="font-size:11px;color:var(--mu)">Visited</small>
+              </div>
+              <div class="card" style="text-align:center;padding:12px 8px">
+                <b class="tn" style="display:block;font-size:20px;font-weight:600">1</b>
+                <small style="font-size:11px;color:var(--mu)">Skipped</small>
+              </div>
+              <div class="card" style="text-align:center;padding:12px 8px">
+                <b class="tn" style="display:block;font-size:18px;font-weight:600;line-height:28px">4h 45m</b>
+                <small style="font-size:11px;color:var(--mu)">Duration</small>
+              </div>
+            </div>
+
+            <div>
+              <h3 style="font-size:14px;margin-bottom:8px">Stops</h3>
+              <div class="card">
+                <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)">
+                  <span class="tb-tile done"><svg class="i xs" style="width:14px;height:14px;stroke-width:2.4"><use href="#i-check"/></svg></span>
+                  <div>
+                    <div style="font-size:14px;font-weight:600">Reis Magos Fort</div>
+                    <div style="font-size:12px;color:var(--mu);margin-top:2px">Fort · Verem</div>
+                    <div class="tn" style="font-size:12px;font-weight:500;color:var(--ok);margin-top:4px">Visited at 09:42 (gps)</div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)">
+                  <span class="tb-tile done"><svg class="i xs" style="width:14px;height:14px;stroke-width:2.4"><use href="#i-check"/></svg></span>
+                  <div>
+                    <div style="font-size:14px;font-weight:600">Fort Aguada</div>
+                    <div style="font-size:12px;color:var(--mu);margin-top:2px">Fort · Candolim</div>
+                    <div class="tn" style="font-size:12px;font-weight:500;color:var(--ok);margin-top:4px">Visited at 11:18 (gps)</div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)">
+                  <span class="tb-tile skip"><svg class="i xs" style="width:13px;height:13px;stroke-width:2.2"><use href="#i-x"/></svg></span>
+                  <div>
+                    <div style="font-size:14px;font-weight:600">Museum of Goa</div>
+                    <div style="font-size:12px;color:var(--mu);margin-top:2px">Museum · Pilerne</div>
+                    <div style="font-size:12px;font-weight:500;color:var(--bad);margin-top:4px">Skipped</div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px">
+                  <span class="tb-tile done"><svg class="i xs" style="width:14px;height:14px;stroke-width:2.4"><use href="#i-check"/></svg></span>
+                  <div>
+                    <div style="font-size:14px;font-weight:600">Chapora Fort</div>
+                    <div style="font-size:12px;color:var(--mu);margin-top:2px">Fort · Vagator</div>
+                    <div class="tn" style="font-size:12px;font-weight:500;color:var(--ok);margin-top:4px">Visited at 14:02 (manual)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <span class="btn alt" style="border-radius:10px">View original itinerary</span>
+          </div>
+        </div>
+        <figcaption>
+          <b>Completed Trip Summary</b>
+          <small><code>TripDetailView.tsx</code>: Privacy-preserving trip history showing stop statuses and visit timestamps only (zero coordinates per FR-072, BR-019).</small>
+        </figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       Flow 3: Live Trip & Alternatives
+       ====================================================================== -->
+  <section id="live-trip" class="flow">
+    <div class="flow-head">
+      <h2>3. Live Trip &amp; Alternatives</h2>
+      <span>/trips/[id]/live · LiveTripScreen.tsx · AlternativesView.tsx</span>
+    </div>
+    <div class="row">
+
+      <!-- Frame 3.1: Live Trip Active -->
+      <figure class="frame">
+        <div class="shell" style="background:var(--bg2)">
+          <div style="position:relative;flex:1;min-height:320px;background:var(--sea)">
+            <svg viewBox="30 30 340 310" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">
+              <use href="#goa-map"/>
+              <!-- Completed leg (green) -->
+              <path d="M220 245 C200 220 185 205 162 190 L132 162" fill="none" stroke="var(--ok)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Remaining road leg (tx) -->
+              <path d="M132 162 C152 148 180 142 195 128" fill="none" stroke="var(--tx)" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Estimated leg (dashed) -->
+              <path d="M195 128 L145 78" fill="none" stroke="var(--mu)" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+            </svg>
+
+            <!-- Stop markers + pulsing ring + live GPS dot -->
+            <span class="tb-tile done" style="position:absolute;left:184px;top:248px;width:24px;height:24px"><svg class="i xs" style="width:12px;height:12px;stroke-width:2.5"><use href="#i-check"/></svg></span>
+            <span class="tb-tile done" style="position:absolute;left:140px;top:208px;width:24px;height:24px"><svg class="i xs" style="width:12px;height:12px;stroke-width:2.5"><use href="#i-check"/></svg></span>
+            <div class="gps-dot" style="position:absolute;left:162px;top:226px"></div>
+            <div style="position:absolute;left:222px;top:162px">
+              <span style="position:absolute;inset:-6px;border-radius:50%;background:var(--tx);opacity:.2"></span>
+              <span class="tb-tile cur">3</span>
+            </div>
+            <span class="tb-tile" style="position:absolute;left:164px;top:98px">4</span>
+
+            <!-- Top Pills -->
+            <div style="position:absolute;top:12px;left:12px;right:12px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span style="display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,0.08);font-size:12px;font-weight:500">
+                <span class="tb-dot"></span>
+                <span>Sharing location</span>
+                <span style="width:1px;height:14px;background:var(--line)"></span>
+                <span style="color:var(--bad);padding:0 4px">Stop</span>
+              </span>
+              <span class="tn" style="display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,0.08);font-size:12px;font-weight:500">
+                2 of 4 done
+              </span>
+            </div>
+          </div>
+
+          <!-- Docked 372px Bottom Sheet -->
+          <div class="sheet-dock" style="height:410px">
+            <div class="grab"></div>
+            <div class="scroll" style="padding:0 16px 24px">
+              <div style="height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:12px">
+                <div style="height:100%;width:50%;background:var(--tx)"></div>
+              </div>
+
+              <!-- Highlighted Next Stop Card -->
+              <div style="border-radius:var(--r);border:1.5px solid var(--tx);background:var(--bg);padding:14px">
+                <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin-bottom:6px">Next stop</div>
+                <div style="display:flex;align-items:flex-start;gap:12px">
+                  <span class="tb-tile lg cur">3</span>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:17px;font-weight:600;line-height:1.2">Museum of Goa</div>
+                    <div style="font-size:12.5px;color:var(--mu);margin-top:2px">Pilerne · Museum</div>
+                  </div>
+                  <div style="text-align:right;flex:none">
+                    <b class="tn" style="font-size:13.5px;font-weight:600">14 min</b>
+                    <div class="tn" style="font-size:11.5px;color:var(--mu)">8.9 km by road</div>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;margin-top:12px">
+                  <span class="btn sm" style="flex:1"><svg class="i xs"><use href="#i-check"/></svg>Mark visited</span>
+                  <span class="btn alt sm" style="flex:1"><svg class="i xs"><use href="#i-skip"/></svg>Skip</span>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-top:10px;border-radius:10px;border:1px dashed var(--line);background:var(--bg2);font-size:13px;font-weight:500">
+                  <span style="display:inline-flex;align-items:center;gap:8px"><svg class="i xs"><use href="#i-swap"/></svg>Find nearby alternatives</span>
+                  <svg class="i xs" style="color:var(--mu)"><use href="#i-next"/></svg>
+                </div>
+              </div>
+
+              <!-- Today List -->
+              <div style="margin-top:16px">
+                <h2 style="font-size:14px;margin-bottom:4px">Today</h2>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">
+                  <span class="tb-tile done"><svg class="i xs" style="width:14px;height:14px;stroke-width:2.4"><use href="#i-check"/></svg></span>
+                  <span style="flex:1;font-size:13.5px;font-weight:500">Reis Magos Fort</span>
+                  <span class="tn" style="font-size:12px;color:var(--ok);font-weight:500">09:42</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">
+                  <span class="tb-tile done"><svg class="i xs" style="width:14px;height:14px;stroke-width:2.4"><use href="#i-check"/></svg></span>
+                  <span style="flex:1;font-size:13.5px;font-weight:500">Fort Aguada</span>
+                  <span class="tn" style="font-size:12px;color:var(--ok);font-weight:500">11:18</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+                  <span class="tb-tile">4</span>
+                  <span style="flex:1;font-size:13.5px;font-weight:500">Chapora Fort</span>
+                  <span class="tn" style="font-size:12px;color:var(--mu)">~35 min</span>
+                  <span style="padding:6px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center"><svg class="i xs"><use href="#i-check"/></svg></span>
+                </div>
+              </div>
+
+              <span class="btn alt" style="color:var(--bad);margin-top:10px">End trip</span>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Live Trip — Active Tracking</b>
+          <small><code>LiveTripScreen.tsx</code>: Completed green leg + road/estimated legs, Sharing location pill with Stop, highlighted Next Stop card, Today checklist, and End trip.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 3.2: Live Trip Reconnecting & Arrival Toast -->
+      <figure class="frame">
+        <div class="shell" style="background:var(--bg2)">
+          <div style="position:relative;flex:1;min-height:320px;background:var(--sea)">
+            <svg viewBox="30 30 340 310" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">
+              <use href="#goa-map"/>
+              <path d="M220 245 C200 220 185 205 162 190" fill="none" stroke="var(--ok)" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M162 190 L132 162 C152 148 180 142 195 128" fill="none" stroke="var(--tx)" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+            <span class="tb-tile done" style="position:absolute;left:184px;top:248px;width:24px;height:24px"><svg class="i xs" style="width:12px;height:12px;stroke-width:2.5"><use href="#i-check"/></svg></span>
+            <div class="gps-dot paused" style="position:absolute;left:170px;top:234px"></div>
+            <span class="tb-tile cur" style="position:absolute;left:140px;top:208px">2</span>
+
+            <!-- Reconnecting Banner + Paused Pill -->
+            <div style="position:absolute;top:12px;left:12px;right:12px;z-index:10;display:grid;gap:8px">
+              <div class="note warn" style="background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,0.08)">
+                <svg class="i sm"><use href="#i-spin"/></svg>
+                <div><b>Connection lost. Reconnecting.</b><br>Your progress is saved and you can still mark stops yourself.</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:500">
+                  <span class="tb-dot off"></span>
+                  <span>Location paused</span>
+                  <span style="width:1px;height:14px;background:var(--line)"></span>
+                  <span style="padding:0 4px">Resume</span>
+                </span>
+                <span class="tn" style="display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:500">
+                  1 of 4 done
+                </span>
+              </div>
+            </div>
+
+            <!-- Toast Preview -->
+            <div style="position:absolute;left:12px;right:12px;bottom:14px;z-index:12">
+              <div class="toast">
+                <svg class="i sm" style="color:#4ade80"><use href="#i-check"/></svg>
+                <span style="flex:1">Arrived at <b>Reis Magos Fort</b>. Marked visited at 09:42.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sheet Body -->
+          <div class="sheet-dock" style="height:410px">
+            <div class="grab"></div>
+            <div class="scroll" style="padding:0 16px 24px">
+              <div style="height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:12px">
+                <div style="height:100%;width:25%;background:var(--tx)"></div>
+              </div>
+
+              <div style="border-radius:var(--r);border:1.5px solid var(--tx);background:var(--bg);padding:14px">
+                <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin-bottom:6px">Current stop</div>
+                <div style="display:flex;align-items:flex-start;gap:12px">
+                  <span class="tb-tile lg cur">2</span>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:17px;font-weight:600;line-height:1.2">Fort Aguada</div>
+                    <div style="font-size:12.5px;color:var(--mu);margin-top:2px">Candolim · Fort</div>
+                  </div>
+                  <div style="text-align:right;flex:none">
+                    <b class="tn" style="font-size:13.5px;font-weight:600">18 min</b>
+                    <div class="tn" style="font-size:11.5px;color:var(--mu)">9.4 km by road</div>
+                  </div>
+                </div>
+
+                <div class="note info" style="margin:12px 0">
+                  <svg class="i sm"><use href="#i-info"/></svg>
+                  <span>Arrival can't be detected right now. Mark each stop yourself until we reconnect.</span>
+                </div>
+
+                <div style="display:flex;gap:8px">
+                  <span class="btn sm" style="flex:1"><svg class="i xs"><use href="#i-check"/></svg>Mark visited</span>
+                  <span class="btn alt sm" style="flex:1"><svg class="i xs"><use href="#i-skip"/></svg>Skip</span>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-top:10px;border-radius:10px;border:1px dashed var(--line);background:var(--bg2);font-size:13px;font-weight:500">
+                  <span style="display:inline-flex;align-items:center;gap:8px"><svg class="i xs"><use href="#i-pin"/></svg>Pick a point on the map for alternatives</span>
+                  <svg class="i xs" style="color:var(--mu)"><use href="#i-next"/></svg>
+                </div>
+              </div>
+
+              <div style="margin-top:16px">
+                <h2 style="font-size:14px;margin-bottom:4px">Today</h2>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">
+                  <span class="tb-tile skip"><svg class="i xs" style="width:13px;height:13px;stroke-width:2.2"><use href="#i-x"/></svg></span>
+                  <span style="flex:1;font-size:13.5px;font-weight:500">Museum of Goa</span>
+                  <span style="font-size:12px;color:var(--bad)">Skipped</span>
+                  <span class="tbtn" style="font-size:12px;padding:4px 8px">Restore</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Live Trip — Reconnecting &amp; Manual Fallback</b>
+          <small><code>LiveTripScreen.tsx</code>: WebSocket reconnect banner, paused GPS pill, arrival toast, REST fallback controls, and skipped stop Restore action.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 3.3: Nearby Alternatives (Results) -->
+      <figure class="frame">
+        <div class="shell">
+          <div style="position:relative;height:280px;flex:none;background:var(--sea)">
+            <svg viewBox="60 90 290 220" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><use href="#goa-map"/></svg>
+            <div class="gps-dot" style="position:absolute;left:180px;top:170px"></div>
+            <span class="tb-tile cur" style="position:absolute;left:220px;top:138px;width:24px;height:24px">3</span>
+
+            <div style="position:absolute;left:248px;top:178px;display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 4px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:11px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.18)">
+              <span class="cpin sm" style="background:#9333ea"><svg><use href="#pin-museum"/></svg></span>
+              <span style="color:var(--star)">★</span>4.5
+            </div>
+            <div style="position:absolute;left:286px;top:92px;display:inline-flex;align-items:center;gap:4px">
+              <span class="cpin" style="background:#b45309"><svg><use href="#pin-fort"/></svg></span>
+              <span class="mappin-lbl">★ 4.4</span>
+            </div>
+
+            <div style="position:absolute;top:12px;left:10px;right:12px;z-index:10;display:flex;align-items:center;justify-content:space-between">
+              <span class="icbtn fab"><svg class="i"><use href="#i-x"/></svg></span>
+              <span style="display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,0.08);font-size:12px;font-weight:500">
+                <span class="tb-dot"></span>Around you
+              </span>
+            </div>
+          </div>
+
+          <div class="scroll" style="background:var(--bg);border-top:1px solid var(--line);margin-top:-16px;border-radius:18px 18px 0 0;position:relative;z-index:3;padding-bottom:24px">
+            <div style="padding:16px 16px 0">
+              <h1 style="font-size:18px;line-height:1.2">Instead of Museum of Goa</h1>
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mu);margin:10px 0">
+                <span>Hide places you've visited</span>
+                <span style="width:42px;height:24px;border-radius:999px;background:var(--pri);position:relative">
+                  <span style="position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:var(--prt)"></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="no-scrollbar" style="display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px">
+              <span class="chip on">Matches my interests</span>
+              <span class="chip">Same groups</span>
+              <span class="chip">Change spot</span>
+            </div>
+
+            <div style="padding:0 16px;display:grid;gap:10px">
+              <!-- Alt 1 -->
+              <div class="card" style="padding:12px;display:flex;gap:12px;align-items:flex-start;border-color:var(--tx);background:var(--bg2)">
+                <div style="width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line);flex:none"><svg style="width:100%;height:100%"><use href="#sc-house"/></svg></div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:15px;font-weight:600">Houses of Goa Museum</div>
+                  <div style="font-size:12.5px;color:var(--mu)">Museum · Torda</div>
+                  <div class="tn" style="font-size:12px;margin:4px 0"><span style="color:var(--star)">★</span> <b>4.5</b> <span style="color:var(--mu)">(64) · ~9.1 km · ~19 min <em>est.</em></span></div>
+                  <span class="reason int">Matches Museum</span>
+                  <div style="display:flex;gap:8px;margin-top:10px">
+                    <span class="btn alt sm" style="flex:1">Replace stop 3</span>
+                    <span class="btn sm" style="flex:1">Add to trip</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Alt 2 -->
+              <div class="card" style="padding:12px;display:flex;gap:12px;align-items:flex-start">
+                <div style="width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line);flex:none"><svg style="width:100%;height:100%"><use href="#sc-fort"/></svg></div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:15px;font-weight:600">Corjuem Fort</div>
+                  <div style="font-size:12.5px;color:var(--mu)">Fort · Aldona</div>
+                  <div class="tn" style="font-size:12px;margin:4px 0"><span style="color:var(--star)">★</span> <b>4.4</b> <span style="color:var(--mu)">(29) · ~15.0 km · ~32 min <em>est.</em></span></div>
+                  <span class="reason int">Matches Fort</span>
+                  <div style="display:flex;gap:8px;margin-top:10px">
+                    <span class="btn alt sm" style="flex:1">Replace stop 3</span>
+                    <span class="btn sm" style="flex:1">Add to trip</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Nearby Alternatives</b>
+          <small><code>AlternativesView.tsx</code>: Ranked results with hide-visited switch, interest/group filters, straight-line distance/time estimates, and Replace or Add actions.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 3.4: Alternatives Map Picker (No GPS) -->
+      <figure class="frame">
+        <div class="shell" style="background:var(--bg2)">
+          <div style="position:relative;flex:1;min-height:380px;background:var(--sea)">
+            <svg viewBox="60 110 290 260" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><use href="#goa-map"/></svg>
+
+            <!-- Centered drop pin SVG -->
+            <div style="position:absolute;left:50%;top:52%;transform:translate(-50%,-100%);z-index:5;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.28))">
+              <svg width="36" height="46" viewBox="0 0 24 31">
+                <path d="M12 30S22 20 22 11A10 10 0 0 0 2 11C2 20 12 30 12 30Z" fill="var(--pri)" stroke="var(--prt)" stroke-width="1.6"/>
+                <circle cx="12" cy="11" r="3.6" fill="var(--prt)"/>
+              </svg>
+            </div>
+
+            <div style="position:absolute;top:12px;left:12px;right:12px;z-index:10;display:flex;align-items:flex-start;gap:10px">
+              <span class="icbtn fab"><svg class="i"><use href="#i-back"/></svg></span>
+              <div class="note warn" style="flex:1;background:var(--bg);padding:8px 12px;box-shadow:0 2px 10px rgba(0,0,0,0.08)">
+                <svg class="i sm"><use href="#i-pin"/></svg>
+                <span>Location is off. Move the map to choose where to look.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-dock" style="padding-bottom:20px">
+            <div class="grab"></div>
+            <div style="padding:4px 16px 0">
+              <h2 style="font-size:18px;line-height:1.2">Near Candolim</h2>
+              <p style="font-size:12px;color:var(--mu);margin:2px 0 12px">Nothing is saved about the spot you pick.</p>
+
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Search radius</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+                <span class="chip">1 km</span>
+                <span class="chip on">3 km</span>
+                <span class="chip">5 km</span>
+                <span class="chip">10 km</span>
+              </div>
+
+              <span class="btn">Show alternatives from here</span>
+              <div style="text-align:center;margin-top:6px">
+                <span class="tbtn">Turn on location in settings</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Alternatives — No-GPS Map Picker</b>
+          <small><code>AlternativesView.tsx</code> (picker mode): Map-centered drop pin fallback (FR-098) with transient coordinates and radius chips.</small>
+        </figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       Flow 4: Auth & Profile
+       ====================================================================== -->
+  <section id="auth-profile" class="flow">
+    <div class="flow-head">
+      <h2>4. Auth &amp; Profile</h2>
+      <span>/login · /register · /profile · /profile/edit · /profile/password · /profile/delete</span>
+    </div>
+    <div class="row">
+
+      <!-- Frame 4.1: Sign In -->
+      <figure class="frame">
+        <div class="shell" style="background:var(--bg2)">
+          <div class="scroll" style="padding:36px 20px 28px">
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px">
+              <svg style="width:68px;height:68px;border-radius:16px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,0.08);margin-bottom:14px"><use href="#tb-logo"/></svg>
+              <h1 style="font-size:22px;line-height:1.2">Welcome back</h1>
+              <p style="font-size:13.5px;color:var(--mu);margin-top:4px">Sign in to plan around what you love in Goa.</p>
+            </div>
+
+            <div class="card" style="padding:16px">
+              <div style="margin-bottom:14px">
+                <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Email</div>
+                <input class="inp" type="email" value="roydon@example.com" readonly>
+              </div>
+              <div style="margin-bottom:14px">
+                <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Password</div>
+                <input class="inp" type="password" value="password1234" readonly>
+              </div>
+              <span class="btn" style="margin-top:6px">Sign in</span>
+
+              <div style="display:flex;align-items:center;gap:12px;color:var(--mu);font-size:12px;margin:14px 0">
+                <span style="flex:1;height:1px;background:var(--line)"></span>or<span style="flex:1;height:1px;background:var(--line)"></span>
+              </div>
+
+              <span class="btn alt">
+                <svg viewBox="0 0 24 24" style="width:18px;height:18px">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3.01h3.89c2.28-2.1 3.53-5.2 3.53-8.88Z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.89-3.01c-1.08.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.27v3.11A12 12 0 0 0 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.28 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.27V6.62H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4.01-3.11Z"/>
+                  <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4.01 3.11c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                </svg>
+                Continue with Google
+              </span>
+            </div>
+
+            <p style="font-size:13px;color:var(--mu);text-align:center;margin-top:18px">
+              New here? <b style="color:var(--tx);text-decoration:underline">Create an account</b>
+            </p>
+          </div>
+        </div>
+        <figcaption>
+          <b>Sign In</b>
+          <small><code>LoginView.tsx</code>: Goa favicon brand mark, card container on <code>--bg2</code>, email/password form, and Google Identity Services button.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 4.2: Create Account -->
+      <figure class="frame">
+        <div class="shell" style="background:var(--bg2)">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;min-height:48px;background:var(--bg);border-bottom:1px solid var(--line)">
+            <span class="icbtn"><svg class="i"><use href="#i-back"/></svg></span>
+            <span style="font-size:14px;font-weight:500;color:var(--mu)">Sign up</span>
+            <span style="width:36px"></span>
+          </div>
+
+          <div class="scroll" style="padding:18px 20px 28px">
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:18px">
+              <svg style="width:58px;height:58px;border-radius:14px;border:1px solid var(--line);margin-bottom:12px"><use href="#tb-logo"/></svg>
+              <h1 style="font-size:20px;line-height:1.2">Create your account</h1>
+              <p style="font-size:13px;color:var(--mu);margin-top:3px">Save itineraries, track live trips, and review Goa places.</p>
+            </div>
+
+            <div class="card" style="padding:16px">
+              <!-- AvatarPicker (register variant) -->
+              <div style="display:flex;align-items:center;gap:12px;margin:4px 0 20px">
+                <div style="position:relative;flex:none">
+                  <div class="av reg" style="background:#2563eb">R</div>
+                  <span style="position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--pri);color:var(--prt);display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)"><svg class="i xs"><use href="#i-camera"/></svg></span>
+                </div>
+                <div style="min-width:0">
+                  <div style="font-size:15px;font-weight:600">Profile photo</div>
+                  <div style="font-size:12px;color:var(--mu);margin-top:2px">Optional. JPEG, PNG or WebP, up to 5 MB.</div>
+                  <div style="font-size:12.5px;font-weight:500;text-decoration:underline;margin-top:4px">Choose photo</div>
+                </div>
+              </div>
+
+              <div style="margin-bottom:14px">
+                <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Display name</div>
+                <input class="inp" value="Roydon" readonly>
+              </div>
+
+              <div style="margin-bottom:14px">
+                <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Username</div>
+                <div style="position:relative">
+                  <span style="position:absolute;left:12px;top:0;height:42px;display:grid;place-items:center;color:var(--mu);font-weight:500">@</span>
+                  <input class="inp" style="padding-left:30px;padding-right:42px" value="roydon" readonly>
+                  <span style="position:absolute;right:12px;top:0;height:42px;display:grid;place-items:center;color:var(--ok)"><svg class="i"><use href="#i-check"/></svg></span>
+                </div>
+                <div style="font-size:12px;color:var(--ok);margin-top:6px">@roydon looks good. Letters, numbers and underscores only.</div>
+              </div>
+
+              <div style="margin-bottom:14px">
+                <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Email</div>
+                <input class="inp" type="email" value="roydon@example.com" readonly>
+              </div>
+
+              <div style="margin-bottom:14px">
+                <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Password</div>
+                <input class="inp" type="password" value="password1234" readonly>
+                <div style="font-size:12px;color:var(--mu);margin-top:6px">At least 10 characters (max 128).</div>
+              </div>
+
+              <span class="btn">Create account</span>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Create Account</b>
+          <small><code>RegisterView.tsx</code>: 76×76 <code>AvatarPicker</code>, live <code>UsernameField</code> format check, 10–128 char password hint, and Google sign-up.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 4.3: Profile -->
+      <figure class="frame">
+        <div class="shell">
+          <div class="screen">
+            <div class="scroll">
+              <!-- 72px Gradient Banner -->
+              <div style="height:72px;background:linear-gradient(135deg,#0891b2,#2563eb 55%,#9333ea)"></div>
+              <div style="padding:0 18px 24px;margin-top:-32px;position:relative;z-index:3">
+                <div style="display:flex;align-items:flex-end;gap:12px">
+                  <div class="av lg" style="background:#2563eb;border:3px solid var(--bg)">R</div>
+                  <span class="btn alt sm auto" style="margin-left:auto;height:34px;border-radius:9px"><svg class="i xs"><use href="#i-pencil"/></svg>Edit profile</span>
+                </div>
+
+                <h1 style="font-size:20px;line-height:1.15;margin-top:10px">Roydon</h1>
+                <div style="font-size:13px;color:var(--mu)">@roydon</div>
+
+                <!-- 3-Column Stats -->
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">
+                  <div class="card" style="text-align:center;padding:11px 6px"><b class="tn" style="display:block;font-size:18px">3</b><small style="font-size:11px;color:var(--mu)">Trips</small></div>
+                  <div class="card" style="text-align:center;padding:11px 6px"><b class="tn" style="display:block;font-size:18px">14</b><small style="font-size:11px;color:var(--mu)">Places visited</small></div>
+                  <div class="card" style="text-align:center;padding:11px 6px"><b class="tn" style="display:block;font-size:18px">6</b><small style="font-size:11px;color:var(--mu)">Reviews</small></div>
+                </div>
+
+                <!-- Appearance -->
+                <h2 style="font-size:13px;margin:18px 0 8px">Appearance</h2>
+                <div class="seg">
+                  <button type="button" class="on">Light</button>
+                  <button type="button">Dark</button>
+                  <button type="button">Auto</button>
+                </div>
+
+                <!-- Trip History -->
+                <h2 style="font-size:14px;margin:20px 0 8px">Trip history</h2>
+                <div class="card" style="padding:0 14px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)">
+                    <div>
+                      <b style="font-weight:600">Forts and museums</b>
+                      <span style="margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:500;background:var(--ok-t);color:var(--ok)">Live</span>
+                      <div class="tn" style="font-size:12px;color:var(--mu)">28 Nov · 2 of 4 visited</div>
+                    </div>
+                    <svg class="i sm" style="color:var(--mu)"><use href="#i-next"/></svg>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+                    <div>
+                      <b style="font-weight:600">South Goa beaches</b>
+                      <div class="tn" style="font-size:12px;color:var(--mu)">12 to 13 Oct · 7 of 8 visited</div>
+                    </div>
+                    <svg class="i sm" style="color:var(--mu)"><use href="#i-next"/></svg>
+                  </div>
+                </div>
+
+                <!-- Your Reviews -->
+                <h2 style="font-size:14px;margin:20px 0 8px">Your reviews</h2>
+                <div class="card" style="padding:12px 14px">
+                  <div style="display:flex;align-items:center;justify-content:space-between">
+                    <div>
+                      <b style="font-weight:600;display:block">Hot by noon, so carry water.</b>
+                      <div style="font-size:12px;color:var(--mu)">4 stars · 26 Nov 2026</div>
+                    </div>
+                    <svg class="i sm" style="color:var(--mu)"><use href="#i-next"/></svg>
+                  </div>
+                  <div style="display:flex;gap:16px;margin-top:8px;font-size:12px;font-weight:500">
+                    <span style="text-decoration:underline">Edit review</span>
+                    <span style="color:var(--bad)">Delete review</span>
+                  </div>
+                </div>
+
+                <!-- Privacy Note -->
+                <div class="note info" style="margin-top:18px">
+                  <svg class="i sm"><use href="#i-lock"/></svg>
+                  <span><b>Your location is never saved.</b> It is used only while a trip is open, and trip history keeps visit times, not places you walked.</span>
+                </div>
+
+                <!-- Account Actions -->
+                <div class="card" style="padding:0 14px;margin-top:12px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px">
+                    <span style="display:inline-flex;align-items:center;gap:10px"><svg class="i sm" style="color:var(--mu)"><use href="#i-lock"/></svg>Change password</span>
+                    <svg class="i sm" style="color:var(--mu)"><use href="#i-next"/></svg>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--bad)">
+                    <span style="display:inline-flex;align-items:center;gap:10px"><svg class="i sm"><use href="#i-trash"/></svg>Delete account</span>
+                    <svg class="i sm" style="color:var(--mu)"><use href="#i-next"/></svg>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:12px 0;font-size:14px;color:var(--bad)">
+                    <svg class="i sm"><use href="#i-out"/></svg>Sign out
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="bnav">
+            <span class="bnav-item"><svg class="i"><use href="#i-compass"/></svg>Explore</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-map"/></svg>Plan</span>
+            <span class="bnav-item"><svg class="i"><use href="#i-nav"/></svg>Trips</span>
+            <span class="bnav-item on"><svg class="i"><use href="#i-user"/></svg>Profile</span>
+          </nav>
+        </div>
+        <figcaption>
+          <b>Profile</b>
+          <small><code>ProfileView.tsx</code>: Gradient header, 3-col stats, Light/Dark/Auto theme segmented toggle, trip history, reviews, privacy note, and account links.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 4.4: Edit Profile -->
+      <figure class="frame">
+        <div class="shell">
+          <header class="topbar">
+            <span class="icbtn"><svg class="i"><use href="#i-x"/></svg></span>
+            <h1>Edit profile</h1>
+            <span class="tbtn">Save</span>
+          </header>
+
+          <div class="scroll" style="padding:12px 20px 28px">
+            <div style="text-align:center;margin:10px 0 20px">
+              <div style="position:relative;display:inline-block;margin-bottom:10px">
+                <div class="av lg" style="background:#2563eb">R</div>
+                <span style="position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--pri);color:var(--prt);display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)"><svg class="i sm"><use href="#i-camera"/></svg></span>
+              </div>
+              <div style="display:flex;justify-content:center;gap:4px">
+                <span class="tbtn">Change photo</span>
+                <span class="tbtn bad">Remove</span>
+              </div>
+              <p style="font-size:12px;color:var(--mu)">JPEG, PNG or WebP, up to 5 MB. Location details are removed.</p>
+            </div>
+
+            <div style="margin-bottom:14px">
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Display name</div>
+              <input class="inp" value="Roydon" readonly>
+            </div>
+
+            <div style="margin-bottom:14px">
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Username</div>
+              <div style="position:relative">
+                <span style="position:absolute;left:12px;top:0;height:42px;display:grid;place-items:center;color:var(--mu);font-weight:500">@</span>
+                <input class="inp bad" style="padding-left:30px;padding-right:42px" value="goa_wanderer" readonly>
+                <span style="position:absolute;right:12px;top:0;height:42px;display:grid;place-items:center;color:var(--bad)"><svg class="i"><use href="#i-x"/></svg></span>
+              </div>
+              <div style="display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--bad);margin-top:6px">
+                <svg class="i xs" style="margin-top:2px"><use href="#i-info"/></svg>
+                <span>@goa_wanderer is already taken. Try one of these.</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+                <span class="chip">goa_wanderer_28</span>
+                <span class="chip">roydon_goa</span>
+                <span class="chip">goawanderer1</span>
+              </div>
+            </div>
+
+            <div style="margin:18px 0 14px">
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Email</div>
+              <input class="inp ro" value="roydon@example.com" readonly>
+            </div>
+
+            <div class="note info">
+              <svg class="i sm"><use href="#i-info"/></svg>
+              <span>Your photo, display name and username show on the reviews you write.</span>
+            </div>
+
+            <div class="card" style="padding:0 14px;margin-top:20px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px">
+                <span>Change password</span><svg class="i sm" style="color:var(--mu)"><use href="#i-next"/></svg>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:14px;color:var(--bad)">
+                <span>Delete account</span><svg class="i sm" style="color:var(--mu)"><use href="#i-next"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Edit Profile</b>
+          <small><code>EditProfileView.tsx</code>: Centered <code>AvatarPicker</code>, 409 <code>username_taken</code> error with suggestion chips, read-only email, and password/delete links.</small>
+        </figcaption>
+      </figure>
+
+      <!-- Frame 4.5: Change Password & Delete Account -->
+      <figure class="frame">
+        <div class="shell">
+          <header class="topbar">
+            <span class="icbtn"><svg class="i"><use href="#i-back"/></svg></span>
+            <h1>Change password</h1>
+          </header>
+
+          <div class="scroll" style="padding:14px 20px 28px">
+            <div style="margin-bottom:14px">
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Current password</div>
+              <input class="inp" type="password" value="password1234" readonly>
+            </div>
+            <div style="margin-bottom:14px">
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">New password</div>
+              <input class="inp" type="password" value="newpassword99" readonly>
+              <div style="font-size:12px;color:var(--mu);margin-top:6px">At least 10 characters (max 128).</div>
+            </div>
+            <div style="margin-bottom:16px">
+              <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Confirm new password</div>
+              <input class="inp" type="password" value="newpassword99" readonly>
+            </div>
+            <span class="btn" style="margin-bottom:28px">Update password</span>
+
+            <!-- Delete Account Section Preview -->
+            <div style="border-top:1px dashed var(--line);padding-top:20px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                <svg class="i sm" style="color:var(--bad)"><use href="#i-trash"/></svg>
+                <b style="font-size:15px">Delete account (<code>/profile/delete</code>)</b>
+              </div>
+              <div class="note err" style="margin-bottom:14px">
+                <svg class="i sm"><use href="#i-info"/></svg>
+                <span><b>This action is permanent.</b> Deleting <b>@roydon</b> removes your profile, saved itineraries, trip history, reviews, and uploaded photos.</span>
+              </div>
+              <div style="margin-bottom:12px">
+                <div style="font-size:12px;font-weight:500;color:var(--mu);margin-bottom:6px">Current password</div>
+                <input class="inp" type="password" value="password1234" readonly>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;font-size:13px">
+                <span style="width:16px;height:16px;border-radius:4px;background:var(--bad);color:#fff;display:grid;place-items:center;margin-top:2px;flex:none"><svg class="i xs" style="width:12px;height:12px"><use href="#i-check"/></svg></span>
+                <span>I understand my account and all data will be permanently deleted.</span>
+              </div>
+              <span class="btn bad">Delete my account</span>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <b>Change Password &amp; Delete Account</b>
+          <small><code>ChangePasswordView.tsx</code> &amp; <code>DeleteAccountView.tsx</code>: Password update form and permanent account deletion confirmation flow.</small>
+        </figcaption>
+      </figure>
+
+    </div>
+  </section>
+</main>
+
+<script>
+function setPreviewTheme(mode) {
+  const root = document.documentElement;
+  if (mode === 'auto') {
+    root.removeAttribute('data-theme');
+  } else {
+    root.setAttribute('data-theme', mode);
+  }
+  document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+    btn.classList.toggle('on', btn.getAttribute('data-theme-btn') === mode);
+  });
+}
+</script>
+</body>
+</html>

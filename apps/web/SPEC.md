@@ -1,21 +1,21 @@
 # TravelBuddy Web Frontend Specification (`apps/web`)
 
-Status: Foundation Spec (v1.0) · Derived from `docs/TravelBuddy-SRS-v1.2.md`, `docs/travelbuddy-api-spec-v1.1.md`, `packages/contracts/src/index.ts`, and `docs/designs/*.html`.
+Status: Redesign Spec (v2.0) · Derived from `docs/TravelBuddy-SRS-v1.2.md`, `docs/travelbuddy-api-spec-v1.1.md`, `packages/contracts/src/index.ts`, and `docs/designs/travelbuddy-redesign.html`.
 
 ---
 
 ## 1. Architecture & Route Map
 
-All pages run inside a mobile-first shell (`max-w-[430px] mx-auto min-h-dvh` on desktop, full-bleed on mobile). Bottom tab navigation (`Explore`, `Plan`, `Trips`, `Profile`) renders only on the 4 top-level `(tabs)` routes; sub-flows (`(auth)`, `/places/*`, `/itineraries/*`, `/trips/[id]/live`) use dedicated top app bars matching `docs/designs/*.html`.
+All pages run inside a mobile-first shell (`max-w-[430px] mx-auto min-h-dvh` on desktop, full-bleed on mobile) using the `Schibsted Grotesk` beach-glare light-first design system (`docs/designs/travelbuddy-redesign.html`). Bottom tab navigation (`Explore`, `Plan`, `Trips`, `Profile`) renders on the top-level `(tabs)` routes (`/explore`, `/plan`, `/trips`, `/trips/[id]`, `/profile`); focused sub-flows (`/login`, `/register`, `/places/*`, `/itineraries/*`, `/trips/[id]/live`, `/profile/edit`, `/profile/password`, `/profile/delete`) use dedicated headers/footers.
 
 ### 1.1 Feature Slices & App Router Ownership
 
 | Feature Slice | Rule Glob Owner | App Router Routes | Feature Modules | Design Reference |
 | --- | --- | --- | --- | --- |
-| **Auth & Profile** | `.agents/rules/web-auth-profile.md` | `/login` (`(auth)/login`), `/register` (`(auth)/register`), `/profile` (`(tabs)/profile`), `/profile/edit` (`(tabs)/profile/edit`), `/profile/password` (`(tabs)/profile/password`), `/profile/delete` (`(tabs)/profile/delete`) | `src/features/auth/*`, `src/features/profile/*` | `docs/designs/auth-profile.html` |
-| **Discover & Reviews** | `.agents/rules/web-discover.md` | `/` (redirects to `/explore`), `/explore` (`(tabs)/explore`), `/places/[placeId]` (`places/[placeId]`), `/places/[placeId]/review` (`places/[placeId]/review`) | `src/features/discover/*`, `src/features/reviews/*` | `docs/designs/discover.html` |
-| **Plan & Trips** | `.agents/rules/web-plan-trips.md` | `/plan` (`(tabs)/plan`), `/itineraries/draft` (`itineraries/draft`), `/itineraries/[id]` (`itineraries/[id]`), `/itineraries/[id]/edit` (`itineraries/[id]/edit`), `/trips` (`(tabs)/trips`), `/trips/[id]` (`(tabs)/trips/[id]` completed history detail) | `src/features/planner/*`, `src/features/trips/*` | `docs/designs/plan-trips.html` |
-| **Live Trip** | `.agents/rules/web-live-trip.md` | `/trips/[id]/live` (`trips/[id]/live`) | `src/features/live-trip/*` | `docs/designs/live-trip.html` |
+| **Auth & Profile** | `.agents/rules/web-auth-profile.md` | `/login` (`(auth)/login`), `/register` (`(auth)/register`), `/profile` (`(tabs)/profile`), `/profile/edit` (`(tabs)/profile/edit`), `/profile/password` (`(tabs)/profile/password`), `/profile/delete` (`(tabs)/profile/delete`) | `src/features/auth/*`, `src/features/profile/*` | `docs/designs/travelbuddy-redesign.html` (§5) |
+| **Discover & Reviews** | `.agents/rules/web-discover.md` | `/` (redirects to `/explore`), `/explore` (`(tabs)/explore`), `/places/[placeId]` (`places/[placeId]`), `/places/[placeId]/review` (`places/[placeId]/review`) | `src/features/discover/*`, `src/features/reviews/*` | `docs/designs/travelbuddy-redesign.html` (§1) |
+| **Plan & Trips** | `.agents/rules/web-plan-trips.md` | `/plan` (`(tabs)/plan`), `/itineraries/draft` (`itineraries/draft`), `/itineraries/[id]` (`itineraries/[id]`), `/itineraries/[id]/edit` (`itineraries/[id]/edit`), `/trips` (`(tabs)/trips`), `/trips/[id]` (`(tabs)/trips/[id]` completed history detail) | `src/features/planner/*`, `src/features/trips/*` | `docs/designs/travelbuddy-redesign.html` (§2, §3) |
+| **Live Trip** | `.agents/rules/web-live-trip.md` | `/trips/[id]/live` (`trips/[id]/live`) | `src/features/live-trip/*` | `docs/designs/travelbuddy-redesign.html` (§4) |
 
 ---
 
@@ -25,7 +25,7 @@ All pages run inside a mobile-first shell (`max-w-[430px] mx-auto min-h-dvh` on 
 
 | API / Protocol | Route / Hook | SRS IDs | Behavior & Contract Notes |
 | --- | --- | --- | --- |
-| `POST /v1/auth/register` | `/register` | FR-001, FR-104, NFR-005, AC-001, AC-025 | Validates email, password (10–128 chars), lowercase `^[a-z0-9_]{3,30}$` username, displayName (1–50). Sets `tb_refresh` cookie (`credentials: 'include'`), stores `accessToken` in memory. Optional avatar upload attaches via `PATCH /v1/me` after registration. |
+| `POST /v1/auth/register` | `/register` | FR-001, FR-104, NFR-005, AC-001, AC-025 | Google sign-up first, followed by email/password registration (10–128 chars password, lowercase `^[a-z0-9_]{3,30}$` username, displayName 1–50). Sets `tb_refresh` cookie (`credentials: 'include'`), stores `accessToken` in memory. Profile photo upload happens later in `/profile/edit`. |
 | `POST /v1/auth/login` | `/login` | FR-002, NFR-005, AC-001 | Email + password sign-in (`401 invalid_credentials` shown generically). Sets `tb_refresh` cookie + in-memory `accessToken`. |
 | `POST /v1/auth/google` | `/login`, `/register` | FR-003, FR-104, AC-001 | Google Identity Services ID token flow (`idToken` body). Auto-generates unique username on first sign-in (`401 invalid_google_token` handled). |
 | `POST /v1/auth/refresh` | `src/lib/api.ts` | §2.4, NFR-006 | Single-flight refresh on boot and on `401` (`token_expired`/`unauthorized`). On `401 invalid_refresh_token` or `token_reuse_detected`, clears session and redirects to `/login`. |
@@ -44,10 +44,10 @@ All pages run inside a mobile-first shell (`max-w-[430px] mx-auto min-h-dvh` on 
 | --- | --- | --- | --- |
 | `GET /v1/taxonomy` | `/explore` | FR-017..022, FR-099, AC-004 | Loads broad groups for filter chips (cacheable `max-age=3600` + ETag). |
 | `GET /v1/places/markers` | `/explore` (Map) | FR-052, FR-053, FR-058, FR-059 | Fetches lightweight `PlaceMarker[]` for visible MapLibre `bbox` (`west,south,east,north`) and optional `groupId`. Handles `400 invalid_bbox`. |
-| `GET /v1/places` | `/explore` (List/Search) | FR-008..016, FR-059, FR-060, AC-002 | Cursor-paginated `Page<PlaceSummary>` filtered by `q`, `near` + `radiusM`, `bbox`, `groupId`, `interestId`. |
-| `GET /v1/places/{placeId}` | `/places/[placeId]` | FR-011..013, FR-092..094, AC-002, AC-003, AC-018 | Renders place metadata, opening hours, categories/interests, separate TravelBuddy vs External rating cards, and initial ready photos. |
+| `GET /v1/places` | `/explore` (List/Search) | FR-008..016, FR-059, FR-060, AC-002 | Cursor-paginated `Page<PlaceSummary>` (including `openingHours`) filtered by `q`, `near` + `radiusM`, `bbox`, `groupId`, `interestId`. Displays merged UI rating and live open/closed status. |
+| `GET /v1/places/{placeId}` | `/places/[placeId]` | FR-011..013, FR-092..094, AC-002, AC-003, AC-018 | Renders place metadata, opening hours, categories, merged rating summary card, and initial ready photos. |
 | `GET /v1/places/{placeId}/photos` | `/places/[placeId]` | FR-089 | Cursor-paginated full photo gallery (`Page<Photo>`). |
-| `GET /v1/places/{placeId}/reviews` | `/places/[placeId]` | FR-088, FR-094, FR-106, AC-018 | Cursor-paginated `Page<Review>` with `sort` (`recent` \| `rating_desc` \| `rating_asc`). Displays author `displayName`, `@username`, `avatarUrl`, and `isMine` controls. |
+| `GET /v1/places/{placeId}/reviews` | `/places/[placeId]` | FR-088, FR-094, FR-106, AC-018 | Cursor-paginated `Page<Review>` showing other travelers' reviews (`!isMine`) with author `displayName`, `@username`, `avatarUrl`, and report controls; own review management lives in `/profile`. |
 | `POST /v1/places/{placeId}/reviews` | `/places/[placeId]/review` | FR-084..087, FR-092, FR-093, AC-016, AC-017 | Creates 1–5 star review with optional text (max 2000) & up to 5 `photoUploadIds` (`Idempotency-Key` header). Handles `409 review_exists`, `422 invalid_upload`. |
 | `PATCH /v1/reviews/{reviewId}` | `/places/[placeId]/review` | FR-090, FR-095, BR-015, AC-016, AC-020 | Edits own review (`rating`, `body`, `addPhotoUploadIds`, `removePhotoIds`). Handles `403 forbidden`, `422 photo_limit_exceeded`. |
 | `DELETE /v1/reviews/{reviewId}` | `/places/[placeId]` | FR-091, FR-095, BR-015, AC-016, AC-020 | Deletes own review with confirmation. Handles `403 forbidden`. |
@@ -66,9 +66,9 @@ All pages run inside a mobile-first shell (`max-w-[430px] mx-auto min-h-dvh` on 
 | `GET /v1/itineraries` | `/trips` | FR-043, FR-102, AC-010 | Cursor-paginated saved itineraries (`Planned` tab). |
 | `GET /v1/itineraries/{itineraryId}` | `/itineraries/[id]`, `/itineraries/[id]/edit` | FR-043, AC-010 | Loads itinerary + `version` (`ETag`). |
 | `GET /v1/itineraries/{itineraryId}/routes` | `/itineraries/[id]` | FR-050, FR-051, FR-055, NFR-014 | Renders per-day route polylines on MapLibre and labels `source === 'estimated'` legs distinctly (BR-009). |
-| `PUT /v1/itineraries/{itineraryId}` | `/itineraries/[id]/edit` | FR-044..048, AC-010 | Full replacement with `If-Match: <version>`. Supports drag/button reorder, remove stop, add place (`GET /v1/places`), and move stop between days. Handles `409 version_conflict` (refresh latest) and `428 precondition_required`. |
+| `PUT /v1/itineraries/{itineraryId}` | `/itineraries/[id]/edit` | FR-044..048, AC-010 | Full replacement with `If-Match: <version>` committed on explicit `Save changes` (with `Cancel` discarding local edits). Supports drag/button reorder, remove stop, and add place (`GET /v1/places`). Handles `409 version_conflict` (refresh latest) and `428 precondition_required`. |
 | `PATCH /v1/itineraries/{itineraryId}` | `/itineraries/[id]`, `/itineraries/[id]/edit` | FR-044 | Updates `title` without bumping `version`. |
-| `DELETE /v1/itineraries/{itineraryId}` | `/itineraries/[id]/edit`, `/trips` | FR-049, AC-010 | Deletes itinerary; handles `409 itinerary_in_active_trip`. |
+| `DELETE /v1/itineraries/{itineraryId}` | `/trips` | FR-049, AC-010 | Deletes itinerary from the Trips `⋮` menu; handles `409 itinerary_in_active_trip`. |
 | `POST /v1/live-trips` | `/trips`, `/itineraries/[id]` | FR-061, AC-011 | Starts live trip for chosen `dayNo` (`Idempotency-Key`). Handles `409 trip_already_active` (offers jump to `activeTripId`) and `422 invalid_day`. |
 | `GET /v1/live-trips/active` | `/trips` | FR-064, FR-065 | Displays `Live now` card with progress bar & `Resume live trip` CTA. |
 | `GET /v1/live-trips` | `/trips` (`Completed` tab) | FR-072, OI-015, BR-019 | Cursor-paginated ended live trips (statuses & visit counts only). |
