@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: travelbuddy-media-worker
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/media-worker/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: REDIS_URL
+        sync: false
+      - key: API_BASE_URL
+        value: https://travelbuddy-lovat.vercel.app
+      - key: MEDIA_SERVICE_TOKEN
+        sync: false
+      - key: S3_ENDPOINT
+        value: https://s3.eu-central-003.backblazeb2.com
+      - key: S3_REGION
+        value: eu-central-003
+      - key: S3_BUCKET
+        value: travelbuddy-media
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
