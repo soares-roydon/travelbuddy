@@ -54,6 +54,8 @@ export const identityRoutes: FastifyPluginAsync<IdentityRoutesOptions> = async (
 
   const cdnBaseUrl = (process.env.CDN_BASE_URL ?? 'https://cdn.travelbuddy.example').replace(/\/+$/, '');
   const cookieSecure = process.env.COOKIE_SECURE !== 'false';
+  const cookieSameSite: 'lax' | 'none' =
+    cookieSecure && process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax';
 
   const repo = new IdentityRepo(app.pg, cdnBaseUrl);
   const service = new IdentityService({
@@ -69,7 +71,7 @@ export const identityRoutes: FastifyPluginAsync<IdentityRoutesOptions> = async (
     reply.setCookie(REFRESH_COOKIE_NAME, refreshToken, {
       httpOnly: true,
       secure: cookieSecure,
-      sameSite: 'lax',
+      sameSite: cookieSameSite,
       path: REFRESH_COOKIE_PATH,
       maxAge: REFRESH_TOKEN_TTL_S,
     });
@@ -79,7 +81,7 @@ export const identityRoutes: FastifyPluginAsync<IdentityRoutesOptions> = async (
     reply.clearCookie(REFRESH_COOKIE_NAME, {
       httpOnly: true,
       secure: cookieSecure,
-      sameSite: 'lax',
+      sameSite: cookieSameSite,
       path: REFRESH_COOKIE_PATH,
     });
   }
