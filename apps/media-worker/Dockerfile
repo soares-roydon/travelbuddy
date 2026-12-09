@@ -8,7 +8,7 @@ WORKDIR /app
 
 FROM base AS builder
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/config/package.json packages/config/tsconfig.base.json packages/config/
+COPY packages/config/tsconfig.base.json packages/config/
 COPY packages/contracts/package.json packages/contracts/
 COPY apps/media-worker/package.json apps/media-worker/
 
@@ -25,7 +25,6 @@ ENV NODE_ENV=production
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/config/package.json packages/config/
 COPY packages/contracts/package.json packages/contracts/
 COPY apps/media-worker/package.json apps/media-worker/
 
