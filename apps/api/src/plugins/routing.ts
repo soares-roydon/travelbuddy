@@ -25,6 +25,12 @@ const DEFAULT_ORS_TIMEOUT_MS = 1800;
 const DEFAULT_CACHE_TTL_MS = 15 * 60 * 1000;
 const DEFAULT_MAX_CACHE_ENTRIES = 2000;
 
+interface OrsFetchResponse {
+  ok: boolean;
+  status: number;
+  json(): Promise<unknown>;
+}
+
 interface OrsDirectionsResponse {
   routes?: Array<{
     summary?: {
@@ -120,7 +126,7 @@ export function createOpenRouteServiceAdapter(config: OpenRouteServiceConfig): R
         const timer = setTimeout(() => controller.abort(), timeoutMs);
 
         try {
-          const res = await fetchFn(endpoint, {
+          const res = (await fetchFn(endpoint, {
             method: 'POST',
             headers: {
               Authorization: apiKey,
@@ -134,7 +140,7 @@ export function createOpenRouteServiceAdapter(config: OpenRouteServiceConfig): R
               ],
             }),
             signal: controller.signal,
-          });
+          })) as unknown as OrsFetchResponse;
 
           if (!res.ok) {
             config.onWarn?.({
