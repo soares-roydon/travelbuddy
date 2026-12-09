@@ -1,3 +1,4 @@
+import './load-env.js';
 import { Redis } from 'ioredis';
 import pino from 'pino';
 import { HttpMediaCallbackClient } from './adapters/callback-client.js';
