@@ -154,6 +154,10 @@ function EditProfileContent() {
     }
 
     if (Object.keys(body).length === 0) {
+      if (avatarError) {
+        setFormError(avatarError);
+        return;
+      }
       router.push('/profile');
       return;
     }
