@@ -374,25 +374,25 @@ export class IdentityRepo {
     );
   }
 
-  private async collectUploadObjectKeys(client: PoolClient, uploadId: string): Promise<string[]> {
+  private async collectKeysForUploads(
+    client: PoolClient,
+    uploads: Array<{ id: string; s3_raw_key: string; purpose: string }>,
+  ): Promise<string[]> {
+    if (uploads.length === 0) return [];
     const keys = new Set<string>();
+    const uploadIds = uploads.map(u => u.id);
 
-    const uploadRes = await client.query<{ s3_raw_key: string; purpose: string }>(
-      `SELECT s3_raw_key, purpose FROM media_uploads WHERE id = $1`,
-      [uploadId],
-    );
-    const upload = uploadRes.rows[0];
-    if (upload) {
+    for (const upload of uploads) {
       keys.add(upload.s3_raw_key);
       if (upload.purpose === 'profile_image') {
-        keys.add(`avatars/${uploadId}/thumb.webp`);
-        keys.add(`avatars/${uploadId}/medium.webp`);
+        keys.add(`avatars/${upload.id}/thumb.webp`);
+        keys.add(`avatars/${upload.id}/medium.webp`);
       }
     }
 
     const variantsRes = await client.query<{ s3_key: string }>(
-      `SELECT s3_key FROM media_upload_variants WHERE upload_id = $1`,
-      [uploadId],
+      `SELECT s3_key FROM media_upload_variants WHERE upload_id = ANY($1::uuid[])`,
+      [uploadIds],
     );
     for (const row of variantsRes.rows) {
       keys.add(row.s3_key);
@@ -463,13 +463,25 @@ export class IdentityRepo {
         }
       }
 
+      // Clean up the replaced avatar and any other unattached profile_image uploads for this user
       let keysToDelete: string[] = [];
-      if (
-        current.avatar_upload_id !== null &&
-        input.avatarUploadId !== undefined &&
-        input.avatarUploadId !== current.avatar_upload_id
-      ) {
-        keysToDelete = await this.collectUploadObjectKeys(client, current.avatar_upload_id);
+      if (input.avatarUploadId !== undefined) {
+        const staleRes = await client.query<{ id: string; s3_raw_key: string; purpose: string }>(
+          `SELECT mu.id, mu.s3_raw_key, mu.purpose
+           FROM media_uploads mu
+           WHERE mu.user_id = $1
+             AND mu.purpose = 'profile_image'
+             AND ($2::uuid IS NULL OR mu.id <> $2::uuid)
+             AND NOT EXISTS (SELECT 1 FROM review_photos rp WHERE rp.upload_id = mu.id)`,
+          [userId, input.avatarUploadId],
+        );
+        if (staleRes.rows.length > 0) {
+          keysToDelete = await this.collectKeysForUploads(client, staleRes.rows);
+          await client.query(
+            `DELETE FROM media_uploads WHERE id = ANY($1::uuid[])`,
+            [staleRes.rows.map(r => r.id)],
+          );
+        }
       }
 
       const updated = await this.queryUserById(client, userId);
@@ -519,29 +531,11 @@ export class IdentityRepo {
       }
 
       // Collect all S3 object keys owned by this user before deleting rows
-      const keys = new Set<string>();
       const uploadsRes = await client.query<{ id: string; s3_raw_key: string; purpose: string }>(
         `SELECT id, s3_raw_key, purpose FROM media_uploads WHERE user_id = $1`,
         [userId],
       );
-      for (const upload of uploadsRes.rows) {
-        keys.add(upload.s3_raw_key);
-        if (upload.purpose === 'profile_image') {
-          keys.add(`avatars/${upload.id}/thumb.webp`);
-          keys.add(`avatars/${upload.id}/medium.webp`);
-        }
-      }
-
-      const variantsRes = await client.query<{ s3_key: string }>(
-        `SELECT v.s3_key
-         FROM media_upload_variants v
-         JOIN media_uploads u ON u.id = v.upload_id
-         WHERE u.user_id = $1`,
-        [userId],
-      );
-      for (const row of variantsRes.rows) {
-        keys.add(row.s3_key);
-      }
+      const keys = await this.collectKeysForUploads(client, uploadsRes.rows);
 
       // Collect places reviewed by this user so aggregates can be recomputed atomically
       const placesRes = await client.query<{ place_id: string }>(
